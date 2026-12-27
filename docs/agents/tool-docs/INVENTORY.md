@@ -39,7 +39,7 @@ exact source per fact. Versions below are the installed ones
 | rofi | 2.1.2-1 | `modules/rofi/.config/rofi/{config,launcher,powermenu,control-center}.rasi` | rasi themes; invoked with `-theme`/`-theme-str` |
 | dunst | 1.13.2-3 | no repo file; `dunstrc` rendered from `modules/matugen/templates/dunstrc` | matugen-generated `~/.config/dunst/dunstrc`; `dunstify`/`notify-send`/`dunstctl` |
 | hyprlock | 0.9.8-1 | `modules/idle/.config/hypr/hyprlock.conf.in`; colors from `modules/matugen/templates/hyprlock.conf` | rendered conf |
-| hypridle | 0.1.8-2 | `modules/idle/.config/hypr/hypridle.conf.in`; tuned by `idle-tune.sh`, dimmed by `idle-dim.sh` | rendered conf; started via `idle-tune.sh run` |
+| hypridle | 0.1.8-2 | `modules/idle/.config/hypr/hypridle.conf.in`; tuned by `idle-tune.sh`, dimmed by `idle-dim.sh` | rendered conf; started by the repo's gated `hypridle.service` unit; `idle-tune.sh run` is a manual guard |
 | hyprsunset | 0.4.0-3 | `modules/nightlight/.config/hypr/nightlight.lua` + `nightlight.sh` | Lua rule + script |
 | uwsm | 0.27.3-1 | `modules/uwsm/{env.common,env-hyprland.common}` | env files; `uwsm app --` wraps autostart commands |
 | kitty | 0.51.1-1 | `modules/kitty/.config/kitty/kitty.conf` | kitty.conf; colors via matugen template |

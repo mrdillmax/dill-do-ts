@@ -39,7 +39,6 @@ DEFAULTS=(
     "kbuildsycoca|uwsm app -- kbuildsycoca6 --noincremental"
     "kopia-ui|uwsm app -- /opt/KopiaUI/kopia-ui"
     "monitor-profiles|monitor-profiles.sh watch"
-    "hypridle|uwsm app -- idle-tune.sh run"
     "vesktop|uwsm app -- vesktop"
     "obsidian|uwsm app -- obsidian"
     "firefox|uwsm app -- firefox"
@@ -310,11 +309,15 @@ launch() {
 
 # The polkit agent needs software rendering on GPU-less VMs, where Qt Quick
 # otherwise crashes while creating a GBM buffer. Migrate the old command once.
+# Also drop the hypridle entry: the gated systemd unit is the only path that
+# starts idle at login, and the entry would start a second copy (task 199).
 migrate_entries() {
     local line enabled name cmd i changed=0
+    local -a kept=()
     load_entries
     for i in "${!ENTRIES[@]}"; do
         IFS=$'\t' read -r enabled name cmd <<<"${ENTRIES[$i]}"
+        [[ $name == hypridle ]] && { changed=1; continue; }
         if [[ $name == hyprpolkitagent && $cmd == 'uwsm app -- /usr/lib/hyprpolkitagent/hyprpolkitagent' ]]; then
             ENTRIES[i]="$(printf '%s\t%s\t%s' "$enabled" "$name" \
                 'uwsm app -- env QT_QUICK_BACKEND=software /usr/lib/hyprpolkitagent/hyprpolkitagent')"
@@ -324,8 +327,11 @@ migrate_entries() {
             ENTRIES[i]="$(printf '%s\t%s\t%s' "$enabled" "$name" "$WAYBAR_CMD")"
             changed=1
         fi
+        kept+=("${ENTRIES[$i]}")
     done
-    ((changed)) && save_entries
+    ((changed)) || return 0
+    ENTRIES=("${kept[@]}")
+    save_entries
 }
 
 run_entries() {

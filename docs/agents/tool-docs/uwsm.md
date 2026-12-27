@@ -250,10 +250,9 @@ All templated on the compositor ID (`%I`). `[man uwsm(1); source
 - `modules/autostart/.local/bin/autostart.sh` wraps nearly every
   default entry in `uwsm app -- ` (waybar, dunst, awww-daemon,
   hyprpolkitagent, the two cliphist watchers, wl-clip-persist,
-  per-window-layout, kbuildsycoca, kopia-ui, hypridle via
-  `idle-tune.sh run`, vesktop, obsidian, firefox, steam). The
-  `monitor-profiles` entry (`monitor-profiles.sh watch`) is the only
-  default that is **not** wrapped. Hyprland's start handler runs
+  per-window-layout, kbuildsycoca, kopia-ui, vesktop, obsidian, firefox,
+  steam). The `monitor-profiles` entry (`monitor-profiles.sh watch`) is the
+  only default that is **not** wrapped. Hyprland's start handler runs
   `autostart.sh run` (`modules/hypr/.config/hypr/hyprland.lua`).
   `[repo]`
 - The waybar entry passes explicit config paths

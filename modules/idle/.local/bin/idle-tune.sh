@@ -59,7 +59,8 @@ Commands:
   enable      allow hypridle to run and start it now
   disable     stop hypridle and keep it off at login
   toggle      switch the enabled state
-  run         start hypridle only when enabled (used by autostart)
+  run         manual guard: apply the profile and ensure the unit is alive
+              (the gated unit starts idle at login; this is not auto-started)
 
 Options:
   --profile auto|battery|ac   profile for apply (default: auto)
@@ -496,7 +497,10 @@ set_enabled() {
     fi
 }
 
-run_autostart() {
+# Manual guard (idle-tune.sh run): apply the current profile and make sure the
+# unit is alive. The gated unit is the only path that starts idle at login;
+# this is no longer auto-started from autostart (task 199).
+run_manual_guard() {
     load_state
     if is_disabled; then
         info "idle is disabled; not starting hypridle"
@@ -581,7 +585,7 @@ case "$COMMAND" in
         if is_disabled; then set_enabled 1; else set_enabled 0; fi
         ;;
     run)
-        run_autostart
+        run_manual_guard
         ;;
     apply)
         apply_config "$PROFILE"

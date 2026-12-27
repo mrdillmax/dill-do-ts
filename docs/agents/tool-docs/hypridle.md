@@ -199,14 +199,16 @@ The Arch package ships `/usr/lib/systemd/user/hypridle.service`:
   `before_sleep_cmd = loginctl lock-session`, `after_sleep_cmd =
   lock-screen.sh resume`, `inhibit_sleep = 3`.
   `[repo hypridle.conf.in; idle-tune.sh render_config]`
-- Start: autostart entry `hypridle|uwsm app -- idle-tune.sh run`.
-  `run` applies the current power profile, then prefers
+- Start: the repo's gated `hypridle.service` unit (task 197) is the only
+  path that starts idle at login; the autostart entry was dropped (task
+  199). `idle-tune.sh run` stays as a manual guard: it applies the current
+  power profile, then prefers
   `hypridle.service` (`enable --now` when disabled, else `start`)
   and only `exec`s hypridle directly when the unit is absent — never
   a second copy next to the unit. Keybind `mainMod + SHIFT + I` runs
   `idle-tune.sh toggle` (enable/disable: `systemctl --user
   enable/disable --now hypridle.service`, or start/stop the process
-  without a unit). `[repo autostart.sh; idle-tune.sh; hyprland.lua:142]`
+  without a unit). `[repo idle-tune.sh; hyprland.lua:142]`
 - Reload after config changes: `idle-tune.sh apply` restarts
   `hypridle.service` when it is active; without an active unit it
   restarts the directly-run daemon (`pkill -x hypridle` then

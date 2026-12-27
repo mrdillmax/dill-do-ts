@@ -231,6 +231,14 @@ else
     fail "unit template: $(grep -E 'ExecStart|Restart|Condition|PartOf|After|WantedBy' "$UNIT" | tr '\n' ';')"
 fi
 
+# The gated unit is the only startup path: the autostart helper must not
+# offer idle-tune.sh run any more (task 199).
+if ! grep -q "idle-tune" "$ROOT/modules/autostart/.local/bin/autostart.sh"; then
+    pass "autostart no longer offers the idle-tune run entry"
+else
+    fail "autostart still references idle-tune.sh"
+fi
+
 # The install renders the template: @STATE_DIR@ resolves to the state
 # directory the marker lives in, so the gate watches the same file.
 rendered_unit="$work/home/.config/systemd/user/hypridle.service"
