@@ -23,4 +23,5 @@ date: 2026-12-27
 commit: `d1e4c5a`
 files: `modules/hypr/.local/bin/brightness-adjust.sh tests/brightness.sh docs/agents/tool-docs/swayosd.md`
 check: Press brightness keys with fast repeats: swayosd OSD shows icon + progress bar only, no 'Brightness N%' text flash.
+done: Brightness keys draw the swayosd OSD once (icon+bar); no text flash on fast presses.
 notes: Q6(a): the OSD is a single --custom-progress action with the icon, no --custom-message; the flicker mechanism was verified against swayosd 0.3.2 (one client call carrying both flags pushes two D-Bus actions). Mutation: re-adding --custom-message turns tests/brightness.sh RED on "FAIL OSD drew twice or sent a message" (7/8); restoring leaves GREEN 8/8 and a clean diff.

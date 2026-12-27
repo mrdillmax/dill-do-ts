@@ -108,3 +108,4 @@ date: 2026-12-27
 commit: `44616d8`
 files: `modules/hypr/.local/bin/brightness-adjust.sh tests/brightness.sh tests/waybar-osd.sh modules/waybar/.config/waybar/config.jsonc`
 check: Brightness keys: OSD draws once (icon+bar, no text flash); waybar icons show OSD for brightness/volume/mic/media.
+done: Both tickets verified live by the user.
