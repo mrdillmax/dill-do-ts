@@ -64,6 +64,9 @@ done: <one sentence>
 notes: <what the next agent must know>
 ```
 
+The body structure mirrors the existing tickets: read one from
+`.tasks/todo/` before writing a new one.
+
 Meta rules:
 
 - The block starts with a `---` separator; each key is `key: value`.
