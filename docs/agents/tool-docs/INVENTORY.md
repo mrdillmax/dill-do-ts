@@ -13,7 +13,9 @@ firefox 162.0.1-2, xdg-desktop-portal 1.22.2-1, vesktop palette
 attribution fixed); the screenshot/clipboard/storage/input/helper/misc
 rows were re-verified 2026-12-18 with `pacman -Q` (task 149: udisks2
 2.12.1-1 and kconfig 6.33.0-1 drift fixed, udisksctl "disk scripts"
-label corrected — no callers).
+label corrected — no callers). The tldr row was added 2026-12-27 with
+`pacman -Qi tldr` (3.4.4-1, tldr-python-client; manual/agent use, docs
+in misc-tools.md; deliberately not added to `packages/catalog.tsv`).
 
 ## Tiers and doc files
 
@@ -96,8 +98,9 @@ exact source per fact. Versions below are the installed ones
 | rofimoji | 6.8.0-1 | emoji.lua / emoji picker | CLI only; see input-tools.md |
 | hyprpicker | 0.4.8-1 | color picker binds | CLI only; see input-tools.md |
 | wtype | 0.4-2 | no direct callers; rofimoji's Wayland typer backend | CLI only; see input-tools.md |
+| tldr | 3.4.4-1 | manual/agent doc lookups | CLI only; see misc-tools.md |
 | nwg-look | 1.2.1-1 | GTK settings editor (theming), control-center appearance | GUI; writes gsettings + exports settings.ini; see input-tools.md |
-| hyprshutdown / hyprsysteminfo | 0.1.2-5 / 0.2.0-1 | powermenu.sh; hyprtools module (manual use), control-center | CLI only; hyprsysteminfo binary broken on host (libhyprtoolkit soname); see hypr-helpers.md |
+| hyprshutdown | 0.1.2-5 | powermenu.sh; hyprtools module (manual use) | CLI only; see hypr-helpers.md |
 | python-gobject + gtk3 + gtk-layer-shell | python-gobject 3.58.2-1, gtk-layer-shell 0.10.1-1, gtk3 1:3.24.52-2 | `hypr-float-titlebar.py` (082 titlebar) | Python app; see titlebar-stack.md |
 | gum / fzf / whiptail / dialog | gum 2.0.2-1 / fzf 0.75.0-1 / newt / dialog | pickers in scripts + lib (fallback chain) | CLI only; see input-tools.md |
 | stow | 2.4.1-1 | installer: links modules into $HOME | `stow --no-folding` per module; see misc-tools.md |

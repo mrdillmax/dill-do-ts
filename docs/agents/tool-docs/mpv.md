@@ -65,6 +65,14 @@ Colors are `#rrggbb` (matugen `.hex` format); mpv accepts hex,
 - mpv has no config-reload signal (unlike btop's SIGUSR2 or kitty's
   SIGUSR1). `[man mpv(1) | 0.42.0-3 | 2026-12-17]`
 
+## Runtime keys and flags
+
+- Default keys: `←`/`→` seek ±5 s; `↓`/`↑` seek ±1 min; `[`/`]`
+  playback speed ∓/±10%; `s` takes a screenshot (`mpv-shotNNNN.jpg`
+  in the cwd by default). Flags: `--speed N` (0.01..100),
+  `--profile NAME` (an mpv.conf profile), `--sub-file FILE`.
+  `[tldr mpv | 0.42.0-3 | 2026-12-27]`
+
 ## Repo usage and callers
 
 - `modules/apps/module.conf` PACKAGES includes mpv; the module links

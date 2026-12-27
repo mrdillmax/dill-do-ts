@@ -148,3 +148,4 @@ signal: re-verify before trusting it.
 | syncthing commands, repo service enable + ufw 22000 ports; vmtouch `-t`/`-e`/`-q`, no help flag, ramcache warming | `misc-tools.md` |
 | stow `--no-folding`/`--ignore`/ownership rules, conflict aborts-all, installer stow_module_files | `misc-tools.md` |
 | yay/paru AUR helper pattern, yay 13 `--pgpfetch` ignored + `--gpgflags` keyservers, bootstrap yay-bin build | `misc-tools.md` |
+| tldr pages client: lookup flags, cache (`-u`/`-k`, layout, `TLDR_*` env), platform/common fallback, cache-only `--search`/`--list`, man completion drift (fish/powershell), partial uk pages | `misc-tools.md` |

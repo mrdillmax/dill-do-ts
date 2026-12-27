@@ -69,6 +69,11 @@ Key set from `src/utils/config.go` at pinned tag 2.46.7:
 - The matugen `spotify` template's post_hook is exactly
   `spicetify apply -n` — regenerate `color.ini` without killing a
   running Spotify. `[repo matugen config.toml.in | 2026-12-17]`
+- Core subcommands: bare `spicetify` generates the config on first run
+  and shows help; `backup` copies + preprocesses the Spotify app
+  files; `config` prints all fields (`config FIELD VALUE` changes
+  one); `apply` re-applies and restarts; `restore` returns Spotify to
+  its stock state. `[tldr spicetify | 2.46.7 | 2026-12-27]`
 
 ## Theme pipeline (matugen → Sleek)
 

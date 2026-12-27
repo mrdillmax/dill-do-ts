@@ -235,6 +235,10 @@ timer work. `[repo find | 262.2-1 | 2026-12-17]`
   `-b, --boot=`, `-n, --lines=`, `-f, --follow`, `-k, --dmesg`
   (kernel), `-t, --identifier=`, `-I, --invocation=` (one invocation,
   added in v257). `[man journalctl(1)]`
+- Field/path filters and relative dates: `journalctl _PID=123` (one
+  process), `journalctl /usr/bin/foo` (one executable); `-S`/`-U`
+  accept relative values like `yesterday` or a `"YYYY-MM-DD HH:MM:SS"`
+  timestamp. `[tldr journalctl | 262.2-1 | 2026-12-27]`
 - Maintenance: `--disk-usage` (archived + active journal size);
   `--vacuum-size=`, `--vacuum-time=`, `--vacuum-files=` remove
   archived journal files older/larger than the limit — `--vacuum-time=`

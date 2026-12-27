@@ -71,6 +71,15 @@ Profile prefs, policies and about:config details stay in Mozilla docs.
 - No post_hook on the firefox template — Firefox picks up CSS changes
   on next page load/restart. `[repo matugen config.toml.in | 2026-12-17]`
 
+## Command-line flags
+
+- `firefox [URL]`; `--new-window`; `--private-window`; `--search TERM`
+  (default engine); `--safe-mode` (extensions off); `--profile DIR URL`
+  (separate instances per profile dir — the repo renders
+  `@FIREFOX_PROFILE_DIR@`); `--setDefaultBrowser`; headless capture:
+  `--headless --screenshot OUT.png URL`. `[tldr firefox | 162.0.1-2 |
+  2026-12-27]`
+
 ## Repo usage and callers
 
 - `modules/apps/module.conf` PACKAGES includes firefox; the module

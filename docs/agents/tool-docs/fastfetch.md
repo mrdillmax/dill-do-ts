@@ -76,6 +76,13 @@ static file): `[repo config.jsonc.in | 2026-12-17]`
   JSON — keep that green when editing the template. `[repo
   tests/theme-templates.sh | 2026-12-17]`
 
+## Command-line flags
+
+- `-c, --config` takes a file path or the built-in preset `all` (all
+  modules); `-s, --structure "os:kernel:de:cpu:gpu"` picks modules
+  inline; `-l, --logo NAME|none`; `--color NAME` colors keys/title.
+  `[tldr fastfetch | 2.72.0-1 | 2026-12-27]`
+
 ## Repo usage and callers
 
 - fastfetch is **not** in `modules/apps/module.conf` PACKAGES (it is

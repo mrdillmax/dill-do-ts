@@ -34,6 +34,10 @@ format, and the reload mechanism. Box layout details beyond that stay in
   `--config FILE` reads an alternate config, `--themes-dir DIR` sets the
   theme search dir, `--default-config` prints the default config.
   `[man btop(1) | 1.4.8-1 | 2026-12-17]`
+- Runtime flags: `-p, --preset 0..9` settings preset, `-t, --tty`
+  (16 colors, TTY-friendly graph symbols), `-l, --low-color`
+  (256-color mode instead of 24-bit), `-u, --update MS` update rate in
+  milliseconds; `q` quits. `[tldr btop | 1.4.8-1 | 2026-12-27]`
 - **Version drift gotcha**: the repo template header still says
   "Config file for btop v.1.4.7" while 1.4.8 is installed. Diff against
   `btop --default-config`: keys are identical except the new

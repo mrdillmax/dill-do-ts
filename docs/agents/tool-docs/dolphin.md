@@ -89,6 +89,13 @@ From `modules/apps/.config/dolphinrc`: `[repo dolphinrc | 2026-12-17]`
   KDE apps read it through the same file via `ColorScheme=Matugen`.
   `[repo kde_scheme.colors template + task 115 notes | 2026-12-17]`
 
+## Command-line flags
+
+- `dolphin [dir...]` opens directories; `--select` opens with
+  files/dirs preselected; `--new-window`; `--split DIR1 DIR2` opens
+  two dirs in split view; `--daemon` runs only the D-Bus daemon (no
+  window). `[tldr dolphin | 26.12.0-1 | 2026-12-27]`
+
 ## Repo usage and callers
 
 - `modules/apps/module.conf` does **not** list dolphin in PACKAGES

@@ -61,6 +61,14 @@ that stay in `micro(1)` and `micro -options`.
   instances keep the old palette). `[repo matugen config.toml.in |
   2026-12-17]`
 
+## Essential keys (default bindings)
+
+- `<Ctrl-s>` save, `<Ctrl-q>` quit, `<Ctrl-f>` search (then
+  `<Ctrl-n>`/`<Ctrl-p>` next/prev match), `<Ctrl-e>` run a command
+  (`replaceall "pat" "repl"` = whole-file substitution), `<Ctrl-k>`
+  cut the entire line; mouse navigation/selection also works.
+  `[tldr micro | 2.0.15-3 | 2026-12-27]`
+
 ## Repo usage and callers
 
 - `modules/apps/module.conf` PACKAGES includes micro; the module links

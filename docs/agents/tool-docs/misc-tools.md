@@ -1,9 +1,11 @@
-# Misc tools: jq, syncthing, vmtouch, stow, yay/paru reference
+# Misc tools: jq, syncthing, vmtouch, stow, yay/paru, tldr reference
 
-Cluster file covering the remaining CLI tools the repo invokes. Verified
-2026-12-17 against the installed versions: **jq 1.8.2-1**, **syncthing
-2.2.0-1**, **vmtouch 1.3.1-1**, **stow 2.4.1-1** (`pacman -Q`, task
-notes); yay/paru are AUR helpers, not host packages here.
+Cluster file covering the remaining CLI tools the repo invokes, plus
+tldr (manual/agent use only — no repo caller). Verified 2026-12-17
+against the installed versions: **jq 1.8.2-1**, **syncthing 2.2.0-1**,
+**vmtouch 1.3.1-1**, **stow 2.4.1-1** (`pacman -Q`, task notes);
+yay/paru are AUR helpers, not host packages here. tldr verified
+2026-12-27: **tldr 3.4.4-1** (`pacman -Qi tldr`).
 
 Sources, by trust order when they disagree:
 
@@ -11,7 +13,11 @@ Sources, by trust order when they disagree:
   2026-11-16), `man stow(8)` (GNU Stow 2.4.1, 2024-09-08), dumped
   2026-12-17.
 - **help**: `jq --help`, `syncthing --help`, `vmtouch --help` (fails,
-  see below), `stow --help`, run 2026-12-17.
+  see below), `stow --help`, run 2026-12-17; `tldr --help`, run
+  2026-12-27.
+- **source (tldr)**: installed client `/usr/lib/python3.14/site-packages/`
+  `tldr.py` (tldr-python-client 3.4.4, read 2026-12-27) — the man page
+  drifts from it (see the tldr section).
 - **repo**: `lib/install.sh`, `lib/firewall.sh`, `lib/system.sh`,
   `lib/common.sh`, `lib/packages.sh`, `lib/kernel.sh`, `lib/cursor.sh`,
   `lib/monitors.sh`, `bootstrap.sh`,
@@ -38,6 +44,8 @@ tool they belong to, e.g. `[jq man | 1.8.2-1 | 2026-12-17]`.
 - Input: `-n/--null-input`, `-R/--raw-input` (each line as string),
   `-s/--slurp` (whole input as one array), `--stream`, `--seq`.
   `[jq help]`
+- `-f/--from-file SCRIPT` runs a jq program from a file.
+  `[tldr jq | 1.8.2-1 | 2026-12-27]`
 - **`-e/--exit-status`**: exit 0 when the last output value is neither
   false nor null, **1** when it is false or null, **4** when no valid
   result was ever produced. Without -e: 2 usage/system error, 3 program
@@ -68,6 +76,10 @@ tool they belong to, e.g. `[jq man | 1.8.2-1 | 2026-12-17]`.
   `debug`, `install-completions`. Flags: `-C/--config` (`$STCONFDIR`),
   `-D/--data` (`$STDATADIR`), `-H/--home` (`$STHOMEDIR`).
   `[syncthing help | 2.2.0-1 | 2026-12-17]`
+- Runtime flags: `--no-browser`, `--gui-address ADDR:PORT|socket`,
+  `--log-level LEVEL`, `--verbose`; pause/resume every device:
+  `syncthing cli config devices pause|resume --all`.
+  `[tldr syncthing | 2.2.0-1 | 2026-12-27]`
 - Repo: no syncthing config ships — the user configures folders/devices
   through the GUI (`~/.config/syncthing`). The installer only:
   - `lib/firewall.sh:28-30` `firewall_rules` opens `22000/tcp` +
@@ -178,3 +190,70 @@ tool they belong to, e.g. `[jq man | 1.8.2-1 | 2026-12-17]`.
   `yay -Yc` orphans, `yay -Scc` cache clean. The `rmpkg` alias pipes
   `pacman -Qq` through fzf (see input-tools.md).
   `[repo fish config.fish]`
+- tldr-page extras beyond the repo aliases: yay `-Ps` (install stats +
+  system health); paru `-Sua` (upgrade AUR packages), `-Qqm` (explicit
+  packages), `-Si PKG` (info), `--getpkgbuild PKG` / `-Gp PKG`
+  (fetch/show PKGBUILD). `[tldr yay, paru | 2026-12-27]`
+
+## tldr — simplified man pages (manual/agent use)
+
+- Arch `tldr` 3.4.4-1 is **tldr-python-client** (Client Specification
+  2.3; depends on python, python-shtab, python-colorama,
+  python-termcolor), not the Rust client. No repo script invokes it and
+  it is not in `packages/catalog.tsv` (user decision 2026-12-27): this
+  section documents it as a manual/agent lookup tool.
+  `[pacman -Qi tldr | 3.4.4-1 | 2026-12-27; repo grep tldr]`
+- Lookup: `tldr <command...>` — extra words join with `-`, lowercased.
+  Resolution: user cache → system cache → network fetch from the source
+  (default `https://raw.githubusercontent.com/tldr-pages/tldr/main/pages`),
+  fetched pages stored in the cache. Platform order: current platform
+  first, then the rest with `common` among them (an explicit `-p` also
+  gets `common` appended as fallback); a page found only under a foreign
+  platform prints a "showing page from platform ..." warning. Nothing
+  anywhere → "`<cmd>` documentation is not available." + exit 1.
+  `[tldr.py:156-165,261-357,800-805 | 3.4.4-1 | 2026-12-27]`
+- Cache: `$XDG_CACHE_HOME/tldr` (else `~/.cache/tldr`), layout
+  `pages[.<lang>]/<platform>/<cmd>.md`. System cache: first
+  `$XDG_DATA_DIRS` entry containing `tldr/`, else `/usr/share/tldr` —
+  absent on this host. Freshness window `TLDR_CACHE_MAX_AGE` hours
+  (default 168 = 7 days); `TLDR_CACHE_ENABLED=0` disables cache use;
+  `TLDR_NETWORK_ENABLED=0` forces offline. `-u/--update` downloads
+  per-language zips from the latest tldr-pages release
+  (`tldr-pages.<lang>.zip`; the en asset verified reachable
+  2026-12-27) into the cache; `-k/--clear-cache` deletes it.
+  `[tldr.py:25-45,90-114,563-612 | 3.4.4-1 | 2026-12-27]`
+- Flags (`--help`): `--search "KW"` and `-l/--list` scan the **cache
+  only** (empty cache → "Update cache, no commands to check from.";
+  no match → exit 1); `-p/--platform` takes one value (android,
+  freebsd, linux, netbsd, openbsd, osx, sunos, windows, common);
+  `-L/--language`; `-s/--source`; `-c/--color` forces colors;
+  `-m/--markdown` prints the raw page; `-r/--render` renders local .md
+  files (page authors); `--short-options`/`--long-options` pick the
+  displayed option form (both flags → both forms).
+  `[tldr help | 3.4.4-1 | 2026-12-27; tldr.py:434-456,615-713]`
+- **man drift**: `man tldr(1)` lists `--print-completion` choices
+  bash/zsh/tcsh only; the installed client (shtab) also emits **fish**
+  and **powershell** — the installed version wins. fish completion
+  one-liner (not bundled in modules/fish, decision 2026-12-27):
+  `tldr --print-completion fish > ~/.config/fish/completions/tldr.fish`.
+  `[tldr man vs help; tldr.py:699-712 | 2026-12-27]`
+- Env vars: `TLDR_PAGES_SOURCE_LOCATION`, `TLDR_DOWNLOAD_CACHE_LOCATION`,
+  `TLDR_NETWORK_ENABLED`, `TLDR_CACHE_ENABLED`, `TLDR_CACHE_MAX_AGE`,
+  `TLDR_PLATFORM`, `TLDR_OPTIONS` (short/long/both), `TLDR_LANGUAGE`,
+  `TLDR_CERT`, `TLDR_ALLOW_INSECURE=1` (disables TLS verification),
+  `TLDR_COLOR_<ROLE>` per-role colors.
+  `[tldr.py:25-45,458-472,715-745 | 3.4.4-1 | 2026-12-27]`
+- Languages: auto-detected from `TLDR_LANGUAGE`/`LANGUAGE`/`LANG`, with
+  `en` always appended as the final fallback; a non-en language reads
+  the sibling `pages.<lang>/` directory of the source. An explicit
+  `-L <lang>` uses **only** that language — no en fallback (verified:
+  with `LANG=uk_UA.UTF-8`, `tldr ls` serves the English page while
+  `tldr -L uk ls` reports "not available").
+  `[tldr.py:67-88,156-165,235-259,790-796; live checks 2026-12-27]`
+- **Ukrainian pages exist upstream, partially**: `pages.uk/` in the
+  main repo (`linux/pacman.md`, `linux/systemctl.md`,
+  `linux/journalctl.md` fetched 2026-12-27; `common/ls.md` 404s).
+  There is no separate `tldr-pages/uk` repo (GitHub API 404). Under
+  this host's `LANG=uk_UA.UTF-8` the pacman/systemctl/journalctl pages
+  arrive Ukrainian; most pages (rofi, micro, kitty...) are English.
+  `[GitHub contents API + curl checks | 2026-12-27]`

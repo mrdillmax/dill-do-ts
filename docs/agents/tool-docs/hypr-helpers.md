@@ -190,3 +190,9 @@ tool they belong to, e.g. `[awww help img | 0.12.1-1 | 2026-12-18]`.
   /opt/KopiaUI/kopia-ui`. No repo config for a kopia repository — the
   user connects repositories through the GUI. `[packages/catalog.tsv:36-37;
   autostart.sh:40; repo grep kopia]`
+- CLI shapes (host ships kopia-bin 0.23.1-1): `kopia repository create
+  filesystem --path DIR` (or `s3 --bucket B --access-key K
+  --secret-access-key S`); `repository connect TYPE --path ...`;
+  `snapshot create DIR`, `snapshot list`, `snapshot restore ID DIR`;
+  `policy set --global --keep-latest N --compression ALG`,
+  `--add-ignore PATH`. `[tldr kopia | 0.23.1-1 | 2026-12-27]`

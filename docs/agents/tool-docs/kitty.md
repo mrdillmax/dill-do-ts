@@ -472,6 +472,12 @@ Kittens are small helper programs shipped with kitty, run as
 `kitty +kitten <name>` (or `kitten <name>`). The installed 0.51.1
 lists 24: `[help kitty +kitten | 0.51.1 | 2026-12-17]`
 
+- Caveat: `+kitten themes` interactively picks a color theme and
+  **rewrites kitty.conf** — in this repo that would clobber the
+  matugen-rendered `include themes/Matugen.conf` pipeline; change
+  themes through matugen instead. `[tldr kitty page | 0.51.1-1 |
+  2026-12-27]`
+
 | Kitten | Purpose |
 |---|---|
 | `ask` | Ask the user a question from a script (UI backend auto-selected) |
