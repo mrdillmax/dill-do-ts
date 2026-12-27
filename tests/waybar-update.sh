@@ -20,7 +20,7 @@ mkdir -p "$work/bin" "$work/log" "$work/core" "$work/home"
 # coreutils below. The host's ~/.local/bin provides this repo's own scripts
 # and /usr/bin the real pacman/yay, so an inherited PATH could mask dead
 # references (tests/AGENTS.md).
-for tool in bash env sed wc mktemp mkdir mv cat date head readlink dirname; do
+for tool in bash sh env sed wc mktemp mkdir mv cat date head readlink dirname; do
     ln -s "$(command -v "$tool")" "$work/core/$tool"
 done
 
@@ -283,13 +283,91 @@ fi
 
 # The failed-units badge posts a notification instead of opening a terminal
 # (task 200): the read is informational, so the click must not steal focus.
+# The click is critical (task 203): dunst keeps it on screen like a failure.
 units_click="$(jq -r '."custom/units"."on-click"' <<<"$config_json")"
 if [[ $units_click == *dunstify* ]] && [[ $units_click != *kitty* ]] &&
-    [[ $units_click == *"No failed units"* ]]; then
-    pass "the failed-units click notifies instead of opening a terminal"
+    [[ $units_click == *"No failed units"* ]] &&
+    [[ $units_click == *"-u critical"* ]]; then
+    pass "the failed-units click posts a critical notification, not a terminal"
 else
     fail "failed-units click: $units_click"
 fi
+
+# The stub harness runs the on-click exactly as waybar does (forkExec hands the
+# string to /bin/sh -c) with systemctl/dunstify/notify-send/kitty stubbed: the
+# notification must fire with the failed units listed, and no terminal may open.
+mkdir -p "$work/unitsbin"
+cat >"$work/unitsbin/systemctl" <<'STUB'
+#!/bin/sh
+# --failed answers the units the badge reports; the user scope stays empty.
+case "$*" in
+    *"--user"*) exit 0 ;;
+    *"--failed"*) [ -n "$UNIT_FAILURES" ] && printf '%s\n' "$UNIT_FAILURES" ;;
+esac
+STUB
+cat >"$work/unitsbin/dunstify" <<'STUB'
+#!/bin/sh
+printf '%s\n' "$*" >>"$DUNSTIFY_LOG"
+STUB
+cat >"$work/unitsbin/notify-send" <<'STUB'
+#!/bin/sh
+printf '%s\n' "$*" >>"$NOTIFY_LOG"
+STUB
+# The kitty stub already exists in $work/bin; link it so the harness sees a
+# terminal launch without a second copy of the stub.
+ln -s "$work/bin/kitty" "$work/unitsbin/kitty"
+chmod +x "$work/unitsbin"/*
+
+UNITS_BIN="$work/unitsbin:$work/core"
+UNITS_LOG="$work/log/units-dunstify"
+UNIT_FALLBACK_LOG="$work/log/units-notify-send"
+DUNSTIFY_LOG="$UNITS_LOG"
+NOTIFY_LOG="$UNIT_FALLBACK_LOG"
+rm -f "$UNITS_LOG" "$UNIT_FALLBACK_LOG" "$KITTY_LOG"
+
+UNIT_FAILURES='broken.service loaded failed failed Broken service'
+export UNIT_FAILURES DUNSTIFY_LOG NOTIFY_LOG
+run_units_click() { PATH="$UNITS_BIN" sh -c "$units_click"; }
+
+run_units_click
+dlog="$(cat "$UNITS_LOG" 2>/dev/null)"
+if grep -q -- '-u critical' <<<"$dlog" &&
+    grep -q 'Failed units' <<<"$dlog" &&
+    grep -q 'broken.service' <<<"$dlog"; then
+    pass "clicking the badge posts a critical notification listing the failed units"
+else
+    fail "units notification: $dlog"
+fi
+if [[ ! -e $KITTY_LOG ]]; then
+    pass "the badge click opens no terminal"
+else
+    fail "badge click opened a terminal: $(cat "$KITTY_LOG")"
+fi
+
+# No failed units: the summary says so instead of listing anything.
+rm -f "$UNITS_LOG"
+UNIT_FAILURES=''
+run_units_click
+dlog="$(cat "$UNITS_LOG" 2>/dev/null)"
+if grep -q 'No failed units' <<<"$dlog"; then
+    pass "an empty failure list reports 'No failed units'"
+else
+    fail "empty failure list: $dlog"
+fi
+
+# Without dunstify the notify-send fallback carries the same notification.
+rm -f "$UNITS_LOG" "$UNIT_FALLBACK_LOG" "$KITTY_LOG"
+UNIT_FAILURES='broken.service loaded failed failed Broken service'
+mv "$work/unitsbin/dunstify" "$work/unitsbin/dunstify.hidden"
+run_units_click
+flog="$(cat "$UNIT_FALLBACK_LOG" 2>/dev/null)"
+if grep -q -- '-u critical' <<<"$flog" && grep -q 'broken.service' <<<"$flog" &&
+    [[ ! -e $KITTY_LOG ]]; then
+    pass "without dunstify the notify-send fallback posts the same notification"
+else
+    fail "notify-send fallback: $flog"
+fi
+mv "$work/unitsbin/dunstify.hidden" "$work/unitsbin/dunstify"
 
 STYLE="$ROOT/modules/waybar/.config/waybar/style.css"
 if grep -q '#custom-update.updates' "$STYLE" && ! grep -q '#custom-update.behind' "$STYLE"; then

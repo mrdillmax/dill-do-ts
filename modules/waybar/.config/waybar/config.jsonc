@@ -161,7 +161,7 @@
     "interval": 30,
     "hide-empty-text": true,
     "tooltip": true,
-    "on-click": "u=\"$(systemctl --failed --no-legend --plain 2>/dev/null; systemctl --user --failed --no-legend --plain 2>/dev/null)\"; s=\"No failed units\"; [ -n \"$u\" ] && s=\"Failed units\"; if command -v dunstify >/dev/null 2>&1; then dunstify -a Waybar \"$s\" \"$u\"; else notify-send -a Waybar \"$s\" \"$u\"; fi"
+    "on-click": "u=\"$(systemctl --failed --no-legend --plain 2>/dev/null; systemctl --user --failed --no-legend --plain 2>/dev/null)\"; s=\"No failed units\"; [ -n \"$u\" ] && s=\"Failed units\"; if command -v dunstify >/dev/null 2>&1; then dunstify -u critical -a Waybar \"$s\" \"$u\"; else notify-send -u critical -a Waybar \"$s\" \"$u\"; fi"
   },
   "custom/update": {
     "exec": "~/.local/bin/waybar-update.sh",
