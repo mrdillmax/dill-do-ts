@@ -53,6 +53,7 @@ clean='/* Clean fixture: DESIGN.md sections 4-6 conform. */
 }
 #marker {
   box-shadow: inset 0 -2px @primary;
+  box-shadow: none;
   border-radius: 8px 8px 0 0;
 }'
 printf '%s\n' "$clean" >"$work/clean.css"

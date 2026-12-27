@@ -9,9 +9,11 @@
 
 {
   "position": "top",
-  "margin-left": 0,
-  "margin-right": 0,
-  "height": 44,
+  // The 8px screen-edge margins and the ~32px height are DESIGN.md section 4
+  // (bar) and section 8 (Waybar): the bar is a quiet tray, not a slab.
+  "margin-left": 8,
+  "margin-right": 8,
+  "height": 32,
 
 
 

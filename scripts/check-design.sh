@@ -23,8 +23,6 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCAN_ROOT="${DESIGN_ROOT:-$ROOT}"
 
 EXEMPT=(
-    # ticket 224 (waybar restyle)
-    modules/waybar/.config/waybar/style.css
     # ticket 225 (rofi shared theme)
     modules/rofi/.config/rofi/config.rasi
     modules/rofi/.config/rofi/launcher.rasi
@@ -92,9 +90,11 @@ scan_file() {
     done < <(grep -nE 'font-weight[[:space:]]*:[[:space:]]*(7[0-9]{2}|8[0-9]{2}|9[0-9]{2}|1000|bold)' "$file")
 
     # 6. box-shadow without inset (DESIGN.md 2: the inset marker is the only
-    #    allowed shadow).
+    #    allowed shadow; the exact `box-shadow: none` is a reset, not a
+    #    shadow).
     while IFS=: read -r no line; do
-        [[ $line == *inset* ]] || report "$rel" "$no" "box-shadow without inset"
+        [[ $line == *inset* || $line =~ box-shadow[[:space:]]*:[[:space:]]*none ]] ||
+            report "$rel" "$no" "box-shadow without inset"
     done < <(grep -n 'box-shadow' "$file")
 
     # 7. Gradients (DESIGN.md 2).
