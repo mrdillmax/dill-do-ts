@@ -17,6 +17,9 @@ code, not a live run.
 
 ---
 date: 2026-12-27
+commit: `4113cfb`
+files: `scripts/doctor.sh tests/doctor-waybar-reload.sh`
+check: live doctor run after ./install.sh: the Waybar section warns 'Waybar started before its config changed; reload it with SIGUSR2' only when the running waybar predates config.jsonc's mtime, and stays quiet after a fresh start or reload
 notes: Semantics verified against the two commands: ps -o etimes= = process uptime in seconds (start = now - elapsed); stat -c %Y = config mtime as epoch seconds. started-before-modified <=> now - elapsed < modified <=> elapsed > now - modified. doctor.sh:596 has '<', so the warn fires exactly when waybar started AFTER the change (inverted, as the task says). Fix: flip to '>'. Test plan: tests/doctor-waybar-reload.sh mirroring tests/doctor-managed.sh (getent stub pins REAL_HOME, XDG_STATE_HOME fixture), plus pgrep/ps/stat/date stubs with a fixed clock NOW=1900000000, modified=NOW-600; stale elapsed=1200 must warn, fresh elapsed=300 must stay quiet; stub invocation counts prove both runs reached the check.
   TDD cycle: tests/doctor-waybar-reload.sh red on the inverted code ('FAIL a stale waybar did not warn' + 'FAIL a fresh waybar warned anyway', stub-counts check green), green after flipping '<' to '>' in scripts/doctor.sh:596 (3 passed). make lint ok; shellcheck clean; tests/doctor-managed.sh, tests/diag-output.sh, tests/module-package-gate.sh all rc=0. Fixture: fixed clock NOW=1900000000, modified=NOW-600, stale elapsed=1200, fresh elapsed=300; delegating stat/date stubs fall through to the real tools for other call sites.
   Mutation check (Check subagent): flipped '>' back to '<' in scripts/doctor.sh -> test red with 'FAIL a stale waybar did not warn' + 'FAIL a fresh waybar warned anyway' (stub-counts stayed green); restored from /tmp/opencode/doctor.sh.bak, diff clean, trailing newline ok; green again 3 passed rc=0. The test kills the mutation.
