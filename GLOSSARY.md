@@ -2,7 +2,7 @@
 
 Personal Arch Linux + Hyprland dotfiles; domain terms resolved here as they
 come up (repo layout — task 185; HDD power — task 192 spec; idle on/off —
-task 196 spec; user overlay — task 210 spec).
+task 196 spec; user overlay — task 210 spec; file override — task 215 spec).
 
 ## Language
 
@@ -114,6 +114,12 @@ A layer of user-made configuration that lives outside the repo, loads after
 the base **Module** files, and therefore wins over them while surviving
 reinstalls and updates. HyprMod's managed file is its first instance.
 _Avoid_: user config, personal overrides, local settings
+
+**File override**:
+A whole-file layer of user-made configuration outside the repo: when present
+it replaces its base file everywhere that file is consumed; deleting it
+returns the file to following the repo. Coarser than a **User overlay**,
+which wins key by key. _Avoid_: local override, user layer
 
 ### System information
 
