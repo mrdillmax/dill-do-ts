@@ -2,7 +2,8 @@
 
 Personal Arch Linux + Hyprland dotfiles; domain terms resolved here as they
 come up (repo layout — task 185; HDD power — task 192 spec; idle on/off —
-task 196 spec; user overlay — task 210 spec; file override — task 215 spec).
+task 196 spec; user overlay — task 210 spec; file override — task 215 spec;
+design system — task 222 spec).
 
 ## Language
 
@@ -126,6 +127,20 @@ which wins key by key. _Avoid_: local override, user layer
 **System information view**:
 A read-only summary of the running system and its main hardware, shown from
 the Control Center. _Avoid_: system info window, system details
+
+### Design system
+
+**Marker**:
+A 2px `primary` rule on one edge of the focused or selected element, with
+square corners on that edge; the single focus cue repeated across surfaces
+(waybar active workspace bottom edge, rofi selected row left edge, installer
+`▌` header). _Avoid_: highlight, accent bar, underline.
+
+**Surface level**:
+One step of the opaque matugen surface stack (`surface`,
+`surface_container`, `surface_container_high`, `surface_container_highest`)
+that carries depth without shadows or translucency. _Avoid_: elevation,
+z-depth.
 
 ### Repo tooling
 
