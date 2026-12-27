@@ -593,7 +593,7 @@ if [[ -r $waybar_conf ]]; then
         elapsed="$(ps -o etimes= -p "$pid" 2>/dev/null | tr -d ' ')"
         modified="$(stat -c %Y "$waybar_conf" 2>/dev/null || printf '0')"
         if [[ $elapsed =~ ^[0-9]+$ && $modified =~ ^[0-9]+$ ]] &&
-            ((elapsed < $(date +%s) - modified)); then
+            ((elapsed > $(date +%s) - modified)); then
             warn "Waybar started before its config changed; reload it with SIGUSR2"
         fi
     else
