@@ -302,7 +302,8 @@ uwsm.md).
 - Failed-unit indicator: `modules/waybar/.local/bin/waybar-units.sh`
   polls `systemctl --failed --no-legend --plain` and
   `systemctl --user --failed ...`, emits a waybar custom-module JSON
-  row; waybar `on-click` opens a terminal with `systemctl --failed`.
+  row; waybar `on-click` posts the same list as a dunst notification
+  (`dunstify`, `notify-send` fallback) instead of opening a terminal.
 - System (not user) units: `lib/system.sh` (`systemctl enable --now
   cpupower`, `restart NetworkManager`, `restart unbound` when
   present, `start systemd-zram-setup@zram0.service`, `daemon-reload`,

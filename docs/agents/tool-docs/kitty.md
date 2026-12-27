@@ -34,7 +34,6 @@ Sources, by trust order when they disagree:
   `modules/autostart/.local/bin/autostart.sh`,
   `modules/control-center/.local/bin/dotfiles-control-center`,
   `modules/control-center/.local/share/applications/lazydocker.desktop`,
-  `modules/waybar/.config/waybar/config.jsonc`,
   `modules/uwsm/env.common`,
   `modules/binds-cheatsheet/.local/bin/binds-cheatsheet.sh`,
   `lib/install.sh`, `lib/secrets.sh`, `packages/catalog.tsv`,
@@ -557,11 +556,10 @@ The repo invokes no kittens. `[repo grep 2026-12-17]`
 | `autostart.sh` `run_in_terminal_wait` | `kitty --class dotfiles-control-center -e bash -lc "cd $workdir && $command"` (fzf add/remove flows; blocks until closed; `x-terminal-emulator` fallback, else notify) |
 | `dotfiles-control-center` `run_terminal` | same form with `cd ... && $command`; `--hold` mode appends `[exit N] Press any key to close.` + `read -rsn1`; `x-terminal-emulator` fallback |
 | `dotfiles-control-center` versions panel | `kitty --version \| awk '{print $2}'` -> "Terminal · kitty 0.51.1" |
-| waybar `custom/units` | on-click `kitty --class dotfiles-control-center -e bash -lc 'systemctl --failed; read -rsn1'` |
 | `lazydocker.desktop` | `Exec=kitty --class dotfiles-control-center -e lazydocker` |
 
-`[repo autostart.sh:93-103; dotfiles-control-center:287-307,441,452;
-waybar config.jsonc:164; lazydocker.desktop]`
+`[repo autostart.sh:93-103; dotfiles-control-center:306-326,479,490;
+lazydocker.desktop]`
 
 - Window rule: every `dotfiles-control-center` window floats, centers
   and sizes 860x560 so fzf/package tools do not take over a workspace

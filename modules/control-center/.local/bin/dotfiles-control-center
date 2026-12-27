@@ -32,15 +32,33 @@ have() {
     command -v "$1" >/dev/null 2>&1
 }
 
+# notify [--critical] message. --critical keeps the notification on screen:
+# dunstrc gives urgency_critical timeout = 0, so a failure waits for the user
+# instead of fading away. Ordinary messages keep the normal urgency.
 notify() {
-    local message="$1"
+    local urgency=normal message
+    if [[ ${1:-} == --critical ]]; then
+        urgency=critical
+        shift
+    fi
+    message="${1:-}"
     if have dunstify; then
-        dunstify -a "Control Center" "$message" >/dev/null 2>&1 || true
+        dunstify -u "$urgency" -a "Control Center" "$message" >/dev/null 2>&1 || true
     elif have notify-send; then
-        notify-send "Control Center" "$message" >/dev/null 2>&1 || true
+        notify-send -u "$urgency" "Control Center" "$message" >/dev/null 2>&1 || true
     else
         printf '%s\n' "$message"
     fi
+}
+
+# Post a status read's output as a notification instead of opening a terminal
+# (task 200): the read is informational, so a window that steals focus costs
+# more than the text is worth. The output is capped so dunst stays readable.
+notify_status() {
+    local label="$1" output
+    shift
+    output="$("$@" 2>&1 | head -n 20)"
+    notify "$label: ${output:-no output}"
 }
 
 # Read stdin, then size the window to the longest row. Height follows the item
@@ -317,6 +335,25 @@ run_and_notify() {
         notify "$label failed: $(tail -n1 "$log")"
     fi
     rm -f -- "$log"
+}
+
+# run_detached_and_notify label command...: run a password-free action with no
+# terminal and report the result (task 200). The action runs in a background
+# subshell, so the menu closes at once and the subshell posts the notification
+# once the menu is gone. A failure is critical and names a terminal, because a
+# conflict needs interactive resolution.
+run_detached_and_notify() {
+    local label="$1" log
+    shift
+    log="$(mktemp)" || { run_and_notify "$label" "$@"; return; }
+    (
+        if "$@" >"$log" 2>&1; then
+            notify "$label"
+        else
+            notify --critical "$label failed: $(tail -n 1 "$log"); open a terminal to resolve it"
+        fi
+        rm -f -- "$log"
+    ) >/dev/null 2>&1 &
 }
 
 require_helper() {
@@ -884,7 +921,7 @@ menu_page() {
             "Hide Waybar") waybar_hide; exit 0 ;;
             "Lock") screen_lock; exit 0 ;;
             "Autostart") autostart.sh pick </dev/null ;;
-            "Lid status") run_terminal --hold "lid-handler.sh status"; exit 0 ;;
+            "Lid status") notify_status "Lid status" lid-handler.sh status; exit 0 ;;
             "Pause notifications"|"Resume notifications") notifications_toggle ;;
             "Enable night light"|"Disable night light") nightlight_toggle ;;
             "Enable game mode"|"Disable game mode") run_and_notify "Game mode toggled" gamemode.sh toggle ;;
@@ -1810,7 +1847,7 @@ monitors_page() {
     while :; do
         choice="$(pick_icon "Monitors" "${specs[@]}")" || return 0
         case "$choice" in
-            "Status") run_terminal --hold "monitor-profiles.sh status"; exit 0 ;;
+            "Status") notify_status "Monitor profiles" monitor-profiles.sh status; exit 0 ;;
             "Apply layout") run_and_notify "Monitor layout applied" monitor-profiles.sh apply; exit 0 ;;
             "Dock layout")
                 layout="$(printf '%s\n' right left mirror ask | rofi_pick "Dock layout")" || return 0
@@ -3073,12 +3110,12 @@ update_page() {
                 exit 0
                 ;;
             "Pull repo")
-                run_terminal --hold "git -C $(printf '%q' "$ROOT") pull --ff-only"
+                run_detached_and_notify "Dotfiles repo pulled" git -C "$ROOT" pull --ff-only
                 exit 0
                 ;;
             "Import live edits") run_terminal --hold "./scripts/sync.sh pull"; exit 0 ;;
             Installer) run_terminal --hold "./install.sh"; exit 0 ;;
-            Spicetify) run_terminal --hold "$(spicetify_bin) backup apply"; exit 0 ;;
+            Spicetify) run_detached_and_notify "Spicetify applied" "$(spicetify_bin)" backup apply; exit 0 ;;
             "") return 0 ;;
         esac
     done

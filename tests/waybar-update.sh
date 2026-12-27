@@ -281,6 +281,16 @@ else
     fail "the Waybar custom/update wiring is wrong"
 fi
 
+# The failed-units badge posts a notification instead of opening a terminal
+# (task 200): the read is informational, so the click must not steal focus.
+units_click="$(jq -r '."custom/units"."on-click"' <<<"$config_json")"
+if [[ $units_click == *dunstify* ]] && [[ $units_click != *kitty* ]] &&
+    [[ $units_click == *"No failed units"* ]]; then
+    pass "the failed-units click notifies instead of opening a terminal"
+else
+    fail "failed-units click: $units_click"
+fi
+
 STYLE="$ROOT/modules/waybar/.config/waybar/style.css"
 if grep -q '#custom-update.updates' "$STYLE" && ! grep -q '#custom-update.behind' "$STYLE"; then
     pass "the badge style follows the updates class"

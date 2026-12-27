@@ -1140,14 +1140,26 @@ else
     fail "cold update: rows=$(cat "$stub/update-cold-rows" 2>/dev/null) notify=$(cat "$stub/update-cold-notify" 2>/dev/null)"
 fi
 
-# The Update page pulls the repo without installer flags and never runs
-# install.sh itself; the "Apply configs" row is gone (056: the control center
-# installs nothing — the Installer row opens the menu).
+# The Update page pulls the repo headless and reports the result as a
+# notification (task 200): a fast-forward no longer pops a terminal, and the
+# page never shells out to install.sh (056: the control center installs
+# nothing — the Installer row opens the menu).
 # shellcheck disable=SC2016 # the stub expands $1 at its own runtime
 printf '#!/bin/sh\ncase "$1" in\n  --cached) echo "5 commits behind" ;;\n  *) exit 1 ;;\nesac\n' >"$stub/dotfiles-update-check.sh"
 chmod +x "$stub/dotfiles-update-check.sh"
-rm -f "$stub/update-pull-rows" "$stub/update-pull-terminal"
+# The stubs live in their own bin dir so prepending it cannot shadow git or
+# spicetify for the rest of the file.
+mkdir -p "$stub/pullbin"
+cat >"$stub/pullbin/git" <<'GIT'
+#!/bin/sh
+printf '%s\n' "$*" >>"$PULL_CALLS"
+GIT
+chmod +x "$stub/pullbin/git"
+rm -f "$stub/update-pull-rows" "$stub/update-pull-terminal" "$stub/update-pull-calls" "$stub/update-pull-notify"
 (
+    export PULL_CALLS="$stub/update-pull-calls"
+    # shellcheck disable=SC2030,SC2031 # the stub dir must win only here
+    PATH="$stub/pullbin:$PATH"
     # shellcheck disable=SC2329
     pick_icon() {
         if [[ ! -e $stub/update-pull-rows ]]; then
@@ -1158,18 +1170,201 @@ rm -f "$stub/update-pull-rows" "$stub/update-pull-terminal"
         return 1
     }
     # shellcheck disable=SC2329
-    notify() { :; }
-    # shellcheck disable=SC2329
+    notify() { printf '%s\n' "$*" >>"$stub/update-pull-notify"; }
+    # shellcheck disable=SC2329 # a call here means the terminal regression is back
     run_terminal() { printf '%s\n' "$*" >"$stub/update-pull-terminal"; }
     update_page
-)
+) >/dev/null
+# The action is detached, so the notification lands after the page returns.
+for _ in {1..50}; do
+    [[ -s $stub/update-pull-notify ]] && break
+    sleep 0.1
+done
 if grep -q '|Pull repo' "$stub/update-pull-rows" &&
     ! grep -q 'Apply configs' "$stub/update-pull-rows" &&
-    grep -q 'pull --ff-only' "$stub/update-pull-terminal" &&
-    ! grep -q 'install.sh' "$stub/update-pull-terminal"; then
-    pass "the Update page pulls the repo and never shells out to install.sh"
+    grep -q 'pull --ff-only' "$stub/update-pull-calls" &&
+    ! grep -q 'install.sh' "$stub/update-pull-calls" &&
+    grep -q 'Dotfiles repo pulled' "$stub/update-pull-notify" &&
+    [[ ! -e $stub/update-pull-terminal ]]; then
+    pass "the Update page pulls the repo headless and notifies"
 else
-    fail "update pull: rows=$(cat "$stub/update-pull-rows" 2>/dev/null) terminal=$(cat "$stub/update-pull-terminal" 2>/dev/null)"
+    fail "update pull: rows=$(cat "$stub/update-pull-rows" 2>/dev/null) calls=$(cat "$stub/update-pull-calls" 2>/dev/null) notify=$(cat "$stub/update-pull-notify" 2>/dev/null) terminal=$(cat "$stub/update-pull-terminal" 2>/dev/null)"
+fi
+
+# A conflicting pull fails headless: the result is a critical notification that
+# names a terminal, because the conflict needs interactive resolution.
+rm -f "$stub/update-pull-rows" "$stub/update-pull-calls" "$stub/update-pull-notify"
+cat >"$stub/pullbin/git" <<'GIT'
+#!/bin/sh
+printf '%s\n' "$*" >>"$PULL_CALLS"
+echo "error: need to integrate divergent branches" >&2
+exit 1
+GIT
+chmod +x "$stub/pullbin/git"
+(
+    export PULL_CALLS="$stub/update-pull-calls"
+    # shellcheck disable=SC2030,SC2031 # the stub dir must win only here
+    PATH="$stub/pullbin:$PATH"
+    # shellcheck disable=SC2329
+    pick_icon() {
+        if [[ ! -e $stub/update-pull-rows ]]; then
+            printf '%s\n' "$@" >"$stub/update-pull-rows"
+            printf '%s\n' "Pull repo"
+            return 0
+        fi
+        return 1
+    }
+    # shellcheck disable=SC2329
+    notify() { printf '%s\n' "$*" >>"$stub/update-pull-notify"; }
+    # shellcheck disable=SC2329 # a call here means the terminal regression is back
+    run_terminal() { printf '%s\n' "$*" >"$stub/update-pull-terminal"; }
+    update_page
+) >/dev/null
+for _ in {1..50}; do
+    [[ -s $stub/update-pull-notify ]] && break
+    sleep 0.1
+done
+if grep -q -- '--critical' "$stub/update-pull-notify" &&
+    grep -q 'divergent branches' "$stub/update-pull-notify" &&
+    grep -q 'open a terminal' "$stub/update-pull-notify"; then
+    pass "a failed headless pull notifies critically with the reason"
+else
+    fail "failed headless pull: notify=$(cat "$stub/update-pull-notify" 2>/dev/null)"
+fi
+
+# Spicetify apply is the other password-free action: headless, result notified.
+mkdir -p "$stub/spicetifybin"
+# shellcheck disable=SC2016 # the stub expands its variables at run time
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"$SPICETIFY_CALLS"\n' >"$stub/spicetifybin/spicetify"
+chmod +x "$stub/spicetifybin/spicetify"
+rm -f "$stub/update-spicetify-rows" "$stub/update-spicetify-terminal" "$stub/update-spicetify-calls" "$stub/update-spicetify-notify"
+(
+    export SPICETIFY_CALLS="$stub/update-spicetify-calls"
+    # shellcheck disable=SC2030,SC2031 # the stub dir must win only here
+    PATH="$stub/spicetifybin:$PATH"
+    # shellcheck disable=SC2329
+    pick_icon() {
+        if [[ ! -e $stub/update-spicetify-rows ]]; then
+            printf '%s\n' "$@" >"$stub/update-spicetify-rows"
+            printf '%s\n' "Spicetify"
+            return 0
+        fi
+        return 1
+    }
+    # shellcheck disable=SC2329
+    notify() { printf '%s\n' "$*" >>"$stub/update-spicetify-notify"; }
+    # shellcheck disable=SC2329 # a call here means the terminal regression is back
+    run_terminal() { printf '%s\n' "$*" >"$stub/update-spicetify-terminal"; }
+    update_page
+) >/dev/null
+for _ in {1..50}; do
+    [[ -s $stub/update-spicetify-notify ]] && break
+    sleep 0.1
+done
+if grep -q '|Spicetify' "$stub/update-spicetify-rows" &&
+    grep -qxF 'backup apply' "$stub/update-spicetify-calls" &&
+    grep -q 'Spicetify applied' "$stub/update-spicetify-notify" &&
+    [[ ! -e $stub/update-spicetify-terminal ]]; then
+    pass "the Update page applies Spicetify headless and notifies"
+else
+    fail "spicetify apply: rows=$(cat "$stub/update-spicetify-rows" 2>/dev/null) calls=$(cat "$stub/update-spicetify-calls" 2>/dev/null) notify=$(cat "$stub/update-spicetify-notify" 2>/dev/null)"
+fi
+
+# notify carries the urgency through to the transport (task 200): a failure is
+# critical so dunst keeps it on screen, an ordinary message stays normal.
+mkdir -p "$stub/urgbin"
+# shellcheck disable=SC2016 # the stub expands its variables at run time
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"$DUNSTIFY_LOG"\n' >"$stub/urgbin/dunstify"
+chmod +x "$stub/urgbin/dunstify"
+rm -f "$stub/notify-urgency"
+(
+    export DUNSTIFY_LOG="$stub/notify-urgency"
+    # shellcheck disable=SC2030,SC2031 # the stub dir must win only here
+    PATH="$stub/urgbin:$PATH"
+    notify --critical "boom"
+    notify "fine"
+)
+if grep -q -- '-u critical' "$stub/notify-urgency" &&
+    grep -q -- '-u normal' "$stub/notify-urgency"; then
+    pass "notify passes critical and normal urgency to dunstify"
+else
+    fail "notify urgency: $(cat "$stub/notify-urgency" 2>/dev/null)"
+fi
+
+# --- Status reads post a notification instead of a terminal (task 200) -------
+# The stubs live in their own bin dir so prepending it cannot shadow the real
+# helpers for the rest of the file.
+mkdir -p "$stub/statusbin"
+cat >"$stub/statusbin/lid-handler.sh" <<'LID'
+#!/bin/sh
+printf '%s\n' "$*" >>"$STATUS_CALLS"
+echo "Lid: closed"
+LID
+cat >"$stub/statusbin/monitor-profiles.sh" <<'MON'
+#!/bin/sh
+printf '%s\n' "$*" >>"$STATUS_CALLS"
+echo "profile: laptop"
+MON
+chmod +x "$stub/statusbin/lid-handler.sh" "$stub/statusbin/monitor-profiles.sh"
+
+rm -f "$stub/lid-rows" "$stub/lid-calls" "$stub/lid-notes" "$stub/lid-terminal"
+(
+    export STATUS_CALLS="$stub/lid-calls"
+    # shellcheck disable=SC2030,SC2031 # the stub dir must win only here
+    PATH="$stub/statusbin:$PATH"
+    # shellcheck disable=SC2329
+    host_is_laptop() { return 0; }
+    # shellcheck disable=SC2329
+    pick_icon() {
+        if [[ ! -e $stub/lid-rows ]]; then
+            printf '%s\n' "$@" >"$stub/lid-rows"
+            printf '%s\n' "Lid status"
+            return 0
+        fi
+        return 1
+    }
+    # shellcheck disable=SC2329
+    notify() { printf '%s\n' "$*" >>"$stub/lid-notes"; }
+    # shellcheck disable=SC2329 # a call here means the terminal regression is back
+    run_terminal() { printf '%s\n' "$*" >"$stub/lid-terminal"; }
+    menu_page
+) >/dev/null
+if grep -q '|Lid status' "$stub/lid-rows" &&
+    grep -qxF 'status' "$stub/lid-calls" &&
+    grep -q 'Lid status: Lid: closed' "$stub/lid-notes" &&
+    [[ ! -e $stub/lid-terminal ]]; then
+    pass "the lid status arrives as a notification, not a terminal"
+else
+    fail "lid status: rows=$(cat "$stub/lid-rows" 2>/dev/null) calls=$(cat "$stub/lid-calls" 2>/dev/null) notes=$(cat "$stub/lid-notes" 2>/dev/null)"
+fi
+
+rm -f "$stub/mon-rows" "$stub/mon-calls" "$stub/mon-notes" "$stub/mon-terminal"
+(
+    export STATUS_CALLS="$stub/mon-calls"
+    # shellcheck disable=SC2030,SC2031 # the stub dir must win only here
+    PATH="$stub/statusbin:$PATH"
+    # shellcheck disable=SC2329
+    pick_icon() {
+        if [[ ! -e $stub/mon-rows ]]; then
+            printf '%s\n' "$@" >"$stub/mon-rows"
+            printf '%s\n' "Status"
+            return 0
+        fi
+        return 1
+    }
+    # shellcheck disable=SC2329
+    notify() { printf '%s\n' "$*" >>"$stub/mon-notes"; }
+    # shellcheck disable=SC2329 # a call here means the terminal regression is back
+    run_terminal() { printf '%s\n' "$*" >"$stub/mon-terminal"; }
+    monitors_page
+) >/dev/null
+if grep -q '|Status' "$stub/mon-rows" &&
+    grep -qxF 'status' "$stub/mon-calls" &&
+    grep -q 'Monitor profiles: profile: laptop' "$stub/mon-notes" &&
+    [[ ! -e $stub/mon-terminal ]]; then
+    pass "the monitor-profile status arrives as a notification, not a terminal"
+else
+    fail "monitor status: rows=$(cat "$stub/mon-rows" 2>/dev/null) calls=$(cat "$stub/mon-calls" 2>/dev/null) notes=$(cat "$stub/mon-notes" 2>/dev/null)"
 fi
 
 # The Configuration page gates the Display row on the session cache: a warm
