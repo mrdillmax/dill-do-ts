@@ -22,6 +22,8 @@ request of the original author.
 | `modules/matugen/.config/matugen/templates/system24.css` | [refact0r/system24](https://github.com/refact0r/system24) | Copyright (c) 2025 refact0r |
 | `modules/apps/.config/spicetify/Themes/Sleek/user.css` | [spicetify/spicetify-themes](https://github.com/spicetify/spicetify-themes) | Copyright (c) 2019 morpheusthewhite |
 | `system/grub/themes/win-tux-dualboot-fullscreen/`: theme.txt, background.png, icons/, converted pf2 fonts | [Harshil-Anuwadia/wintux-dualboot-grub-theme-updated](https://github.com/Harshil-Anuwadia/wintux-dualboot-grub-theme-updated) @ 525dc38 | Copyright (c) 2025 Harshil Anuwadia |
+| `modules/superfile/.config/superfile/`: config.toml, hotkeys.toml (defaults, config adapted) | [yorukot/superfile](https://github.com/yorukot/superfile) @ 0352cc5 | Copyright (c) 2024 - Yorukot |
+| `modules/matugen/.config/matugen/templates/superfile.theme.toml` | [yorukot/superfile](https://github.com/yorukot/superfile) @ 0352cc5 (role mapping over upstream theme keys) | Copyright (c) 2024 - Yorukot |
 
 The GRUB theme is the upstream build output for 1920x1080 (upstream
 `build.sh 1920x1080 1`), copied unchanged. It converts the Cousine font

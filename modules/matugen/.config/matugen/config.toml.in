@@ -100,3 +100,7 @@ output_path = '~/.config/mpv/matugen.conf'
 [templates.rofi]
 input_path = '~/.config/matugen/templates/rofi.rasi'
 output_path = '~/.config/rofi/colors.rasi'
+
+[templates.superfile]
+input_path = '~/.config/matugen/templates/superfile.theme.toml'
+output_path = '~/.config/superfile/theme/matugen.toml'

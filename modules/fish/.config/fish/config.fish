@@ -25,6 +25,20 @@ if status is-interactive
 
     alias c='clear'
 
+    # Superfile is the main file manager: cd to the directory it exits in.
+    # `cd` is the zoxide alias above, so the jump uses the builtin directly.
+    function spf
+        set -l last_dir_file (command spf path-list --lastdir-file)
+        command spf $argv
+        if test -f "$last_dir_file"
+            set -l dir (string replace -r "^cd '(.*)'\$" '$1' <"$last_dir_file")
+            if test -n "$dir"; and test "$dir" != "$PWD"
+                builtin cd -- "$dir"
+            end
+            rm -f -- "$last_dir_file"
+        end
+    end
+
     alias hyprconf='micro ~/.config/hypr/hyprland.lua'
     alias fishconf='micro ~/.config/fish/config.fish'
 

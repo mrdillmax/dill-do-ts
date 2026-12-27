@@ -40,6 +40,7 @@ CONFIGS=(
     modules/idle/.config/hypr/hyprlock.conf.in
     modules/idle/.config/systemd/user/hypridle.service.in
     modules/fish/.config/fish/config.fish
+    modules/superfile/.config/superfile/config.toml
     modules/matugen/.config/matugen/config.toml.in
     modules/matugen/.config/matugen/templates/hyprlock.conf
     modules/matugen/.config/matugen/templates/fastfetch.jsonc

@@ -45,6 +45,8 @@ ncdu	System	pkg	yes	any	any	Disk usage analyzer with an ncurses interface	no
 ntfs-3g	System	pkg	no	any	any	NTFS FUSE driver	no
 ntfsprogs	System	pkg	no	any	any	NTFS userspace utilities	no
 pciutils	System	pkg	yes	any	any	PCI utility suite for listing PCI devices	no
+poppler	System	pkg	yes	any	any	PDF rendering library and command-line utilities (pdftoppm)	no
+perl-image-exiftool	System	pkg	yes	any	any	Perl library and tool for reading and writing EXIF metadata	no
 pacman-contrib	System	pkg	yes	any	any	Contributed scripts and tools for pacman systems	no
 power-profiles-daemon	System	pkg	yes	laptop	any	Power profile switching for laptops	no
 preload	System	pkg	no	any	any	Makes applications run faster by prefetching binaries and shared objects	yes
@@ -107,7 +109,7 @@ qbittorrent	Apps	pkg	yes	any	any	An advanced BitTorrent client programmed in C++
 rofimoji	Apps	pkg	no	any	any	Emoji and Unicode picker for rofi	no
 s-tui	Apps	pkg	no	any	any	Terminal UI stress test and monitoring tool	no
 solidcraft-bin	Apps	pkg	no	any	any	Open-source parametric 3D CAD	yes
-superfile	Apps	pkg	yes	any	any	Pretty fancy and modern terminal file manager	no
+superfile	Apps	main	yes	any	any	Pretty fancy and modern terminal file manager	no
 tabby-bin	Apps	pkg	no	any	any	Tabby (formerly Terminus) is a highly configurable terminal emulator, SSH and serial client for Windows, macOS and Linux	yes
 telegram-desktop	Apps	alt	no	any	any	Official Telegram desktop client	no
 tumbler	Apps	pkg	yes	any	any	Thumbnail service implementing the thumbnail management D-Bus specification	no
@@ -281,6 +283,7 @@ bottom	System Monitor	alt	no	any	any	A graphical process/system monitor	no
 btop	System Monitor	main	yes	any	any	A monitor of system resources, bpytop ported to C++	no
 htop	System Monitor	alt	no	any	any	Interactive process viewer	no
 ffmpegthumbnailer	Media	pkg	yes	any	any	Lightweight video thumbnailer that can be used by file managers	no
+ffmpeg	Media	pkg	yes	any	any	Complete solution to record, convert and stream audio and video	no
 imagemagick	Media	pkg	yes	any	any	An image viewing/manipulation program	no
 img2pdf	Media	pkg	yes	any	any	Losslessly convert raster images to PDF	no
 wf-recorder	Media	pkg	no	any	any	Screen recorder for wlroots compositors	no

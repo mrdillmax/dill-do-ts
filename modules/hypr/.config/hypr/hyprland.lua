@@ -42,7 +42,7 @@ if not colors_ok then
 end
 
 local terminal    = "kitty"
-local fileManager = "dolphin"
+local fileManager = "kitty spf"
 local dmenu       = "rofi -show drun"
 local menu        = "rofi -show run"
 local powermenu   = os.getenv("HOME") .. "/.local/bin/powermenu.sh"

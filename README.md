@@ -34,8 +34,8 @@ A desktop you can drive from the keyboard:
   status.
 - rofi menus: an app launcher, a command runner, and a control center for the
   settings in this repository.
-- fish shell with the tide prompt theme, kitty terminal, Firefox, dolphin
-  file manager, btop system monitor.
+- fish shell with the tide prompt theme, kitty terminal, Firefox, superfile
+  (spf) file manager, btop system monitor.
 - Clipboard history (cliphist) and a secondary clipboard buffer, screenshots
   (grim + swappy), a colour picker, a calculator, and a screen recorder.
 - Optional extras: Pi-hole DNS, Syncthing, a UFW firewall, and game tools
