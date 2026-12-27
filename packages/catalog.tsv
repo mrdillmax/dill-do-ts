@@ -44,6 +44,7 @@ mokutil	System	pkg	yes	any	any	Shim.efi Machine Owner Key management tool	no
 ncdu	System	pkg	yes	any	any	Disk usage analyzer with an ncurses interface	no
 ntfs-3g	System	pkg	no	any	any	NTFS FUSE driver	no
 ntfsprogs	System	pkg	no	any	any	NTFS userspace utilities	no
+pciutils	System	pkg	yes	any	any	PCI utility suite for listing PCI devices	no
 pacman-contrib	System	pkg	yes	any	any	Contributed scripts and tools for pacman systems	no
 power-profiles-daemon	System	pkg	yes	laptop	any	Power profile switching for laptops	no
 preload	System	pkg	no	any	any	Makes applications run faster by prefetching binaries and shared objects	yes
@@ -279,7 +280,6 @@ spotify-launcher	Music	main	yes	any	any	Client for spotify's apt repository in R
 bottom	System Monitor	alt	no	any	any	A graphical process/system monitor	no
 btop	System Monitor	main	yes	any	any	A monitor of system resources, bpytop ported to C++	no
 htop	System Monitor	alt	no	any	any	Interactive process viewer	no
-hyprsysteminfo	System Monitor	pkg	no	any	any	System information window	yes
 ffmpegthumbnailer	Media	pkg	yes	any	any	Lightweight video thumbnailer that can be used by file managers	no
 imagemagick	Media	pkg	yes	any	any	An image viewing/manipulation program	no
 img2pdf	Media	pkg	yes	any	any	Losslessly convert raster images to PDF	no

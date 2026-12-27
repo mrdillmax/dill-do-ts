@@ -486,7 +486,7 @@ if [[ $(config_check_cmd Sound) == pavucontrol &&
     $(config_check_cmd "Night light") == nightlight.sh &&
     $(config_check_cmd Monitors) == monitor-profiles.sh &&
     $(config_check_cmd Display) == ddcutil &&
-    $(config_check_cmd "System info") == fastfetch ]]; then
+    $(config_check_cmd "System info") == dotfiles-system-info ]]; then
     pass "Configuration knows the tool each entry needs"
 else
     fail "Configuration dependency map is incomplete"

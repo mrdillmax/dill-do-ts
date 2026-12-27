@@ -209,6 +209,15 @@ show_info() {
     rofi_index "$title" <<<"$(printf '%s\n' "${rows[@]}")" >/dev/null || true
 }
 
+# Escape plain helper output before it becomes Pango markup in show_info.
+pango_escape() {
+    local text="$1"
+    text="${text//&/\&amp;}"
+    text="${text//</\&lt;}"
+    text="${text//>/\&gt;}"
+    printf '%s' "$text"
+}
+
 # Pick a label from "icon|label" rows. The icon renders through a Nerd Font
 # span while the label keeps the UI font.
 pick_icon() {
@@ -468,29 +477,6 @@ keybinds_page() {
 
 # ---------------------------------------------------------------- docs -------
 
-docs_versions() {
-    local os kernel shell compositor bar launcher term total explicit
-    os="$(. /etc/os-release 2>/dev/null && printf '%s' "${PRETTY_NAME:-Arch Linux}")"
-    kernel="$(uname -r)"
-    shell="$(fish --version 2>/dev/null | awk '{print $3}')"
-    compositor="$(hyprctl version 2>/dev/null | sed -n 's/^Hyprland \([^ ]*\).*/\1/p' | head -n1)"
-    bar="$(waybar --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n1)"
-    launcher="$(rofi -v 2>/dev/null | sed -n 's/^Version: //p' | head -n1)"
-    term="$(kitty --version 2>/dev/null | awk '{print $2}')"
-    total="$(pacman -Qq 2>/dev/null | wc -l)"
-    explicit="$(pacman -Qqe 2>/dev/null | wc -l)"
-
-    show_info "Versions" \
-        "<span font='JetBrainsMono Nerd Font 13'></span>  <b>OS</b> · ${os:--}" \
-        "<span font='JetBrainsMono Nerd Font 13'></span>  <b>Kernel</b> · ${kernel:--}" \
-        "<span font='JetBrainsMono Nerd Font 13'></span>  <b>Shell</b> · fish ${shell:--}" \
-        "<span font='JetBrainsMono Nerd Font 13'></span>  <b>Compositor</b> · Hyprland ${compositor:--}" \
-        "<span font='JetBrainsMono Nerd Font 13'></span>  <b>Status bar</b> · Waybar ${bar:--}" \
-        "<span font='JetBrainsMono Nerd Font 13'></span>  <b>Launcher</b> · rofi ${launcher:--}" \
-        "<span font='JetBrainsMono Nerd Font 13'></span>  <b>Terminal</b> · kitty ${term:--}" \
-        "<span font='JetBrainsMono Nerd Font 13'></span>  <b>Packages</b> · ${total} installed, ${explicit} explicit"
-}
-
 docs_links() {
     local choice
     while :; do
@@ -516,7 +502,6 @@ docs_page() {
     while :; do
         local -a specs=(
             $'\uf11c|Keybinds'
-            $'\uf05a|Versions'
             $'\uf02d|README'
             $'\uf0c1|Links'
         )
@@ -530,17 +515,21 @@ docs_page() {
                     message "binds-cheatsheet.sh is not installed."
                 fi
                 ;;
-            "Versions") docs_versions ;;
             "README") open_readme; exit 0 ;;
             "Links") docs_links ;;
             "System info")
-                if have hyprsysteminfo; then
-                    # Prefer the Hypr toolkit window when the optional hyprtools
-                    # module is installed; fastfetch stays the fallback. Close
-                    # the Control Center so its rofi window does not stay behind.
-                    (hyprsysteminfo >/dev/null 2>&1 &)
-                elif ensure_config_dep "System info"; then
-                    run_terminal --hold "fastfetch"
+                if have dotfiles-system-info; then
+                    local -a rows=() escaped=()
+                    local row
+                    # The helper owns data collection; this menu owns Pango
+                    # presentation. Escape plain rows before show_info.
+                    mapfile -t rows < <(dotfiles-system-info 2>/dev/null)
+                    for row in "${rows[@]}"; do
+                        escaped+=("$(pango_escape "$row")")
+                    done
+                    show_info "System info" "${escaped[@]}"
+                else
+                    message "dotfiles-system-info is not installed."
                 fi
                 exit 0
                 ;;
@@ -2574,7 +2563,7 @@ config_check_cmd() {
         Keybinds)      printf '%s' binds-cheatsheet.sh ;;
         Mouse*)        printf '%s' mouse-tune.sh ;;
         Tide)          printf '%s' fish ;;
-        "System info") printf '%s' fastfetch ;;
+        "System info") printf '%s' dotfiles-system-info ;;
     esac
 }
 

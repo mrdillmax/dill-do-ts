@@ -159,14 +159,26 @@ if [[ -r $hyprtools/module.conf ]] && grep -qx 'OPTIONAL=1' "$hyprtools/module.c
 else
     fail "hyprtools module missing or required"
 fi
-for package in hyprshutdown hyprsysteminfo; do
-    if awk -F'\t' -v name="$package" '$1 == name && $4 == "no" {found=1} END{exit !found}' \
-        "$ROOT/packages/catalog.tsv"; then
-        pass "$package is an opt-in catalog row"
-    else
-        fail "$package has no opt-in catalog row"
-    fi
-done
+if awk -F'\t' '$1 == "hyprshutdown" && $4 == "no" {found=1} END{exit !found}' \
+    "$ROOT/packages/catalog.tsv"; then
+    pass "hyprshutdown is an opt-in catalog row"
+else
+    fail "hyprshutdown has no opt-in catalog row"
+fi
+if awk -F'\t' '$1 == "hyprsysteminfo" {found=1} END{exit found}' \
+    "$ROOT/packages/catalog.tsv" &&
+    ! grep -q 'hyprsysteminfo' "$hyprtools/module.conf"; then
+    pass "hyprsysteminfo is gone from the catalog and hyprtools"
+else
+    fail "hyprsysteminfo remains in the catalog or hyprtools"
+fi
+if awk -F'\t' '$1 == "pciutils" && $4 == "yes" {found=1} END{exit !found}' \
+    "$ROOT/packages/catalog.tsv" &&
+    grep -q 'pciutils' "$ROOT/modules/control-center/module.conf"; then
+    pass "pciutils backs the system information helper"
+else
+    fail "pciutils is missing from the catalog or control-center packages"
+fi
 
 hyprfloat="$ROOT/modules/hypr-float"
 if [[ -x $hyprfloat/.local/bin/hypr-float.sh ]] &&

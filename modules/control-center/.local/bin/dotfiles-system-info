@@ -1,0 +1,162 @@
+#!/usr/bin/env bash
+# Print system and hardware information as plain rows, one per line.
+# Each row uses the "Label · value" protocol consumed by the control center.
+#
+# Usage: dotfiles-system-info [--versions]
+#   --versions  print only OS, kernel and desktop-tool versions
+#
+# Rofi markup stays in the control center; this script only collects data.
+set -uo pipefail
+
+MEMINFO="${DOTFILES_SYSTEM_INFO_MEMINFO:-/proc/meminfo}"
+VERSIONS_ONLY=0
+
+case "${1:-}" in
+    --versions) VERSIONS_ONLY=1 ;;
+    -h|--help)
+        printf 'Usage: %s [--versions]\n' "$(basename "$0")"
+        exit 0
+        ;;
+    "") ;;
+    *)
+        printf 'unknown option: %s\n' "$1" >&2
+        exit 2
+        ;;
+esac
+
+print_versions() {
+    local os kernel shell compositor bar launcher term packages
+    local -a all=() explicit=()
+
+    os="unavailable"
+    if [[ -r /etc/os-release ]]; then
+        os="$(. /etc/os-release 2>/dev/null && printf '%s' "${PRETTY_NAME:-unavailable}")"
+    fi
+    printf 'OS · %s\n' "${os:-unavailable}"
+
+    if command -v uname >/dev/null 2>&1; then
+        kernel="$(uname -r 2>/dev/null)"
+    fi
+    printf 'Kernel · %s\n' "${kernel:-unavailable}"
+
+    if command -v fish >/dev/null 2>&1; then
+        shell="$(fish --version 2>/dev/null | awk '{print $3; exit}')"
+    fi
+    printf 'Shell · %s\n' "${shell:-unavailable}"
+
+    if command -v hyprctl >/dev/null 2>&1; then
+        compositor="$(hyprctl version 2>/dev/null)"
+        if [[ $compositor == Hyprland\ * ]]; then
+            compositor="${compositor#Hyprland }"
+            compositor="${compositor%% *}"
+        else
+            compositor=""
+        fi
+    fi
+    printf 'Hyprland · %s\n' "${compositor:-unavailable}"
+
+    if command -v waybar >/dev/null 2>&1; then
+        bar="$(waybar --version 2>/dev/null)"
+        if [[ $bar =~ ([0-9]+\.[0-9]+\.[0-9]+) ]]; then
+            bar="${BASH_REMATCH[1]}"
+        else
+            bar=""
+        fi
+    fi
+    printf 'Waybar · %s\n' "${bar:-unavailable}"
+
+    if command -v rofi >/dev/null 2>&1; then
+        launcher="$(rofi -v 2>/dev/null)"
+        if [[ $launcher == Version:\ * ]]; then
+            launcher="${launcher#Version: }"
+            read -r launcher _ <<<"$launcher"
+        else
+            launcher=""
+        fi
+    fi
+    printf 'Rofi · %s\n' "${launcher:-unavailable}"
+
+    if command -v kitty >/dev/null 2>&1; then
+        term="$(kitty --version 2>/dev/null)"
+        term="${term#kitty }"
+        read -r term _ <<<"$term"
+    fi
+    printf 'Kitty · %s\n' "${term:-unavailable}"
+
+    if command -v pacman >/dev/null 2>&1; then
+        mapfile -t all < <(pacman -Qq 2>/dev/null)
+        mapfile -t explicit < <(pacman -Qqe 2>/dev/null)
+        packages="${#all[@]} installed, ${#explicit[@]} explicit"
+    else
+        packages="unavailable"
+    fi
+    printf 'Packages · %s\n' "$packages"
+}
+
+print_hardware() {
+    local cpu line gpu
+    local -a gpus=()
+
+    if command -v lscpu >/dev/null 2>&1; then
+        cpu="$(LC_ALL=C lscpu 2>/dev/null |
+            awk '/^Model name:/{sub(/^Model name:[[:space:]]*/, ""); print; exit}')"
+    fi
+    printf 'CPU · %s\n' "${cpu:-unavailable}"
+
+    if command -v lspci >/dev/null 2>&1; then
+        while IFS= read -r line; do
+            if [[ $line == *"VGA compatible controller"* ||
+                  $line == *"3D controller"* ||
+                  $line == *"Display controller"* ]]; then
+                gpu="${line#* }"
+                gpu="${gpu#*]: }"
+                gpu="${gpu% \(*}"
+                gpu="${gpu% \[*\]}"
+                gpus+=("$gpu")
+            fi
+        done < <(LC_ALL=C lspci -nn 2>/dev/null)
+    fi
+    if ((${#gpus[@]})); then
+        for gpu in "${gpus[@]}"; do
+            printf 'GPU · %s\n' "$gpu"
+        done
+    else
+        printf 'GPU · unavailable\n'
+    fi
+
+    local total used
+    if [[ -r $MEMINFO ]]; then
+        read -r used total < <(
+            awk '
+                /^MemTotal:/ { total = $2 }
+                /^MemAvailable:/ { available = $2 }
+                END {
+                    if (total != "" && available != "")
+                        printf "%.1f %.1f", (total - available) / 1048576, total / 1048576
+                }
+            ' "$MEMINFO"
+        )
+    fi
+    if [[ -n ${used:-} && -n ${total:-} ]]; then
+        printf 'Memory · %s GiB used of %s GiB\n' "$used" "$total"
+    else
+        printf 'Memory · unavailable\n'
+    fi
+
+    local size avail use
+    if command -v df >/dev/null 2>&1; then
+        read -r avail use size < <(
+            LC_ALL=C df -hP / 2>/dev/null | awk 'NR==2 {print $4, $5, $2}'
+        )
+    fi
+    if [[ -n ${avail:-} && -n ${use:-} && -n ${size:-} ]]; then
+        printf 'Disk (/) · %s available, %s used\n' "$avail" "$use"
+    else
+        printf 'Disk (/) · unavailable\n'
+    fi
+}
+
+print_versions
+if ((VERSIONS_ONLY == 0)); then
+    print_hardware
+fi

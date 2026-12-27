@@ -1,9 +1,9 @@
-# Hyprland helpers: awww, hyprpolkitagent, per-window-layout, hyprshutdown, hyprsysteminfo, kbuildsycoca6, kopia reference
+# Hyprland helpers: awww, hyprpolkitagent, per-window-layout, hyprshutdown, kbuildsycoca6, kopia reference
 
 Cluster file covering the Hypr-ecosystem daemons and helpers the repo
 autostarts or invokes. Verified 2026-12-17/18 against the installed
 versions: **awww 0.12.1-1**, **hyprpolkitagent 0.2.0-5**, **hyprland-per-window-layout
-2.17-1**, **hyprshutdown 0.1.2-5**, **hyprsysteminfo 0.2.0-1**, **kconfig
+2.17-1**, **hyprshutdown 0.1.2-5**, **kconfig
 (kbuildsycoca6) 6.33.0-1**, **kopia-bin/kopia-ui-bin 0.23.1-1**
 (`pacman -Q`; the INVENTORY kconfig row said 6.32.0-1 — drift fixed).
 
@@ -14,12 +14,12 @@ Sources, by trust order when they disagree:
   dump), dumped 2026-12-17.
 - **help**: `awww --help`, `awww help img`, `awww-daemon --help`,
   `hyprshutdown -h`, `kbuildsycoca6 --help`, run 2026-12-17/18.
-  `hyprpolkitagent`, `hyprsysteminfo`, `kopia-ui` are not on PATH and
-  their probes failed (see per-tool notes); `hyprland-per-window-layout`
-  is a daemon without `--help`.
+  `hyprpolkitagent` and `kopia-ui` are not on PATH and their probes failed
+  (see per-tool notes); `hyprland-per-window-layout` is a daemon without
+  `--help`.
 - **upstream readme**: hyprwm/hyprpolkitagent, hyprwm/hyprshutdown,
-  hyprwm/hyprsysteminfo, coffebar/hyprland-per-window-layout, fetched
-  2026-12-18; kopia facts from `pacman -Qi/-Ql` + kopia.io docs.
+  coffebar/hyprland-per-window-layout, fetched 2026-12-18; kopia facts from
+  `pacman -Qi/-Ql` + kopia.io docs.
 - **repo**: `modules/autostart/.local/bin/autostart.sh` (DEFAULTS +
   migrate_entries), `modules/theme-menu/.local/bin/theme-menu.sh`,
   `modules/rofi/.local/bin/powermenu.sh`,
@@ -128,23 +128,19 @@ tool they belong to, e.g. `[awww help img | 0.12.1-1 | 2026-12-18]`.
   to plain `systemctl poweroff/reboot`; logout goes through `uwsm stop`.
   `[repo powermenu.sh:45-77]`
 
-## hyprsysteminfo — system info window (broken on this host)
+## hyprsysteminfo — removed system information helper
 
-- Tiny hyprtoolkit (Qt6/QML) app to display information about the running
-  system or copy diagnostics data, without a terminal. A graphical logo
-  appears only when `/etc/os-release` has a `LOGO` line.
-  `[upstream README | 0.2.0-1 | 2026-12-18]`
-- **Broken on this host**: the binary fails with
-  `error while loading shared libraries: libhyprtoolkit.so.7: cannot open
-  shared object file` — hyprsysteminfo 0.2.0-1 was built against
-  hyprtoolkit `.so.7`, but the host has hyprtoolkit 0.8.0-1 providing
-  `.so.8` (soname bump vs the package build). Verified via ldd + run in
-  the sandbox 2026-12-17 (task notes). `[sandbox probe; task notes]`
-- Repo: `modules/hyprtools` (OPTIONAL=1, "Hypr ecosystem apps for manual
-  use"). Control-center launches it when `have hyprsysteminfo`
-  (`dotfiles-control-center:499-503`) — but `have` is `command -v`, so
-  the broken binary passes the check and the launch fails silently.
-  `[repo grep hyprsysteminfo]`
+- The repository no longer installs or launches hyprsysteminfo. The 0.2.0-1
+  package linked against hyprtoolkit `.so.7`; hosts with `.so.8` could not
+  load it, while `command -v` still reported the broken binary as available.
+  `[sandbox probe | 2026-12-17 | .tasks/unverified/149-invoked-cli-tools-reference.md]`
+- Control Center now runs
+  `modules/control-center/.local/bin/dotfiles-system-info` and renders its
+  plain rows with `show_info`. The helper collects versions, CPU, GPU,
+  memory and root-disk data, and marks each unavailable query separately.
+  `[repo dotfiles-system-info; repo dotfiles-control-center]`
+- To remove a host installation, run `sudo pacman -Rns hyprsysteminfo`.
+  Repository changes do not uninstall packages already present on a machine.
 
 ## kbuildsycoca6 — KService cache rebuild
 

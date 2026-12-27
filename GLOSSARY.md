@@ -109,6 +109,12 @@ Making a repo file live in `$HOME` as a relative symlink through Stow, so an
 edit in the repo is live immediately.
 _Avoid_: copy, manual symlink
 
+### System information
+
+**System information view**:
+A read-only summary of the running system and its main hardware, shown from
+the Control Center. _Avoid_: system info window, system details
+
 ### Repo tooling
 
 **Hook**:

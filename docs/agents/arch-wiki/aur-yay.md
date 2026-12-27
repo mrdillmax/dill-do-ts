@@ -37,8 +37,9 @@ Verified 2026-12-19 against yay 13.1.0-1 and wiki/Arch_User_Repository
 
 ## Which catalog packages are AUR
 
-- The catalog has no AUR column; only `hyprsysteminfo` marks "(AUR)" in
-  its description text. [repo packages/catalog.tsv:280]
+- The catalog carries a static AUR marker in column 8; package pickers read
+  it and append "(AUR)" to the label. [repo packages/catalog.tsv;
+  repo lib/packages.sh]
 - Measured 2026-12-19: 58 of 278 catalog names are absent from
   `pacman -Slq` (AUR or custom-built), including `nvidia-580xx-dkms`,
   `nvidia-580xx-utils`, `opencl-nvidia-580xx`, the `lib32-nvidia-580xx-*`

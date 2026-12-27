@@ -139,7 +139,7 @@ signal: re-verify before trusting it.
 | gum choose/confirm/input/style flags, lib/tui.sh fallback chain (gum→whiptail→dialog), `--selected` comma gotcha | `input-tools.md` |
 | fzf options (`--height`/`--preview`/`--multi`/`--expect`), exit codes 0/1/2/130, FZF_DEFAULT_OPTS, repo terminal pickers (autostart, control-center, fish rmpkg) | `input-tools.md` |
 | awww commands (img/clear/query/toggle), img options (`--outputs`/`--resize`/`--crop-gravity`), daemon options, socket/cache files | `hypr-helpers.md` |
-| hyprpolkitagent conf defaults + `QT_QUICK_BACKEND=software` autostart, hyprland-per-window-layout (daemon, two-layout requirement), hyprshutdown flags (`--post-cmd`/`--no-fork`/`--vt`), hyprsysteminfo broken on host (libhyprtoolkit soname) | `hypr-helpers.md` |
+| hyprpolkitagent conf defaults + `QT_QUICK_BACKEND=software` autostart, hyprland-per-window-layout (daemon, two-layout requirement), hyprshutdown flags (`--post-cmd`/`--no-fork`/`--vt`), hyprsysteminfo removal and its dotfiles-system-info replacement | `hypr-helpers.md` |
 | kbuildsycoca6 options, `XDG_MENU_PREFIX=arch-` requirement (Dolphin "Open with"), autostart + install-time refresh; kopia/KopiaUI Electron app + autostart entry | `hypr-helpers.md` |
 | PyGObject `gi.require_version` pinning (GTK3/4 dual-toolkit failure), GLib io_add_watch/timeout_add/idle_add | `titlebar-stack.md` |
 | gtk3 patterns in hypr-float-titlebar.py (RGBA visual, CSS provider, EventBox pointer events, no implicit Wayland grab) | `titlebar-stack.md` |
