@@ -4,6 +4,11 @@ The terminal and the lock screen join the system: kitty opaque at 1.0 with
 the marker in the active tab title; hyprlock clock per the type ladder with a
 2px primary line under the input field.
 
+**Rewrite required (2026-12-28):** ADR 0013 supersedes ADR 0012 — the
+marker is dead, selection uses the primary fill, the bar islands are
+translucent. This ticket references the old DESIGN.md; rewrite it before
+starting.
+
 Blocked by: 223 (design token checker).
 
 - [ ] kitty matugen template + kitty.conf: opacity pinned 1.0; active tab

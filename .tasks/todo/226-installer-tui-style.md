@@ -5,6 +5,11 @@ headers, one bordered summary box, symbol-plus-word status rows, ANSI 16
 colours that survive NO_COLOR and degrade cleanly through whiptail, dialog
 and plain bash.
 
+**Rewrite required (2026-12-28):** ADR 0013 supersedes ADR 0012 — the
+marker is dead, selection uses the primary fill, the bar islands are
+translucent. This ticket references the old DESIGN.md; rewrite it before
+starting.
+
 Blocked by: 223 (design token checker).
 
 - [ ] lib/tui.sh: section headers render as `▌ Title` (marker blue, title

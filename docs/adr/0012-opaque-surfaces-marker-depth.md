@@ -1,5 +1,8 @@
 # Opaque surfaces with step depth; the marker is the only focus cue
 
+> Superseded by 0013 (2026-12-28): transparent bar with islands; selection
+> by primary fill. Kept as the record of the earlier decision.
+
 The design refactor (DESIGN.md) had to pick one depth mechanism for every
 visible surface. Decided: opaque matugen surfaces — depth comes from the
 `surface_container` steps plus 1px `outline_variant` hairlines; no shadows,

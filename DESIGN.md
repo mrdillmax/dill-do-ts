@@ -14,12 +14,12 @@ from the checker's exempt list as it lands.
 
 ## 1. Character
 
-A quiet working desktop where the wallpaper supplies the colour and one small
-marker shows where you are.
+A quiet working desktop where the wallpaper supplies the colour and one
+solid fill shows what is active.
 
 - **Words:** quiet, exact, of one piece.
-- **World:** a drafting table. Flat trays at the edges, ruled divisions, and
-  one marker on the thing in hand.
+- **World:** a drafting table seen through glass. Detached islands float at
+  the edges; the thing in hand wears a filled accent.
 
 Restraint test: if a surface could belong to any product by swapping its name,
 it is not following this file yet.
@@ -28,18 +28,22 @@ it is not following this file yet.
 
 Short imperatives. These outrank every component section below.
 
-1. Depth comes from **surface steps** and 1px hairlines. No drop shadows, no
-   blur, no gradients, no translucent backgrounds — including Hyprland
+1. Depth comes from **surface steps**, 1px hairlines, and the bar's detached
+   islands. No drop shadows, no blur, no gradients. The bar window itself is
+   transparent; its islands are `alpha(@surface_container, 0.9)` — the only
+   translucent surface. Everything else stays opaque, including Hyprland
    decorations. Kitty opacity is 1.0.
-2. The only allowed `box-shadow` is the inset marker of rule 3.
-3. **The marker:** focus and selection are shown by a 2px `primary` rule on one
-   edge of the focused element; the corners on that edge are square, the rest
-   stay rounded. Never a filled accent block for selection.
-4. Matugen `on_*` contrast pairs assume an opaque surface. If a role looks
-   wrong, fix the surface, not the text colour.
-5. Body text reaches 4.5:1 against its surface; the marker reaches 3:1. Verify
-   on dark, light and highly saturated wallpapers before calling a component
-   done.
+2. No `box-shadow` anywhere; the only legal line is the `box-shadow: none`
+   reset.
+3. **Selection and active state:** a solid `primary` fill with `on_primary`
+   text (active workspace, clock, selected rows). No marker rule, no outline
+   cue. The fill is the one focus signal.
+4. Matugen `on_*` contrast pairs assume an opaque surface. Islands stay at
+   0.9 alpha so the pairs hold over the wallpaper; if a role looks wrong,
+   fix the surface, not the text colour.
+5. Body text reaches 4.5:1 against its surface; the active `primary` fill
+   reaches 3:1 against island and wallpaper. Verify on dark, light and highly
+   saturated wallpapers before calling a component done.
 6. One icon family: JetBrainsMono Nerd Font (Material Design glyphs), the same
    size within one surface. No emoji as icons.
 7. There is no warning colour in the Material roles: `tertiary` plus an icon
@@ -56,25 +60,24 @@ role. No hex value appears in any hand-written config.
 
 | Role | Token | Used for |
 |---|---|---|
-| Base surface | `surface` | bar background, terminal body |
-| Tray / floating surface | `surface_container` | bar groups, rofi window, dunst, OSD |
+| Base surface | `surface` | terminal body |
+| Island / floating surface | `surface_container` | bar islands (0.9 alpha), rofi window, dunst, OSD |
 | Hover, input field | `surface_container_high` | hovered rows, rofi inputbar |
-| Selected, active item | `surface_container_highest` | selected row, active workspace |
-| Primary text | `on_surface` | all body text on trays |
-| Secondary text | `on_surface_variant` | placeholders, meta, low urgency |
+| Primary text | `on_surface` | all body text on islands and trays |
+| Secondary text | `on_surface_variant` | placeholders, meta, low urgency, empty workspace chips |
 | Hairline | `outline_variant` | 1px full-opacity edges (see section 6) |
-| Marker, focus | `primary` | the 2px focus rule, progress fills |
+| Selection, active | `primary` fill + `on_primary` text | active workspace, clock, selected rows, progress fills |
 | Warning | `tertiary` + icon | updates available, muted mic |
 | Critical | `error` | failed units, critical battery |
 
 ## 4. Spacing and radius
 
-Base unit 4px. Spacing scale: **4, 8, 12, 16, 24**. The 1px and 2px values are
-strokes (hairline, marker), not spacing.
+Base unit 4px. Spacing scale: **4, 8, 12, 16, 24**. The 1px and 2px values
+are strokes (hairline, critical frame), not spacing.
 
 | Context | Values |
 |---|---|
-| Waybar | 8 margin from screen edges, 4 group padding, 8 item horizontal padding, 8 between groups |
+| Waybar | 8 margin from the top and screen edges, island padding 4, 8 between islands, inner item height 24 / radius 8 / padding 0 8 (workspace chips 0 6, empty workspace chips 0 4) |
 | Rofi | 4 window padding, 8×12 row padding, 4 between rows, 12×16 inputbar |
 | Dunst, OSD | 12 padding, 8 between elements |
 | Hyprland | `gaps_in = 4`, `gaps_out = 8` (matches the bar margin) |
@@ -83,7 +86,7 @@ strokes (hairline, marker), not spacing.
 Two radii only:
 
 - `radius-item` = **8px**: rows, workspace chips, buttons, inputs, scrollbar.
-- `radius-surface` = **12px**: bar groups, rofi window, dunst, OSD, Hyprland
+- `radius-surface` = **12px**: bar islands, rofi window, dunst, OSD, Hyprland
   windows.
 
 A surface pads its items by 4px, so 12 − 4 = 8 and the nest adds up (ignore the
@@ -98,9 +101,9 @@ use points (at 96 DPI, 1pt ≈ 1.33px — rofi's `Inter 13` is about 17px, not
 
 | Role | Value | Weight |
 |---|---|---|
-| Bar text | 13px | 500 |
-| Bar active workspace | 13px | 600 |
-| Bar icons | 14px Nerd Font | 400 |
+| Bar text | Iosevka Aile 14px | 500 |
+| Bar active workspace, clock | Iosevka Aile 14px | 600 |
+| Bar icons | JetBrainsMono Nerd Font | 400 |
 | Rofi input | Inter 13pt | 400 |
 | Rofi row | Inter 11pt | 500 |
 | Rofi secondary text | Inter 10pt | 400 |
@@ -109,6 +112,11 @@ use points (at 96 DPI, 1pt ≈ 1.33px — rofi's `Inter 13` is about 17px, not
 | Hyprlock clock / date | 72pt / 14pt | 500 / 400 |
 | Kitty | 11pt | 400 |
 | Installer TUI | terminal size | bold for headers only |
+
+The bar font is Iosevka Aile (`ttc-iosevka-aile`, waybar `PACKAGES` only);
+the system UI font stays Inter (`UI_FONT`). Icons never come from the text
+font: they resolve through the JetBrainsMono Nerd Font fallback at the same
+size within one island.
 
 Clock and percentages use tabular figures: try Pango
 `<span font_features='tnum=1'>` in waybar formats and verify it live.
@@ -119,11 +127,11 @@ Strokes:
 
 - **Hairline:** `1px solid outline_variant`, full opacity. Floating surface
   edges (rofi, dunst, OSD, tooltip) and under the rofi inputbar.
-- **Marker:** `2px primary`, focus and selection only.
 - **Critical:** `1px error` frame.
 - No alpha on any border — this replaces the old 28% `primary_fixed_dim`
   tooltip border and the 2px `outline` rofi frame.
-- Bar groups are separated by space (8px), never by separator glyphs or lines.
+- Bar islands are separated by 8px of space, never by separator glyphs or
+  lines.
 
 Motion — one curve, `cubic-bezier(0.2, 0, 0, 1)`:
 
@@ -149,10 +157,10 @@ One row each; every interactive element uses the same vocabulary.
 
 | State | Look |
 |---|---|
-| Idle | transparent on the tray surface, `on_surface` text |
+| Idle | transparent on the island surface, `on_surface` text |
 | Hover | `surface_container_high` fill, 150ms |
-| Selected | `surface_container_highest` fill + marker on the leading edge |
-| Active | `surface_container_highest` fill + marker (workspace: bottom edge) |
+| Selected | `primary` fill + `on_primary` text |
+| Active | `primary` fill + `on_primary` text |
 | Disabled | `on_surface_variant` text, no fill change on hover |
 | Urgent | `error` text or frame + icon, static, no blink |
 
@@ -160,19 +168,37 @@ One row each; every interactive element uses the same vocabulary.
 
 ### Waybar
 
-- Bar: solid `surface` background (the old `rgba(12,12,12,0.35)` literal is
-  dead — it ignores matugen and fails in a light scheme), about 32px tall.
-- Widget groups are trays: `surface_container`, `radius-surface` 12px, 4px
-  padding; widgets inside are flat (no own background).
-- Active workspace: `surface_container_highest` + `on_surface` + bottom marker
-  (`border-radius: 8px 8px 0 0; box-shadow: inset 0 -2px @primary;`).
-- Icon-only widgets are fine with a tooltip (network, Bluetooth, volume);
-  battery always shows its percentage.
-- Taskbar window icons inside workspace chips stay: 16px, 4px gap.
-- Accept when: no colour literals; no weight above 600; hover, active and
-  urgent read differently; the bar width stays steady as the clock ticks.
+- Bar: **transparent** `window#waybar`; 8px margin from the top and screen
+  edges; 32px tall. The wallpaper shows between the islands.
+- Islands: `alpha(@surface_container, 0.9)`, radius 12, padding 4, 8px
+  between them. Inner items: 24px tall, radius 8, padding `0 8px` (workspace
+  chips `0 6px`). No `min-height`/`min-width` anywhere; a single-icon island
+  is never narrower than 32px.
+- Active workspace and clock: `@primary` fill + `@on_primary` text, weight
+  600. No border, no marker.
+- Empty workspace chips: `@on_surface_variant` text, padding `0 4px`; the
+  active chip keeps the `@primary` fill even when empty.
+- Font: Iosevka Aile 14px, weight 500 (active 600); icons resolve through
+  the JetBrainsMono Nerd Font fallback.
+- Layout: left `[workspaces] [battery] [drawer: CPU leader; RAM, temperature,
+  power-profiles inside]`; right `[privacy] [language] [mpris] [drawer:
+  volume leader; mic, brightness inside] [drawer: network leader; bluetooth
+  inside] [units, update, dunst] [tray]`. No window-title module. Existing
+  modules are regrouped, never deleted. A hidden drawer child leaves no
+  island and no gap behind it.
+- Alerts are separate instances outside the drawers: mic muted, CPU/RAM at
+  90% or above, temperature at 85°C or above. The temperature inside the
+  drawer keeps its 80°C threshold. A module instance with an empty format
+  must disappear completely — verify it, do not assume it.
+- Clock keeps its seconds; the bar width must not shift while they tick
+  (tabular figures if needed).
+- Accept when: nothing clips at the logical screen width; the language reads
+  fully; the clock sits centred; hover, active and urgent read differently.
 
 ### Rofi (launcher, powermenu, control center)
+
+> ADR 0013 supersedes the marker direction below; ticket 225 rewrites this
+> section before implementation.
 
 The launcher's current geometry becomes the system template, with these
 changes:
@@ -192,6 +218,9 @@ changes:
 
 ### Dunst and OSD (swayosd)
 
+> ADR 0013 supersedes the marker wording below; ticket 227 rewrites this
+> section before implementation.
+
 Both are the rofi window at a smaller size: opaque `surface_container`, radius
 12, 1px `outline_variant`, 12px padding, `on_surface` text,
 `on_surface_variant` secondary text. `primary` appears only in a progress
@@ -204,6 +233,9 @@ both.
 
 ### Hyprland (decorations)
 
+> ADR 0013 supersedes the direction below; ticket 229 rewrites this
+> section before implementation.
+
 `gaps_in = 4`, `gaps_out = 8`, rounding 12, no shadow, no blur. The active
 window keeps a full 2px `primary` border (a single edge is too weak for window
 focus); `border_size` is global in Hyprland, so inactive windows stay bordered
@@ -212,15 +244,24 @@ section 6 durations (deciseconds).
 
 ### Hyprlock
 
+> ADR 0013 supersedes the direction below; ticket 228 rewrites this
+> section before implementation.
+
 Clock and date per section 5. A 2px `primary` shape line under the input
 field — the marker, same rule as everywhere.
 
 ### Kitty
 
+> ADR 0013 supersedes the direction below; ticket 228 rewrites this
+> section before implementation.
+
 Opacity 1.0. Active tab carries the `▌` marker in the title template. Colours
 from the matugen theme only.
 
 ### Installer TUI
+
+> ADR 0013 supersedes the direction below; ticket 226 rewrites this
+> section before implementation.
 
 Stylish here means aligned, sparse and readable without colour.
 
@@ -258,7 +299,8 @@ What each stack cannot do, and the approved substitute.
   `border-radius: 8px;    /* radius-item */`
 - **Rofi:** variables are allowed in the shared `.rasi` file; no CSS
   transitions exist (Hyprland layer animations instead).
-- **Dunst:** no one-sided borders — no marker, accepted exception.
+- **Dunst:** no one-sided borders — a limitation of the widget, recorded
+  here so no component pretends otherwise.
 - **Pango:** cannot load woff2-only icon fonts; name only installed families.
 - **Hyprland:** animation speeds are deciseconds, not milliseconds.
 - **gum/whiptail/dialog:** only ANSI 16; escapes must be stripped for the
@@ -275,12 +317,13 @@ Enforced by `scripts/check-design.sh` (fails outside the exempt list):
 - `transition: all`, or any transition duration above 200ms
 - spacing values outside 0, 4, 8, 12, 16, 24 (1px/2px are strokes)
 - radii outside 0, 8, 12
-- `box-shadow` without `inset`
+- `box-shadow` with any value except the `none` reset
 - `linear-gradient`
 
 Manual review — the checker does not grep these reliably:
 
-- blur and translucent backgrounds (Hyprland lua, GTK node properties)
+- translucent surfaces outside the bar islands, and blur (Hyprland lua, GTK
+  node properties)
 - emoji as icons
 - spacing and radius rules in non-CSS templates (`dunstrc`, `hyprlock.conf`,
   `kitty.conf`): the checker's spacing/radius rules key on CSS and rasi
@@ -306,7 +349,7 @@ Manual review — the checker does not grep these reliably:
 - `./tests/run.sh design-tokens` — mechanical rules of section 10.
 - `./tests/run.sh style` — repo text conventions (unchanged by this file).
 - Live, after `./install.sh`: check each changed component on a dark and a
-  light wallpaper; the marker must read at arm's length; the clock must not
-  shift the bar.
+  light wallpaper; the active fill must read at arm's length over the
+  wallpaper; the clock must not shift the bar.
 - `scripts/ui-shot.sh` for capture where the harness supports the client; the
   layer-shell gap is documented in `docs/agents/tool-docs/gamescope.md`.

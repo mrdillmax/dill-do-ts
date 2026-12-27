@@ -130,17 +130,17 @@ the Control Center. _Avoid_: system info window, system details
 
 ### Design system
 
-**Marker**:
-A 2px `primary` rule on one edge of the focused or selected element, with
-square corners on that edge; the single focus cue repeated across surfaces
-(waybar active workspace bottom edge, rofi selected row left edge, installer
-`▌` header). _Avoid_: highlight, accent bar, underline.
+**Island**:
+A detached bar cluster on the transparent waybar window:
+`alpha(@surface_container, 0.9)`, radius 12, 4px padding, 8px apart
+(ADR 0013). _Avoid_: tray, slab.
 
 **Surface level**:
-One step of the opaque matugen surface stack (`surface`,
+One step of the matugen surface stack (`surface`,
 `surface_container`, `surface_container_high`, `surface_container_highest`)
-that carries depth without shadows or translucency. _Avoid_: elevation,
-z-depth.
+that carries depth without shadows. Bar islands render `surface_container`
+at 0.9 alpha (ADR 0013); every other surface stays opaque. _Avoid_:
+elevation, z-depth.
 
 ### Repo tooling
 

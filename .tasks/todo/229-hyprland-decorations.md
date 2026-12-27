@@ -4,6 +4,11 @@ Windows frame the desktop instead of fighting it: gaps match the bar margin,
 rounding matches the surface radius, no shadow, no blur, and the active window
 carries a full 2px primary border while inactive windows stay borderless.
 
+**Rewrite required (2026-12-28):** ADR 0013 supersedes ADR 0012 — the
+marker is dead, selection uses the primary fill, the bar islands are
+translucent. This ticket references the old DESIGN.md; rewrite it before
+starting.
+
 Blocked by: 223 (design token checker).
 
 - [ ] look-and-feel.lua: gaps_in 4, gaps_out 8, rounding 12, shadow off,

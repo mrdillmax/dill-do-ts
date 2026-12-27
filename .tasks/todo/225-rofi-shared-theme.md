@@ -5,6 +5,11 @@ hairline, raised inputbar, and the left-edge marker replacing the
 primary_container selection fill; launcher, powermenu and control center
 import the shared file and carry no literals of their own.
 
+**Rewrite required (2026-12-28):** ADR 0013 supersedes ADR 0012 — the
+marker is dead, selection uses the primary fill, the bar islands are
+translucent. This ticket references the old DESIGN.md; rewrite it before
+starting.
+
 Blocked by: 223 (design token checker).
 
 - [ ] New shared theme file under modules/rofi/.config/rofi/ imported by

@@ -4,6 +4,11 @@ Notifications and volume/brightness overlays become the rofi window at a
 smaller size: opaque surface_container, radius 12, hairline, primary only in
 the progress fill; critical urgency swaps the hairline to error plus an icon.
 
+**Rewrite required (2026-12-28):** ADR 0013 supersedes ADR 0012 — the
+marker is dead, selection uses the primary fill, the bar islands are
+translucent. This ticket references the old DESIGN.md; rewrite it before
+starting.
+
 Blocked by: 223 (design token checker).
 
 - [ ] matugen dunstrc template: opaque @surface_container frame colour,
