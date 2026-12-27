@@ -112,7 +112,7 @@ signal: re-verify before trusting it.
 | pactl commands (get/set-default-sink/source, volume formats, mute, list/info/subscribe, load-module/unload-module, @DEFAULT_MONITOR@, @NONE@) | `audio.md` |
 | wpctl↔pactl equivalence table (sign position: wpctl `5%+` vs pactl `+5%`), record.sh null-sink + loopback combo pattern | `audio.md` |
 | playerctl commands (`previous` — no `prev` alias), playerctld daemon, format strings/helpers | `audio.md` |
-| Audio repo usage: waybar pulseaudio#output/input (wpctl mute/scroll), mpris module (playerctld, no CLI calls), osd.lua swayosd binds, control-center sound_page mixer chain | `audio.md` |
+| Audio repo usage: waybar pulseaudio#output/input (swayosd mute/scroll with wpctl fallback), mpris module (playerctld, swayosd clicks with playerctl fallback), osd.lua swayosd binds, control-center sound_page mixer chain | `audio.md` |
 | btop config keys (color_theme, shown_boxes, proc_sorting, use_fstab), `.theme` format (`theme[...]`, gradients), SIGUSR2/ctrl+r reload, reload-crash gotcha, `--default-config`/`--themes-dir`, v1.4.7 header drift | `btop.md` |
 | micro config lookup (`MICRO_CONFIG_HOME`), settings.json/bindings.json, colorscheme `color-link` format (fg,bg), `micro -options`/`-clean`, matugen colorschemes dir | `micro.md` |
 | dolphinrc keys: `MenuBar=Disabled`, `ShowFullPath`, `warnAboutRisksBeforeActingAsAdmin`, `[PreviewSettings] Plugins`, `[Search] What=FileContents`, `ColorScheme=Matugen`, KConfig groups | `dolphin.md` |

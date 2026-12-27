@@ -382,15 +382,17 @@ Other per-bar facts:
   `{player} ({status}): {dynamic}` ignores all length limits, so a long
   title stretches across the screen; the repo sets it true with
   `title-len: 40`, `dynamic-len: 64` and `tooltip-format: "{dynamic}"`.
-  Default clicks: left play-pause, middle previous, right next (the
-  repo relies on them, no overrides). Repo comments verified these
-  against the 0.16.0 source (`mpris.cpp`). `[man; repo comment, 138]`
+  Default clicks: left play-pause, middle previous, right next; the repo
+  overrides all three with `swayosd-client --playerctl ... || playerctl
+  ...`. Repo comments verified these against the 0.16.0 source
+  (`mpris.cpp`). `[man; repo comment, 138]`
 - **pulseaudio** (`waybar-pulseaudio(5)`): `format`, `format-muted`,
   `format-source`, `format-source-muted`, `{format_source}`
   placeholder, `format-icons` (`headphone`, `default`),
   `tooltip-format`; scroll handlers for volume. Repo instances
-  `pulseaudio#output` / `pulseaudio#input` drive mute with
-  `wpctl set-mute @DEFAULT_AUDIO_SINK@/@DEFAULT_AUDIO_SOURCE@`.
+  `pulseaudio#output` / `pulseaudio#input` drive mute and scroll with
+  `swayosd-client --output-volume/--input-volume ...` and fall back to
+  `wpctl set-mute`/`set-volume` when the OSD server is absent.
   `[man; repo]`
 - **cpu** `{usage}`%, **memory** `{percentage}%` — trivial formats.
   `[repo; man waybar-cpu(5), waybar-memory(5)]`

@@ -111,9 +111,9 @@
     "return-type": "json",
     "hide-empty-text": true,
     "tooltip": true,
-    "on-click": "~/.local/bin/brightness-adjust.sh up",
-    "on-scroll-up": "~/.local/bin/brightness-adjust.sh up",
-    "on-scroll-down": "~/.local/bin/brightness-adjust.sh down"
+    "on-click": "~/.local/bin/brightness-adjust.sh up --osd",
+    "on-scroll-up": "~/.local/bin/brightness-adjust.sh up --osd",
+    "on-scroll-down": "~/.local/bin/brightness-adjust.sh down --osd"
   },
   "custom/battery": {
     "exec": "~/.local/bin/waybar-battery.sh",
@@ -230,10 +230,10 @@
   // Media controls, built-in MPRIS module. It follows the active player
   // through playerctld; the playerctl package is a waybar dependency and
   // D-Bus-activates playerctld on first use. The module hides itself while
-  // no player is around. Icon only; the built-in clicks are left =
-  // play/pause, middle = previous, right = next, so no on-click overrides
-  // live here. Scroll-based volume is deliberately absent: the module does
-  // not handle scroll events.
+  // no player is around. Clicks delegate to swayosd for the player OSD and
+  // fall back to playerctl when the OSD server is absent: left = play/pause,
+  // middle = previous, right = next. Scroll-based volume is deliberately
+  // absent: the module does not handle scroll events.
   // Tooltip: the default "{player} ({status}): {dynamic}" ignores all
   // length limits (enable-tooltip-len-limits defaults to false), so a long
   // title stretches the tooltip across the screen. Show the track line
@@ -252,7 +252,10 @@
     "tooltip-format": "{dynamic}",
     "title-len": 40,
     "dynamic-len": 64,
-    "enable-tooltip-len-limits": true
+    "enable-tooltip-len-limits": true,
+    "on-click": "swayosd-client --playerctl play-pause || playerctl play-pause",
+    "on-click-middle": "swayosd-client --playerctl prev || playerctl previous",
+    "on-click-right": "swayosd-client --playerctl next || playerctl next"
   },
 
 
@@ -269,16 +272,18 @@
       "headphone": "",
       "default": ["", "", ""]
     },
-    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    "on-click": "swayosd-client --output-volume mute-toggle || wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-scroll-up": "swayosd-client --output-volume raise || wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-down": "swayosd-client --output-volume lower || wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
   },
   "pulseaudio#input": {
     "format": "{format_source}",
     "format-source": "  {volume}%",
     "format-source-muted": " ",
     "tooltip-format": "{desc}",
-    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
-    "on-scroll-up": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 1%+",
-    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 1%-"
+    "on-click": "swayosd-client --input-volume mute-toggle || wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+    "on-scroll-up": "swayosd-client --input-volume raise || wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%+",
+    "on-scroll-down": "swayosd-client --input-volume lower || wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-"
   },
 
 

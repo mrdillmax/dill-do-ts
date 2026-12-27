@@ -189,21 +189,20 @@ The sign position differs — **wpctl appends** the sign (`5%+`),
 
 ## Repo usage
 
-- **waybar volume modules** (`config.jsonc`): `pulseaudio#output`
-  on-click `wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle`;
-  `pulseaudio#input` on-click `wpctl set-mute @DEFAULT_AUDIO_SOURCE@
-  toggle` plus on-scroll-up/down `wpctl set-volume
-  @DEFAULT_AUDIO_SOURCE@ 1%+` / `1%-`. Note: only the *input* module
-  defines scroll binds, although the group comment says "scrolling
-  changes it" — output volume has no scroll handler (found 2026-12-17,
-  not fixed here). `[repo waybar config.jsonc]`
+- **waybar volume modules** (`config.jsonc`): `pulseaudio#output` and
+  `pulseaudio#input` delegate on-click (mute-toggle) and on-scroll-up/down
+  (raise/lower) to `swayosd-client --output-volume` / `--input-volume`
+  with `wpctl set-mute` / `wpctl set-volume ... 5%+` fallbacks, so the
+  controls keep working when swayosd-server is absent; the wheel step is
+  5% for sink and source. `[repo waybar config.jsonc]`
 - **waybar mpris module**: built-in MPRIS module following the active
   player through playerctld; the playerctl package is a waybar
-  dependency and D-Bus-activates playerctld on first use. Built-in
-  clicks: left = play/pause, middle = previous, right = next — no
-  on-click overrides, no playerctl CLI calls. The module hides itself
-  while no player is around and does not handle scroll events. `[repo
-  waybar config.jsonc mpris comment]`
+  dependency and D-Bus-activates playerctld on first use. Clicks
+  delegate to `swayosd-client --playerctl play-pause|prev|next` with a
+  raw `playerctl play-pause|previous|next` fallback (swayosd accepts
+  `prev`, playerctl has no `prev` alias): left = play/pause, middle =
+  previous, right = next. The module hides itself while no player is
+  around and does not handle scroll events. `[repo waybar config.jsonc]`
 - **Volume OSD** (`osd.lua`): XF86AudioRaiseVolume/LowerVolume/Mute and
   XF86AudioMicMute run `swayosd-client --output-volume raise|lower|
   mute-toggle` / `--input-volume mute-toggle` — swayosd, not pactl or
@@ -212,10 +211,11 @@ The sign position differs — **wpctl appends** the sign (`5%+`),
   (upstream `src/actions/mpris.rs`: `"prev" | "previous" => Ok(Prev)`;
   see `swayosd.md`). `[repo osd.lua; upstream SwayOSD mpris.rs |
   2026-12-17]`
-- **No shipped playerctl CLI calls**: the only `playerctl` occurrence
-  outside waybar's mpris comment is a synthetic fixture in
-  `tests/binds.sh` (a temp `osd.lua` bind used to test `--delete`), not
-  a shipped config. `[repo grep, 2026-12-17]`
+- **Shipped playerctl CLI calls**: waybar's mpris handlers carry
+  `|| playerctl play-pause|previous|next` fallbacks; the only other
+  occurrence is a synthetic fixture in `tests/binds.sh` (a temp `osd.lua`
+  bind used to test `--delete`), not a shipped config. `[repo grep,
+  2026-12-27]`
 - **control-center sound page** (`sound_page`): GUI mixer first —
   pavucontrol, then pavucontrol-qt (launched via setsid); fallback
   `wpctl status` or `pactl info` in a held terminal; notification when
