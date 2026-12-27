@@ -102,3 +102,9 @@ instead of breaking.
 - `GLOSSARY.md` gained the OSD term during the design interview.
 - While implementing, add the two-draws consequence to the swayosd tool
   reference's disagreements section.
+
+---
+date: 2026-12-27
+commit: `44616d8`
+files: `modules/hypr/.local/bin/brightness-adjust.sh tests/brightness.sh tests/waybar-osd.sh modules/waybar/.config/waybar/config.jsonc`
+check: Brightness keys: OSD draws once (icon+bar, no text flash); waybar icons show OSD for brightness/volume/mic/media.
