@@ -39,6 +39,16 @@ if status is-interactive
         end
     end
 
+    # Fuzzy-find a directory with fd + fzf and open it in superfile.
+    function spff
+        set -l root .
+        test (count $argv) -gt 0; and set root "$argv[1]"
+        set -l dir (command fd --type d --exclude .git --search-path "$root" \
+            | command fzf --height 40% --reverse \
+                --preview 'command fd --max-depth 2 --hidden --exclude .git --color=always . {} 2>/dev/null | head -40')
+        test -n "$dir"; and spf "$dir"
+    end
+
     alias hyprconf='micro ~/.config/hypr/hyprland.lua'
     alias fishconf='micro ~/.config/fish/config.fish'
 

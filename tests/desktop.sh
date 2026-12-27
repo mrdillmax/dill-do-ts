@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Desktop caches are refreshed with the Arch menu prefix, mpv only fills an
-# empty video association, and the session env exports the prefix.
+# empty video association, superfile replaces dolphin for directories, and
+# the session env exports the prefix.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -19,6 +20,7 @@ printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/update.log"\n' "$work" >"$work/bin
 # shellcheck disable=SC2016 # the stub expands $1 at its own runtime
 printf '#!/bin/sh\nprintf "%%s XDG_MENU_PREFIX=%%s\\n" "$*" "${XDG_MENU_PREFIX:-}" >>"%s/sycoca.log"\n' "$work" >"$work/bin/kbuildsycoca6"
 printf '#!/bin/sh\nexit 0\n' >"$work/bin/mpv"
+printf '#!/bin/sh\nexit 0\n' >"$work/bin/superfile"
 chmod +x "$work/bin"/*
 PATH="$work/bin:$PATH"
 REAL_HOME="$work/home"
@@ -33,6 +35,11 @@ if grep -q 'default mpv.desktop video/mp4' "$work/xdg.log"; then
     pass "an empty video/mp4 association is filled with mpv"
 else
     fail "mpv default was not set: $(cat "$work/xdg.log" 2>/dev/null)"
+fi
+if grep -qx 'default superfile.desktop inode/directory' "$work/xdg.log"; then
+    pass "an empty inode/directory association is filled with superfile"
+else
+    fail "superfile directory default was not set: $(cat "$work/xdg.log" 2>/dev/null)"
 fi
 if grep -q -- '--noincremental' "$work/sycoca.log" && [[ -s $work/update.log ]]; then
     pass "desktop and KDE caches are refreshed"
@@ -54,13 +61,35 @@ fi
 
 : >"$work/xdg.log"
 # shellcheck disable=SC2016
-printf '#!/bin/sh\ncase "$1" in query) echo firefox.desktop ;; esac\n' >"$work/bin/xdg-mime"
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/xdg.log"\ncase "$1" in query) echo firefox.desktop ;; esac\n' "$work" >"$work/bin/xdg-mime"
 chmod +x "$work/bin/xdg-mime"
 refresh_desktop_database
-if ! grep -q 'default' "$work/xdg.log"; then
+if ! grep -q '^default ' "$work/xdg.log"; then
     pass "an existing default is left alone"
 else
     fail "an existing default was overwritten: $(cat "$work/xdg.log")"
+fi
+
+: >"$work/xdg.log"
+# shellcheck disable=SC2016
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/xdg.log"\ncase "$1" in query) case "$3" in inode/directory) echo org.kde.dolphin.desktop ;; *) echo mpv.desktop ;; esac ;; esac\n' "$work" >"$work/bin/xdg-mime"
+chmod +x "$work/bin/xdg-mime"
+refresh_desktop_database
+if grep -qx 'default superfile.desktop inode/directory' "$work/xdg.log" && ! grep -q 'mpv.desktop' "$work/xdg.log"; then
+    pass "dolphin's directory association is replaced with superfile"
+else
+    fail "dolphin's directory association was not replaced: $(cat "$work/xdg.log" 2>/dev/null)"
+fi
+
+: >"$work/xdg.log"
+# shellcheck disable=SC2016
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/xdg.log"\ncase "$1" in query) echo org.gnome.nautilus.desktop ;; esac\n' "$work" >"$work/bin/xdg-mime"
+chmod +x "$work/bin/xdg-mime"
+refresh_desktop_database
+if ! grep -q '^default ' "$work/xdg.log"; then
+    pass "another explicit directory handler is left alone"
+else
+    fail "an explicit directory handler was overwritten: $(cat "$work/xdg.log")"
 fi
 
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"

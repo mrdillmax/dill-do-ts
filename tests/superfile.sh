@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Superfile: config/hotkeys parse, plugin flags, matugen theme template, and
-# the Hyprland main file-manager bind and the fish `spf` cd-on-quit wrapper.
+# Superfile: config/hotkeys parse, plugin flags, matugen theme template, the
+# desktop entry, bat palette config, Hyprland main file-manager bind and the
+# fish `spf`/`spff` wrappers.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -27,19 +28,36 @@ else
     fail "Hyprland fileManager does not launch kitty spf"
 fi
 
+DESKTOP="$ROOT/modules/superfile/.local/share/applications/superfile.desktop"
+if grep -qxF 'Exec=kitty spf %f' "$DESKTOP" &&
+    grep -qxF 'MimeType=inode/directory;' "$DESKTOP"; then
+    pass "superfile desktop entry opens directories with kitty spf"
+else
+    fail "superfile desktop entry misses the directory handler"
+fi
+
+if grep -qxF -- '--theme=ansi' "$ROOT/modules/apps/.config/bat/config"; then
+    pass "bat renders with the terminal ANSI palette"
+else
+    fail "bat config does not use the ANSI palette"
+fi
+
 if command -v python3 >/dev/null 2>&1 && python3 -c 'import tomllib' 2>/dev/null; then
     if python3 - "$SPF_DIR/config.toml" "$SPF_DIR/hotkeys.toml" <<'PY'
 import sys, tomllib
 config = tomllib.load(open(sys.argv[1], "rb"))
-tomllib.load(open(sys.argv[2], "rb"))
+hotkeys = tomllib.load(open(sys.argv[2], "rb"))
 assert config["theme"] == "matugen", config.get("theme")
 assert config["cd_on_quit"] is True
 assert config["metadata"] is True
 assert config["enable_md5_checksum"] is True
 assert config["zoxide_support"] is True
 assert config["code_previewer"] == "bat"
-assert config["transparent_background"] is False
+assert config["transparent_background"] is True
 assert config["editor"] == "micro"
+assert config["dir_editor"] == "micro"
+assert config["default_sort_type"] == 4
+assert "N" in hotkeys["split_file_panel"], hotkeys.get("split_file_panel")
 open_with = config["open_with"]
 for ext in ("png", "jpg", "gif", "svg", "webp"):
     assert open_with.get(ext) == "imv", (ext, open_with.get(ext))
@@ -119,19 +137,45 @@ if [ "$1" = "path-list" ] && [ "$2" = "--lastdir-file" ]; then
     printf '%s\n' "$STUB_LASTDIR"
     exit 0
 fi
-printf "cd '%s'\n" "$STUB_TARGET" >"$STUB_LASTDIR"
+printf '%s\n' "$*" >>"$STUB_ARGS"
+target="$STUB_TARGET"
+[ -n "$1" ] && target="$1"
+printf "cd '%s'\n" "$target" >"$STUB_LASTDIR"
 exit 0
 STUB
-chmod +x "$work/bin/uwsm" "$work/bin/spf"
+cat >"$work/bin/fd" <<'STUB'
+#!/bin/sh
+printf '%s\n' "$STUB_DIR"
+STUB
+cat >"$work/bin/fzf" <<'STUB'
+#!/bin/sh
+cat >/dev/null
+printf '%s\n' "$STUB_DIR"
+STUB
+chmod +x "$work/bin/uwsm" "$work/bin/spf" "$work/bin/fd" "$work/bin/fzf"
 
 out="$(env -i HOME="$work/home" XDG_CONFIG_HOME="$work/xdg" \
     PATH="$work/bin:/usr/bin:/bin" TERM=dumb \
     STUB_LASTDIR="$work/lastdir" STUB_TARGET="$work/target" \
+    STUB_ARGS="$work/spf-args" STUB_DIR="$work/target" \
     "$fish_bin" -i -c "builtin cd -- $work/start; spf; pwd" 2>/dev/null)"
 if [[ $out == "$work/target" && ! -e $work/lastdir ]]; then
     pass "fish spf wrapper cds to the lastdir directory and removes the file"
 else
     fail "fish spf wrapper did not cd to the target or left lastdir: $out"
+fi
+
+: >"$work/spf-args"
+out="$(env -i HOME="$work/home" XDG_CONFIG_HOME="$work/xdg" \
+    PATH="$work/bin:/usr/bin:/bin" TERM=dumb \
+    STUB_LASTDIR="$work/lastdir" STUB_TARGET="$work/fallback" \
+    STUB_ARGS="$work/spf-args" STUB_DIR="$work/target" \
+    "$fish_bin" -i -c "builtin cd -- $work/start; spff; pwd" 2>/dev/null)"
+if [[ $out == "$work/target" && ! -e $work/lastdir ]] &&
+    grep -qxF "$work/target" "$work/spf-args"; then
+    pass "fish spff picks a directory with fd/fzf and opens spf there"
+else
+    fail "fish spff did not open spf in the selected directory: $out / $(cat "$work/spf-args")"
 fi
 
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"

@@ -23,6 +23,8 @@ is_excluded() {
 
 # Files edited by hand. Generated output and third-party copies are excluded.
 CONFIGS=(
+    modules/apps/.config/bat/config
+    modules/apps/.config/ncdu/config
     modules/hypr/.config/hypr/autostart.lua
     modules/hypr/.config/hypr/binds.lua
     modules/hypr/.config/hypr/hyprland.lua

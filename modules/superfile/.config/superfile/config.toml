@@ -1,10 +1,10 @@
 # Superfile — file manager settings. Colours come from the matugen-rendered
 # theme/matugen.toml; see modules/matugen for the template.
 
-# File editor: micro matches the repo's terminal editor. dir_editor stays
-# empty so superfile's default handles the current-folder editor key.
+# File editor: micro matches the repo's terminal editor. dir_editor uses it
+# for the current-folder editor key too instead of superfile's vi default.
 editor = "micro"
-dir_editor = ""
+dir_editor = "micro"
 
 # Updates arrive through the package manager; skip the upstream network check.
 auto_check_update = false
@@ -20,8 +20,8 @@ default_directory = "."
 # Binary units match ls, fd and the rest of the desktop.
 file_size_use_si = false
 
-# 0: name, 1: size, 2: date modified, 3: type, 4: natural.
-default_sort_type = 0
+# 0: name, 1: size, 2: date modified, 3: type, 4: natural (2 before 10).
+default_sort_type = 4
 sort_order_reversed = false
 case_sensitive_sort = false
 
@@ -38,8 +38,8 @@ theme = "matugen"
 code_previewer = "bat"
 nerdfont = true
 show_select_icons = true
-# Opaque surfaces only (DESIGN.md section 2).
-transparent_background = false
+# Follow kitty's background opacity and blur.
+transparent_background = true
 file_preview_width = 0
 enable_file_preview_border = true
 sidebar_width = 20

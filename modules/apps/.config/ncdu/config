@@ -1,0 +1,6 @@
+# ncdu — terminal palette colours, smooth usage bars and natural sorting.
+--color dark
+--graph-style eighth-block
+--show-percent
+--group-directories-first
+--enable-natsort
