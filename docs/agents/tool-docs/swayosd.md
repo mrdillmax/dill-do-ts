@@ -308,3 +308,10 @@ helper), not `swayosd-client --brightness` — see Repo usage.
   OSD the readme shows `hyprctl monitors -j | jq -r '.[] | select(
   .focused == true).name'` — the repo does not use `--monitor`.
   `[readme; repo grep]`
+- **One call with message+progress draws twice**: a single
+  `swayosd-client` invocation carrying both `--custom-message` and
+  `--custom-progress` pushes two actions (`CUSTOM-MESSAGE`,
+  `CUSTOM-PROGRESS`); each clears and re-shows the window, so the text-only
+  draw flickers for ~a millisecond before the bar draw replaces it (seen on
+  fast brightness key presses). Send one action per draw.
+  `[source server/application.rs, server/osd_window.rs | 0.3.2-2 | 2026-12-27]`

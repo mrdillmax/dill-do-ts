@@ -53,6 +53,13 @@ The stable `/dev/disk/by-id` name used as the key of every power-config
 record, because device names shift between boots.
 _Avoid_: device name
 
+### OSD
+
+**OSD**:
+The swayosd on-screen overlay that briefly reports a change — volume,
+brightness, media, lock state — as an icon plus progress. _Avoid_: popup,
+toast, notification
+
 ### Install model
 
 **Module**:

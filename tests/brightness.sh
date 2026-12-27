@@ -71,6 +71,12 @@ else
     fail "OSD call without a fraction: $osd"
 fi
 
+if [[ $osd != *'--custom-message'* && $(wc -l <"$work/osd-calls") == 1 ]]; then
+    pass "--osd draws in one action, no message flag"
+else
+    fail "OSD drew twice or sent a message: $osd"
+fi
+
 : >"$work/osd-calls"
 run 35 up
 if [[ ! -s $work/osd-calls ]]; then

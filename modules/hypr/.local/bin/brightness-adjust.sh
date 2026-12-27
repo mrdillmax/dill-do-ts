@@ -43,9 +43,10 @@ fi
 "$PANEL" set "$next" >/dev/null 2>&1 || exit 1
 
 if ((OSD)) && command -v swayosd-client >/dev/null 2>&1; then
+    # One action per draw: message+progress in one call push two D-Bus
+    # actions and the server redraws the window twice (task 208).
     # --custom-progress takes a 0.0-1.0 fraction, not a percent.
     frac="$(awk -v v="$next" 'BEGIN { printf "%.2f", v / 100 }')"
-    swayosd-client --custom-message "Brightness ${next}%" \
-        --custom-icon display-brightness-symbolic --custom-progress "$frac" \
-        >/dev/null 2>&1 || true
+    swayosd-client --custom-icon display-brightness-symbolic \
+        --custom-progress "$frac" >/dev/null 2>&1 || true
 fi
