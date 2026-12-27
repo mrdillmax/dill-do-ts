@@ -6,13 +6,14 @@ of opening a terminal window.
 
 Blocked by: none. Spec: 200. Status: ready-for-agent.
 
-- [ ] "Lid status" posts a notification carrying `lid-handler.sh status` output; no terminal window opens.
-- [ ] "Monitor → Status" posts a notification carrying `monitor-profiles.sh status` output; no terminal opens.
-- [ ] Both notifications go through the existing `notify()` helper (app-name styling) at normal urgency.
-- [ ] `tests/control-center.sh` extended: stub the notifier and kitty, drive both actions, assert the notify log is written and the kitty log stays empty.
-- [ ] Mutation check recorded in the task notes (red on regression, green on restore).
-- [ ] `make lint` and `./tests/run.sh control-center` pass.
+- [x] "Lid status" posts a notification carrying `lid-handler.sh status` output; no terminal window opens.
+- [x] "Monitor → Status" posts a notification carrying `monitor-profiles.sh status` output; no terminal opens.
+- [x] Both notifications go through the existing `notify()` helper (app-name styling) at normal urgency.
+- [x] `tests/control-center.sh` extended: stub the notifier and kitty, drive both actions, assert the notify log is written and the kitty log stays empty.
+- [x] Mutation check recorded in the task notes (red on regression, green on restore).
+- [x] `make lint` and `./tests/run.sh control-center` pass.
 
 ---
 date: 2026-12-27
 notes: Behavior and tests already shipped in 086b98e (task 200 spec commit): notify_status() at both call sites; tests/control-center.sh section 'Status reads post a notification instead of a terminal (task 200)' drives both actions. Checklist's 'stub the notifier and kitty' is met by the notify/run_terminal function stubs: the regression path is a call site invoking run_terminal, which a PATH-level kitty stub would not catch. Baseline before mutation: ./tests/run.sh control-center 191 passed, make lint ok.
+  Mutation re-check (Check subagent, both call sites back to run_terminal in one pass): bash -n ok; exactly two FAIL lines ('lid status:' and 'monitor status:', 158/160 checks); restored via git checkout, diff clean, trailing newline kept; re-run 160/160 green. Same mutations task 200 recorded as M1/M2. No code diff in this session: behavior and tests verified against the checklist inline (notify_status call sites, normal-urgency notify() path, both test blocks), review agents skipped per the empty-diff rule.
