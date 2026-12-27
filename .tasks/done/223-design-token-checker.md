@@ -56,6 +56,10 @@ Facts:
 
 ---
 date: 2026-12-27
+commit: `84d00b2`
+files: `scripts/check-design.sh tests/design-tokens.sh`
+check: Run ./tests/run.sh design-tokens: green (26 assertions). No visual change to the desktop — the checker only gates future component tickets.
+done: Checker + test green (26 assertions), two mutation checks red/green, review fixes applied; user accepted.
 notes: Spec 222 + tickets 223-229 published; DESIGN.md, ADR 0012, GLOSSARY terms (Marker, Surface level) written. Exempt list for the checker starts with all 12 current style files (find modules hosts -name '*.css' -o -name '*.rasi', matugen templates excluded per 223 facts).
   External review relayed 2026-12-27, five fixes ordered before commit: explicit EXEMPT list, auto-discovery of *.css/*.rasi, .15s regex + fixture, non-CSS template subset honesty, DESIGN.md section 10 aligned (done in DESIGN.md/ADR/tickets). Rofi per-side border verified empirically: rofi -dump-theme echoes '0px 0px 0px 2px' for border: 0 0 0 2px. ADR 0012 GTK-shadow claim removed as unverified. Hyprland inactive border becomes outline_variant (border_size global). Ticket 228 must check modules/idle/.config/hypr/hyprlock.conf.in.
   Mutation check 1 (hex rule) done by Check subagent: mutated rule-1 regex to ZZZ_NEVER_MATCHES_ZZZ via perl -0777 -> tests red (15 passed, 2 failed: hex.css + rgb.css 'not flagged for colour literal'); restored byte-identical (cmp) + trailing newline -> green (17 passed, 0 failed).

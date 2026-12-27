@@ -1,9 +1,9 @@
 # Spec: repo-wide design system refactor
 
 Feature spec for tickets 223-229 (design system refactor); move it with the
-last ticket. Design source: `to-questionnaire-design-refactor.md` answers
-from the external design model (relayed 2026-12-27), encoded in `DESIGN.md`
-and ADR 0012.
+last ticket. Design source: `docs/to-questionnaire-design-refactor.md`
+answers from the external design model (relayed 2026-12-27), encoded in
+`DESIGN.md` and ADR 0012.
 
 ## Problem Statement
 
@@ -110,8 +110,8 @@ system cannot drift back.
 
 ## Further Notes
 
-- Consultation answers live in `to-questionnaire-design-refactor.md` and
-  `design-consultation-answers.md` at the repo root; DESIGN.md section 8 is
+- Consultation answers live in `docs/to-questionnaire-design-refactor.md`
+  and `docs/design-consultation-answers.md`; DESIGN.md section 8 is
   the binding encoding, the files are provenance.
 - Token names verified on 2026-12-27: waybar template emits every matugen
   role (`@define-color {{name}}`), rofi template lists
