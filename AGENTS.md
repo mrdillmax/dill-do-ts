@@ -153,6 +153,9 @@ order:
    installed versions, while `man` pages and wikis can lag.
 3. `--help`, `man`, then `websearch`.
 
+Researching an external repo: shallow-clone it into /tmp/opencode and read
+the files — a github.com HTML fetch returns mostly page navigation.
+
 Arch-level question about this setup (pacman semantics, AUR/yay,
 bootloader/UEFI, GPU drivers, Hyprland prerequisites, audio stack, btrfs
 snapshots, update policy): read `docs/agents/arch-wiki/INDEX.md` first —

@@ -34,10 +34,10 @@ in every `.tasks/` status folder for coverage; when one already covers
 it, extend that task via `task-move.sh --notes` instead of creating a
 duplicate.
 
-Search `.tasks/` with `ls`, `find`, or grep. The status folders are tracked,
-so the glob tool finds them; only `.tasks/logs/` is ignored and needs an
-explicit grep. A subagent brief that searches the task tree says which of
-the two it means.
+Search `.tasks/` with `ls`, `find`, or grep — the glob tool skips dot
+directories unless `hidden:true`, so an empty glob result proves nothing.
+Only `.tasks/logs/` is ignored and needs an explicit grep. A subagent brief
+that searches the task tree says which of the two it means.
 
 ## File format
 
