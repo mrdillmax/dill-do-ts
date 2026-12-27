@@ -17,5 +17,10 @@ Spec: 200. Status: ready-for-agent.
 
 ---
 date: 2026-12-27
+commit: `086b98e`
+files: `modules/control-center/.local/bin/dotfiles-control-center tests/control-center.sh`
+check: 1. Update -> Pull repo: a 'Control Center' notification 'Dotfiles repo pulled' arrives; no terminal window opens.
+  2. Update -> Spicetify: notification 'Spicetify applied'; no terminal opens.
+  3. Failure path (e.g. a divergent branch): a critical sticky notification carrying the reason and 'open a terminal to resolve it'.
 notes: Baseline: implementation and tests already shipped in 086b98e (task 200 spec commit, landed alongside task 201): notify() carries the --critical flag (default normal urgency, existing callers unchanged); run_detached_and_notify() runs both password-free actions detached — update_page 'Pull repo' -> git -C $ROOT pull --ff-only, 'Spicetify' -> spicetify backup apply — and a non-zero exit posts notify --critical with the last output line plus 'open a terminal to resolve it'. tests/control-center.sh covers both actions (PATH stubs for git/spicetify log the calls; notify/run_terminal function stubs stand in for the notifier and kitty; the terminal-log files are asserted absent) plus the failing-pull critical path and the urgency pass-through. This session: no code diff; every checklist item verified inline against modules/control-center/.local/bin/dotfiles-control-center and tests/control-center.sh. make lint ok; ./tests/run.sh control-center: 191 passed, 0 failed.
   Mutation check (Check subagent, both update_page call sites back to run_terminal --hold in one pass): bash -n ok; bash tests/control-center.sh red with exactly the three targeted fail branches ('FAIL update pull:', 'FAIL failed headless pull: notify=', 'FAIL spicetify apply:'); restored from a pre-mutation copy, git diff clean, trailing newline kept; green re-run 160 passed 0 failed. Review: no code diff this session (behavior and tests shipped in 086b98e); every checklist item verified inline against dotfiles-control-center and tests/control-center.sh; review agents skipped per the empty-diff rule, as task 201 recorded.
