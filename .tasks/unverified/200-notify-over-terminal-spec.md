@@ -149,6 +149,15 @@ Remove the orphaned LazyDocker desktop launcher and its stale doc references.
 
 ---
 date: 2026-12-27
+commit: `086b98e`
+files: `modules/control-center/.local/bin/dotfiles-control-center modules/waybar/.config/waybar/config.jsonc tests/control-center.sh tests/waybar-update.sh docs/agents/tool-docs/kitty.md docs/agents/tool-docs/INDEX.md docs/agents/tool-docs/systemd.md`
+check: 1. Update -> Pull repo: no terminal opens, a notification reports the result.
+  2. Update -> Spicetify: same, no terminal.
+  3. Force a divergent-branch pull and confirm a sticky critical notification that names a terminal.
+  4. Click the waybar failed-units badge: a notification lists the failed units, or says there are none; no terminal.
+  5. Configuration -> Monitors -> Status: a notification carries the profile, no terminal.
+  6. Laptop only: Menu -> Lid status posts the lid state as a notification.
+  7. Confirm the terminal keybinds, the sudo rows and the fastfetch/wpctl fallbacks still open a terminal.
 notes: Scope split: the LazyDocker launcher removal is its own ticket .tasks/todo/204-remove-orphan-lazydocker.md (Spec: 200), so this session implements only the notification slice; 204 owns lazydocker.desktop + its kitty.md/INDEX.md rows.
   Sites to change (control-center): notify() helper near the top (dunstify -a 'Control Center' -> notify-send -> stdout); 'Lid status' row in the menu page; 'Status' row in monitors_page; 'Pull repo' and 'Spicetify' rows in the updates page. waybar: modules/waybar/.config/waybar/config.jsonc custom/units on-click currently launches kitty.
   dunstify comes from the dunst module (packages/catalog.tsv + modules/dunst/module.conf); waybar's module.conf REQUIRES=() is empty, so the on-click needs a dunstify -> notify-send fallback like modules/autostart/.local/bin/autostart.sh does.
