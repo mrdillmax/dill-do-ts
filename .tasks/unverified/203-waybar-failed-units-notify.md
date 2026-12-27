@@ -13,6 +13,9 @@ Blocked by: none. Spec: 200. Status: ready-for-agent.
 
 ---
 date: 2026-12-27
+commit: `95285a9`
+files: `modules/waybar/.config/waybar/config.jsonc tests/waybar-update.sh`
+check: 1. Force a failed unit (e.g. systemctl --user start a unit that fails) so the badge appears, then click it: a critical (sticky) notification lists the failed units; no terminal opens. 2. With no failed units the badge is hidden; after reset-failed confirm the badge disappears.
 notes: Baseline before the change: tests/waybar-update.sh 23 passed / 0 failed, make lint ok.
   Decision: task 203's checklist requires critical urgency on the failed-units click, which supersedes task 200's 'status reads post normal urgency' note — the badge only appears on failures (waybar-units.sh hides itself at count 0), so the notification is a failure report and critical matches spec 200's 'failures post a critical (sticky) notification'. dunstify/notify-send both take -u critical (docs/agents/tool-docs/dunst.md); dunstrc urgency_critical already sets timeout = 0 (sticky).
   Change: modules/waybar/.config/waybar/config.jsonc custom/units on-click now passes -u critical to dunstify and to the notify-send fallback. tests/waybar-update.sh: the jq assertion additionally requires '-u critical'; a stub harness (systemctl/dunstify/notify-send/kitty stubs in $work/unitsbin) runs the extracted on-click through sh -c exactly as waybar's forkExec does (execl /bin/sh -c, verified in util/command.hpp) and asserts: critical notification lists the failed units, kitty log stays empty, empty list reports 'No failed units', and the notify-send fallback fires when dunstify is absent. Needed a sh symlink in $work/core because the harness runs sh with PATH=$work/unitsbin:$work/core.
