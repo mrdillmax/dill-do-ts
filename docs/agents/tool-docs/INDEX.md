@@ -79,7 +79,7 @@ signal: re-verify before trusting it.
 | kitty.conf option groups + defaults (fonts, cursor, scrollback, mouse, bell, window layout, tab bar, colors, marks, `include`/`globinclude`/`geninclude`, `remember_window_size`, `background_blur`/`opacity`) | `kitty.md` |
 | kitty remote control: `allow_remote_control` values, `listen_on`, `remote_control_password`, `kitty @`/`kitten @` commands, `--match` fields, kitty env vars (`KITTY_WINDOW_ID`, `KITTY_PID`, `KITTY_LISTEN_ON`) | `kitty.md` |
 | kitty kittens list (24), `kitty +` entry points, keyboard shortcuts (`ctrl+shift+*`) | `kitty.md` |
-| kitty repo usage: stowed kitty.conf + matugen `themes/Matugen.conf` pipeline, `--class dotfiles-control-center` callers (autostart, control-center, lazydocker), hyprland float rule, TERMINAL/kdeglobals, `kitty btop` procsmng | `kitty.md` |
+| kitty repo usage: stowed kitty.conf + matugen `themes/Matugen.conf` pipeline, `--class dotfiles-control-center` callers (autostart, control-center), hyprland float rule, TERMINAL/kdeglobals, `kitty btop` procsmng | `kitty.md` |
 | fish CLI (`-c`, `-C`, `-N`, `-P`, exit status), config files run even for `fish -c`, `status is-interactive`/`is-login` gates | `fish.md` |
 | fish startup order: conf.d snippets (user → /etc → vendor_conf.d), natural sort, same-name dedup (user shadows vendor), system vs user config.fish | `fish.md` |
 | fish variables and scopes (universal/global/function/local, `fish_variables` SETUVAR, no appending universals in config.fish), `fish_greeting`, `fish_add_path` | `fish.md` |

@@ -50,6 +50,11 @@ if ! declare -F apps_page >/dev/null || ! declare -F docker_page >/dev/null; the
 else
     fail "dead pages still defined"
 fi
+if [[ ! -e "$ROOT/modules/control-center/.local/share/applications/lazydocker.desktop" ]]; then
+    pass "LazyDocker desktop entry is gone"
+else
+    fail "LazyDocker desktop entry still exists"
+fi
 if ! grep -q 'Maintenance help' "$CC"; then
     pass "Maintenance help is gone"
 else
