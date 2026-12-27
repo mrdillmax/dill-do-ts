@@ -521,8 +521,20 @@ fi
 
 printf '#!/bin/sh\nexit 0\n' >"$stub/idle-tune.sh"
 chmod +x "$stub/idle-tune.sh"
+rm -f "$stub/menu-idle-specs" "$stub/menu-idle-notify"
 (
     # shellcheck disable=SC2034 # read by idle_label
+    STATE_DIR="$stub/state"
+    # shellcheck disable=SC2329
+    pick_icon() { printf '%s\n' "$@" >"$stub/menu-idle-specs"; return 1; }
+    # shellcheck disable=SC2329
+    pgrep() { return 1; }
+    # shellcheck disable=SC2329
+    notify() { printf '%s\n' "$*" >>"$stub/menu-idle-notify"; }
+    menu_page
+) >/dev/null
+(
+    # shellcheck disable=SC2034 # read by the row labels
     STATE_DIR="$stub/state"
     # shellcheck disable=SC2329
     pick_icon() { printf '%s\n' "$@" >"$stub/features-specs"; return 1; }
@@ -548,18 +560,144 @@ chmod +x "$stub/idle-tune.sh"
     notify() { printf '%s\n' "$*" >>"$stub/idle-specs-notify"; }
     idle_page
 ) >/dev/null
-if grep -q 'Disable idle' "$stub/features-specs" &&
+# The idle row moved to the Menu page (task 198): Menu lists it (marker absent
+# = enabled -> "Disable idle"), Features does not. The absence check matches
+# after the pipe, never with a ^ anchor (tests/AGENTS.md Gotchas, task 181).
+if grep -qF 'Disable idle' "$stub/menu-idle-specs" &&
+    ! grep -Eq '\|(Enable|Disable) idle' "$stub/features-specs" &&
     grep -q 'Idle' "$stub/config-specs" &&
     grep -q 'Battery dim' "$stub/idle-specs" &&
     ! grep -q 'Configure' "$stub/idle-specs"; then
-    pass "the feature toggles and idle settings pages are split correctly"
+    pass "the idle toggle lives on the Menu page, Features does not list it"
 else
-    fail "the feature toggles and idle settings pages are split incorrectly"
+    fail "the idle toggle page split is wrong: menu=$(cat "$stub/menu-idle-specs" 2>/dev/null) features=$(cat "$stub/features-specs" 2>/dev/null)"
 fi
 
+# The idle label follows the marker file alone (task 197): touch the marker
+# and the row offers Enable, remove it and the row offers Disable — the
+# stale ENABLED line in idle.conf must not steer it.
+rm -rf "$stub/idle-marker-state"
+mkdir -p "$stub/idle-marker-state"
+printf 'AC_DIM=420\nENABLED=0\n' >"$stub/idle-marker-state/idle.conf"
+rm -f "$stub/menu-idle-label"
+(
+    # shellcheck disable=SC2034 # read by idle_label
+    STATE_DIR="$stub/idle-marker-state"
+    # shellcheck disable=SC2329
+    pick_icon() { printf '%s\n' "$@" >"$stub/menu-idle-label"; return 1; }
+    # shellcheck disable=SC2329
+    pgrep() { return 1; }
+    # shellcheck disable=SC2329
+    notify() { :; }
+    menu_page
+) >/dev/null
+if ! grep -Eq '\|(Enable|Disable) idle' "$stub/menu-idle-label"; then
+    fail "the idle row vanished from the Menu page"
+fi
+: >"$stub/idle-marker-state/idle-disabled"
+rm -f "$stub/menu-idle-label"
+(
+    # shellcheck disable=SC2034 # read by idle_label
+    STATE_DIR="$stub/idle-marker-state"
+    # shellcheck disable=SC2329
+    pick_icon() { printf '%s\n' "$@" >"$stub/menu-idle-label"; return 1; }
+    # shellcheck disable=SC2329
+    pgrep() { return 1; }
+    # shellcheck disable=SC2329
+    notify() { :; }
+    menu_page
+) >/dev/null
+if grep -qF 'Enable idle' "$stub/menu-idle-label" &&
+    ! grep -qF 'Disable idle' "$stub/menu-idle-label"; then
+    pass "the idle label follows the marker file, ignoring idle.conf"
+else
+    fail "idle label with the marker present: $(cat "$stub/menu-idle-label" 2>/dev/null)"
+fi
+rm -f "$stub/idle-marker-state/idle-disabled"
+rm -f "$stub/menu-idle-label"
+(
+    # shellcheck disable=SC2034 # read by idle_label
+    STATE_DIR="$stub/idle-marker-state"
+    # shellcheck disable=SC2329
+    pick_icon() { printf '%s\n' "$@" >"$stub/menu-idle-label"; return 1; }
+    # shellcheck disable=SC2329
+    pgrep() { return 1; }
+    # shellcheck disable=SC2329
+    notify() { :; }
+    menu_page
+) >/dev/null
+if grep -qF 'Disable idle' "$stub/menu-idle-label" &&
+    ! grep -qF 'Enable idle' "$stub/menu-idle-label"; then
+    pass "the idle label returns to Disable once the marker is gone"
+else
+    fail "idle label without the marker: $(cat "$stub/menu-idle-label" 2>/dev/null)"
+fi
+
+# Picking the row flips the marker through idle-tune.sh toggle and reports
+# the new state; a failing toggle reports the error instead of claiming
+# success (task 196 story 6).
+rm -rf "$stub/idle-toggle-state"
+mkdir -p "$stub/idle-toggle-state"
+# shellcheck disable=SC2016 # the stub expands $* and the paths at its runtime
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/idle-toggle-calls"\nm="%s/idle-toggle-state/idle-disabled"\nif [ -e "$m" ]; then rm -f -- "$m"; else : >"$m"; fi\n' \
+    "$stub" "$stub" >"$stub/idle-tune.sh"
+chmod +x "$stub/idle-tune.sh"
+rm -f "$stub/idle-toggle-calls" "$stub/idle-toggle-notes" "$stub/idle-toggle-picked" "$stub/menu-idle-notify"
+(
+    # shellcheck disable=SC2034 # read by idle_toggle
+    STATE_DIR="$stub/idle-toggle-state"
+    # shellcheck disable=SC2329
+    pick_icon() {
+        [[ -e $stub/idle-toggle-picked ]] && return 1
+        : >"$stub/idle-toggle-picked"
+        printf '%s\n' "Disable idle"
+    }
+    # shellcheck disable=SC2329
+    pgrep() { return 1; }
+    # shellcheck disable=SC2329
+    notify() { printf '%s\n' "$*" >>"$stub/idle-toggle-notes"; }
+    menu_page
+) >/dev/null
+if grep -qxF 'toggle' "$stub/idle-toggle-calls" &&
+    [[ -e $stub/idle-toggle-state/idle-disabled ]] &&
+    grep -qF 'Idle disabled' "$stub/idle-toggle-notes"; then
+    pass "the Menu idle row calls idle-tune.sh toggle and reports the new state"
+else
+    fail "idle toggle: calls=$(cat "$stub/idle-toggle-calls" 2>/dev/null) notes=$(cat "$stub/idle-toggle-notes" 2>/dev/null) marker=$([[ -e $stub/idle-toggle-state/idle-disabled ]] && echo present || echo absent)"
+fi
+
+# A failing toggle (idle-tune.sh exits non-zero) must surface the error, not
+# a state claim.
+printf '#!/bin/sh\nprintf "idle-tune: could not disable hypridle; idle state restored\\n" >&2\nexit 1\n' >"$stub/idle-tune.sh"
+chmod +x "$stub/idle-tune.sh"
+rm -f "$stub/idle-toggle-notes" "$stub/idle-toggle-picked"
+(
+    # shellcheck disable=SC2034 # read by idle_toggle
+    STATE_DIR="$stub/idle-toggle-state"
+    # shellcheck disable=SC2329
+    pick_icon() {
+        [[ -e $stub/idle-toggle-picked ]] && return 1
+        : >"$stub/idle-toggle-picked"
+        printf '%s\n' "Disable idle"
+    }
+    # shellcheck disable=SC2329
+    pgrep() { return 1; }
+    # shellcheck disable=SC2329
+    notify() { printf '%s\n' "$*" >>"$stub/idle-toggle-notes"; }
+    menu_page
+) >/dev/null
+if grep -qF 'Idle could not be toggled: idle-tune: could not disable hypridle; idle state restored' "$stub/idle-toggle-notes"; then
+    pass "a failing idle toggle reports the error"
+else
+    fail "failing idle toggle: notes=$(cat "$stub/idle-toggle-notes" 2>/dev/null)"
+fi
+printf '#!/bin/sh\nexit 0\n' >"$stub/idle-tune.sh"
+chmod +x "$stub/idle-tune.sh"
+
 # idle_page reloads values from idle.conf and hides battery on desktops. The
-# enable/disable row moved to the Features page (task 181): idle_page lists
-# timers only and never reaches idle-tune.sh.
+# enable/disable row lives on the Menu page (task 198; before that, task 181
+# moved it off idle_page): idle_page lists timers only and never reaches
+# idle-tune.sh.
 mkdir -p "$stub/idle-state"
 printf 'AC_DIM=420\nENABLED=1\n' >"$stub/idle-state/idle.conf"
 rm -f "$stub/idle-reload-specs" "$stub/idle-opened-terminal" "$stub/idle-tune-calls"
@@ -1583,17 +1721,17 @@ mkdir -p "$stub/feat-state"
     features_page
 ) >/dev/null
 missing=0
-for label in "Disable idle" "Disable OSD" \
+for label in "Disable OSD" \
     "Disable emoji picker" "Disable screen recording" "Disable startup lock" \
     "Disable lid handling" "Disable battery alerts" "Enable RAM cache" \
     "Enable automounting" "Use plugin workspaces"; do
     grep -qF -- "$label" "$stub/features-full-rows" || missing=1
 done
-# The four quick toggles moved to the Menu page (task 181): Features must not
-# list them anymore.
+# The quick toggles moved to the Menu page (task 181) and the idle toggle
+# followed (task 198): Features must not list them anymore.
 moved=0
 for label in "Pause notifications" "Disable night light" \
-    "Enable game mode" "Enable float mode"; do
+    "Enable game mode" "Enable float mode" "Disable idle"; do
     grep -qF -- "$label" "$stub/features-full-rows" && moved=1
 done
 if ((missing == 0 && moved == 0)); then
@@ -1602,9 +1740,10 @@ else
     fail "the Features page rows are wrong: $(cat "$stub/features-full-rows" 2>/dev/null)"
 fi
 
-# The Menu carries the four frequent quick toggles (task 181) and still none
-# of the other feature rows. The game-mode row must ask the helper (is-on),
-# not read the state file directly — the label follows the live state.
+# The Menu carries the four frequent quick toggles (task 181) plus the idle
+# toggle (task 198) and still none of the other feature rows. The game-mode
+# row must ask the helper (is-on), not read the state file directly — the
+# label follows the live state.
 rm -f "$stub/menu-rows-toggles" "$stub/gamemode-calls"
 (
     # shellcheck disable=SC2034 # read by the row labels
@@ -1620,14 +1759,14 @@ rm -f "$stub/menu-rows-toggles" "$stub/gamemode-calls"
 menu_rows="$(cat "$stub/menu-rows-toggles" 2>/dev/null)"
 missing=0
 for label in "Pause notifications" "Disable night light" \
-    "Enable game mode" "Enable float mode"; do
+    "Enable game mode" "Enable float mode" "Disable idle"; do
     grep -qF -- "$label" <<<"$menu_rows" || missing=1
 done
 if ((missing == 0)) &&
     grep -qxF 'is-on' "$stub/gamemode-calls" 2>/dev/null &&
-    ! grep -Eq 'idle|OSD|emoji|screen recording|startup lock|lid handling|battery|RAM cache|automounting|workspaces' \
+    ! grep -Eq 'OSD|emoji|screen recording|startup lock|lid handling|battery|RAM cache|automounting|workspaces' \
         <<<"$menu_rows"; then
-    pass "the Menu carries the four quick toggles and no other feature rows"
+    pass "the Menu carries the quick toggles including idle and no other feature rows"
 else
     fail "menu quick toggles: $menu_rows (gamemode calls: $(cat "$stub/gamemode-calls" 2>/dev/null))"
 fi

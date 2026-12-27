@@ -563,31 +563,31 @@ notifications_label() {
     fi
 }
 
-# Mirrors idle-tune.sh's state: idle-tune.sh owns idle.conf and defaults to
-# enabled, so only an explicit ENABLED=0 reads as off.
+# The marker file under STATE_DIR is the single source of truth for idle
+# on/off (task 197): idle-tune.sh owns it and the repo's hypridle unit gates
+# its start on the same file, so the label cannot disagree with what actually
+# runs. Read through $STATE_DIR so tests can repoint the state directory.
 idle_label() {
-    if grep -q '^ENABLED=0' "$STATE_DIR/idle.conf" 2>/dev/null; then
+    if [[ -e $STATE_DIR/idle-disabled ]]; then
         printf 'Enable idle'
     else
         printf 'Disable idle'
     fi
 }
 idle_toggle() {
-    if have idle-tune.sh; then
-        idle-tune.sh toggle >/dev/null 2>&1 || true
-    elif [[ -r $STATE_DIR/idle.conf ]]; then
-        # Defensive fallback: the caller gates on idle-tune.sh, so this only
-        # runs when the helper vanished mid-session; flip the file directly.
-        if grep -q '^ENABLED=0' "$STATE_DIR/idle.conf" 2>/dev/null; then
-            sed -i 's/^ENABLED=0/ENABLED=1/' "$STATE_DIR/idle.conf"
+    local out
+    # Transactional flip through idle-tune.sh: it writes the marker, stops
+    # and disables the unit, and rolls the marker back on failure — a failed
+    # disable is reported, never a silent success.
+    if out="$(idle-tune.sh toggle 2>&1)"; then
+        if [[ -e $STATE_DIR/idle-disabled ]]; then
+            notify "Idle disabled"
         else
-            sed -i 's/^ENABLED=1/ENABLED=0/' "$STATE_DIR/idle.conf"
+            notify "Idle enabled"
         fi
-    fi
-    if grep -q '^ENABLED=0' "$STATE_DIR/idle.conf" 2>/dev/null; then
-        notify "Idle disabled"
     else
-        notify "Idle enabled"
+        out="${out//$'\n'/ }"
+        notify "Idle could not be toggled: ${out}"
     fi
 }
 
@@ -701,10 +701,10 @@ nightlight_page() {
 }
 
 # Mirrors idle-tune.sh's load_state: the same eight numeric keys, the same
-# defaults and the same numeric check (idle_label reads the ENABLED flag
-# separately). idle.conf is owned by idle-tune.sh — keep both in sync when
-# its format changes (the values here are display-only; idle-tune.sh
-# validates stored values on read and CLI values on set).
+# defaults and the same numeric check (the on/off marker is read separately,
+# as $STATE_DIR/idle-disabled). idle.conf is owned by idle-tune.sh — keep
+# both in sync when its format changes (the values here are display-only;
+# idle-tune.sh validates stored values on read and CLI values on set).
 idle_load_state() {
     local key val
     BATTERY_DIM=150
@@ -876,6 +876,7 @@ menu_page() {
         have nightlight.sh && specs+=($'\uf185|'"$(nightlight_label)")
         have gamemode.sh && specs+=($'\uf11b|'"$(gamemode_label)")
         have hypr-float.sh && specs+=($'\uf2d2|'"$(float_label)")
+        have idle-tune.sh && specs+=($'\uf011|'"$(idle_label)")
 
         choice="$(pick_icon "Menu" "${specs[@]}")" || return 0
         case "$choice" in
@@ -888,6 +889,7 @@ menu_page() {
             "Enable night light"|"Disable night light") nightlight_toggle ;;
             "Enable game mode"|"Disable game mode") run_and_notify "Game mode toggled" gamemode.sh toggle ;;
             "Enable float mode"|"Disable float mode") run_and_notify "Float mode toggled" hypr-float.sh toggle ;;
+            "Enable idle"|"Disable idle") idle_toggle ;;
             "") return 0 ;;
         esac
     done
@@ -908,7 +910,7 @@ ws_plugin_link() {
 }
 
 # The enabled state of a lua-guard feature: 1 unless the state file says
-# ENABLED=0 (absent file = enabled, the idle.conf pattern).
+# ENABLED=0 (absent file = enabled).
 feature_state() {
     local value=""
     if [[ -r $STATE_DIR/$1.conf ]]; then
@@ -1088,7 +1090,6 @@ features_page() {
     local -a specs=()
     while :; do
         specs=()
-        have idle-tune.sh && specs+=($'\uf011|'"$(idle_label)")
         unit_exists swayosd-server.service && specs+=($'\uf028|'"$(feature_label osd OSD)")
         have rofimoji && specs+=($'\uf118|'"$(feature_label emoji 'emoji picker')")
         have record.sh && specs+=($'\uf03d|'"$(feature_label recorder 'screen recording')")
@@ -1107,7 +1108,6 @@ features_page() {
 
         choice="$(pick_icon "Features" "${specs[@]}")" || return 0
         case "$choice" in
-            "Enable idle"|"Disable idle") idle_toggle ;;
             "Enable OSD"|"Disable OSD") osd_toggle ;;
             "Enable emoji picker"|"Disable emoji picker") guarded_toggle "Emoji picker" emoji ;;
             "Enable screen recording"|"Disable screen recording") guarded_toggle "Screen recording" recorder ;;
