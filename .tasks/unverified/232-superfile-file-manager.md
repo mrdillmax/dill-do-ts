@@ -19,6 +19,9 @@ Design authority: DESIGN.md sections 2-7 and 11. Existing unrelated work in
 
 ---
 date: 2026-12-28
+commit: `b681f90`
+files: `modules/superfile/.config/superfile/config.toml modules/superfile/.config/superfile/hotkeys.toml modules/superfile/module.conf modules/matugen/.config/matugen/templates/superfile.theme.toml modules/matugen/.config/matugen/config.toml.in modules/fish/.config/fish/config.fish modules/hypr/.config/hypr/hyprland.lua packages/catalog.tsv README.md README.uk.md THIRD_PARTY.md docs/modules.md tests/style.sh tests/superfile.sh`
+check: After ./install.sh and a Hyprland reload: SUPER+E opens kitty spf; in spf e opens files in micro, Enter opens images in imv, audio/video in mpv, office docs in LibreOffice, pdf in Firefox, archives in Ark; exiting spf from another directory changes the fish shell to that directory; the matugen theme applies after the palette is regenerated.
 notes: User dropped yazi (disliked it) after it was built and chose superfile as the main file manager instead of dolphin. Installed versions: superfile 1.6.1-1. Upstream snapshot /tmp/opencode/superfile 0352cc5.
   Implemented superfile only (yazi module/files removed; catalog yazi row back to alt/no). config.toml editor=micro, [open_with] images imv, audio/video mpv, office libreoffice, pdf firefox, archives ark; matugen theme superfile.theme.toml; fish spf wrapper; Hyprland fileManager="kitty spf"; README updated; THIRD_PARTY updated.
   Tests green: ./tests/run.sh superfile style configs third-party catalog fish-autologin binds-broken hypr-zoom theme-templates install-dry-run; make lint ok; scripts/doctor.sh 55 OK 0 FAIL. Earlier full make check failed only pre-existing WIP failures (tests/control-center.sh, tests/doctor-waybar-reload.sh, tests/waybar-monitor.sh); its doctor yazi:resvg failure disappeared after removing yazi.
