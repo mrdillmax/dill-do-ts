@@ -2,7 +2,7 @@
 
 Personal Arch Linux + Hyprland dotfiles; domain terms resolved here as they
 come up (repo layout — task 185; HDD power — task 192 spec; idle on/off —
-task 196 spec).
+task 196 spec; user overlay — task 210 spec).
 
 ## Language
 
@@ -108,6 +108,12 @@ _Avoid_: generate (matugen generates colors)
 Making a repo file live in `$HOME` as a relative symlink through Stow, so an
 edit in the repo is live immediately.
 _Avoid_: copy, manual symlink
+
+**User overlay**:
+A layer of user-made configuration that lives outside the repo, loads after
+the base **Module** files, and therefore wins over them while surviving
+reinstalls and updates. HyprMod's managed file is its first instance.
+_Avoid_: user config, personal overrides, local settings
 
 ### System information
 
