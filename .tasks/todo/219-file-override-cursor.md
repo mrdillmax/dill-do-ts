@@ -7,7 +7,7 @@ Blocked by: 216 (helper).
 - [ ] lib/cursor.sh picker: an interactive selection writes override_edit cursor.conf; the non-interactive default path writes nothing.
 - [ ] Cursor settings read path consumes override_source cursor.conf.
 - [ ] Migration: seed the override from uncommitted hosts/<host>/cursor.conf changes; confirm before restoring any repo file.
-- [ ] Shadow warning via the helper's shadow-check for the cursor theme in hyprland-gui.lua; never edit the foreign file.
+- [ ] Shadow warning via the helper's shadow-check for XCURSOR_THEME/HYPRCURSOR_THEME env lines in hyprland-gui.lua; never edit the foreign file.
 - [ ] Acceptance: after an interactive run `git status --porcelain` is empty and the saved choice survives a repeated install pass; a default run creates no override.
 - [ ] Tests: repo-clean after an interactive run, no override after a default run, choice survives a second install pass; mutation checks recorded in notes.
 - [ ] make lint and ./tests/run.sh override install-dry-run green.

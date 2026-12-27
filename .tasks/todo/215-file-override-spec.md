@@ -74,9 +74,16 @@ rules (never overwrite an override; confirm before restoring a repo file).
   only from hosts files with uncommitted changes; for the live dock layout
   show the diff and ask (a live/repo difference is not proof of user choice).
 - HyprMod interaction: every surface runs the helper's shadow-check against
-  hyprland-gui.lua for the same key/monitor/cursor and warns that its change
-  will be masked; no tool edits the foreign file. Priority: for Hyprland
-  options hyprland-gui.lua loads last and wins (ADR 0011).
+  hyprland-gui.lua and warns when its change will be masked; no tool edits
+  the foreign file. Verified scope (hyprmod 0.7.0 a791fa0 + hyprland-config
+  0.9.22): monitors.conf.sh (hl.monitor per owned output, hl.workspace_rule)
+  and the cursor theme (XCURSOR_THEME/HYPRCURSOR_THEME env lines) can be
+  shadowed; input overlap is limited to global input:* keys (HyprMod never
+  writes per-device device: keys); monitor-profiles.conf is never read by
+  Hyprland (shell config for the hotplug watcher) — no dock overlap.
+  Shadowing only applies once the hyprland-gui.lua hook lands (ticket 212).
+  Priority: for Hyprland options hyprland-gui.lua loads last and wins
+  (ADR 0011).
 - Promotion: documented manual `cp` from override to hosts/<host>/<file>,
   commit, then delete the override and republish; scripts/sync.sh pull stays
   modules/-only.
@@ -120,6 +127,9 @@ rules (never overwrite an override; confirm before restoring a repo file).
 - External review (relayed 2026-12-27) folded migration into the surface
   tickets, moved the shadow-check into the helper and the uninstall check
   into the behavior tickets; number 220 stays unused.
+- HyprMod write scope verified against upstream hyprmod 0.7.0 (a791fa0) and
+  hyprland-config 0.9.22 (retro, 2026-12-27): every write goes through
+  config.write_all to the managed hyprland-gui.lua, touched-keys-only.
 - ADR 0011 records the decision; GLOSSARY.md defines File override.
 - No code dependency on tickets 210-214 (HyprMod); only the shadow-warning
   behavior references hyprland-gui.lua.

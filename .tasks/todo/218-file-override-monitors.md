@@ -8,7 +8,7 @@ Blocked by: 216 (helper).
 - [ ] lib/monitors.sh render consumes override_source monitors.conf.sh (repo_host_conf callers).
 - [ ] dotfiles-monitor-layout.sh: a trial change seeds an override; restore_previous deletes the override when none existed before the trial (instead of copying the base back), otherwise restores the previous override state.
 - [ ] Migration: seed the override from uncommitted hosts/<host>/monitors.conf.sh changes; confirm before restoring any repo file.
-- [ ] Shadow warning via the helper's shadow-check for monitors/workspaces keys in hyprland-gui.lua; never edit the foreign file.
+- [ ] Shadow warning via the helper's shadow-check for hl.monitor (per owned output) and hl.workspace_rule keys in hyprland-gui.lua; never edit the foreign file.
 - [ ] Acceptance: after the editor and the watchdog run `git status --porcelain` is empty, and the saved choice survives a repeated install pass.
 - [ ] Tests: repo-clean after both writers, rollback-deletes-override case, choice survives a second install pass; mutation checks recorded in notes.
 - [ ] make lint and ./tests/run.sh override control-center green.

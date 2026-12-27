@@ -8,7 +8,7 @@ Blocked by: 216 (helper).
 - [ ] control-center focus_mouse_persist writes override_edit instead of $ROOT/hosts/$host/input.lua, then publishes live.
 - [ ] lib/install.sh hosts input.lua copy consumes override_source input.lua.
 - [ ] Migration: seed the override from uncommitted hosts/<host>/input.lua changes (diff against HEAD); confirm before restoring any repo file.
-- [ ] Shadow warning via the helper's shadow-check: same input/device keys in hyprland-gui.lua → warn that the change will be masked; never edit the foreign file.
+- [ ] Shadow warning via the helper's shadow-check: global input:* keys in hyprland-gui.lua → warn that the change will be masked (per-device hl.device overrides are never written by HyprMod — verified); never edit the foreign file.
 - [ ] Acceptance: after each writer runs `git status --porcelain` is empty, and the saved choice survives a repeated install pass.
 - [ ] Tests: repo-clean after both writers, choice survives a second install pass, dry-run shows the winning source; mutation checks recorded in notes.
 - [ ] make lint and ./tests/run.sh override mouse-sensitivity control-center green.
