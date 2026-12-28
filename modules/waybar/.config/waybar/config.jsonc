@@ -1,27 +1,36 @@
-// Waybar — status bar layout for the Hyprland session.
+// Waybar — island bar layout for the Hyprland session (ADR 0013).
 //
-// Left:   workspaces, focused window, notification state.
-// Centre: date and the 24-hour clock.
-// Right:  privacy indicators, keyboard layout, media, volume, hardware, tray.
+// Left:   workspaces, battery, the hardware drawer (CPU leads; RAM,
+//         temperature, power profile inside), then the alert instances.
+// Centre: date and the 24-hour clock on the primary fill.
+// Right:  keyboard layout, media, the volume and link drawers (sink and
+//         network lead; mic, brightness, bluetooth inside), units, updates,
+//         notifications, tray.
 //
 // Clicking the keyboard layout switches it. The dunst module greys out when
 // notifications are paused. Module details live below the layout lists.
 
 {
   "position": "top",
-  // The 8px screen-edge margins and the ~32px height are DESIGN.md section 4
-  // (bar) and section 8 (Waybar): the bar is a quiet tray, not a slab.
+  // The 8px margins from the top and the screen edges and the 36px height
+  // are DESIGN.md section 4 (bar) and section 8 (Waybar): the bar is a
+  // transparent window carrying detached islands. Every island is exactly
+  // 36px tall (padding 4 + 28px content + 4).
+  "margin-top": 8,
   "margin-left": 8,
   "margin-right": 8,
-  "height": 32,
+  "height": 36,
 
 
 
-  // Left: workspaces, focused window, notification state.
+  // Left: workspaces, battery, the hardware drawer, the alert instances.
   "modules-left": [
     "hyprland/workspaces",
-    "hyprland/window",
-    "custom/dunst"
+    "custom/battery",
+    "group/hardware",
+    "cpu#alert",
+    "memory#alert",
+    "temperature#alert"
   ],
 
   // Centre: date and the 24-hour clock.
@@ -29,16 +38,17 @@
     "group/time"
   ],
 
-  // Right: privacy indicators, keyboard layout, media, volume, hardware, tray.
+  // Right: layout, media, the volume and link drawers, the status island
+  // (units, updates, notifications), mic alert, tray. The privacy module is
+  // intentionally absent: the built-in instance leaves an empty island when
+  // idle (no background-free collapse), which the island design forbids.
   "modules-right": [
-    "privacy",
     "hyprland/language",
     "mpris",
     "group/zvuk",
-    "group/hardware",
+    "custom/mic",
     "group/link",
-    "custom/units",
-    "custom/update",
+    "group/status",
     "tray"
   ],
 
@@ -51,8 +61,10 @@
   // follow window opens/closes and workspace switches without polling.
   "hyprland/workspaces": {
     // Taskbar mode splits the format at {windows}: everything before labels
-    // the chip, window icons are packed in as images after it.
-    "format": "{name} {windows}",
+    // the chip, window icons are packed in as images after it. No trailing
+    // space here: it would widen every chip's right edge; style.css gives the
+    // first icon its 4px separation instead.
+    "format": "{name}{windows}",
     // Taskbar mode only inserts icon buttons; this keeps the text {windows}
     // substitution (when it runs) free of a separator. Verified against the
     // 0.16.0 source (workspace.cpp): the separator applies there too.
@@ -79,19 +91,15 @@
     }
   },
 
-  // Focused window. Empty titles fall back to "Hyprland"; kitty shows as
-  // "Terminal" so the bar stays readable.
-  "hyprland/window": {
-    "format": "{initialTitle}",
-    "max-length": 24,
-    "rewrite": {
-      "": "Hyprland",
-      "kitty": "Terminal"
-    },
-    "separate-outputs": false
+  // Status island: failed units and pending updates hide while they have
+  // nothing to say (hide-empty-text). The notification bell always shows the
+  // current dunst state, so this island stays visible as the right-side status
+  // anchor; the .empty collapse recipe remains a defensive rule if that ever
+  // changes.
+  "group/status": {
+    "orientation": "horizontal",
+    "modules": ["custom/units", "custom/update", "custom/dunst"]
   },
-
-
 
   // Notification state. Polls dunstctl and inlines the output. Clicking
   // pauses or resumes dunst and refreshes the bar via signal 8.
@@ -211,17 +219,9 @@
 
 
 
-  // Screen sharing and recording indicators.
-  "privacy": {
-    "icon-size": 15,
-    "icon-spacing": 5
-  },
-
-
-
   // Keyboard layout. Clicking cycles every device to the next layout.
   "hyprland/language": {
-    "format": "  {}",
+    "format": " {}",
     "format-en": "EN",
     "format-uk": "UK",
     "on-click": "hyprctl switchxkblayout all next"
@@ -262,13 +262,18 @@
 
 
 
-  // Volume. Clicking the sink or source icon mutes it; scrolling changes it.
+  // Volume drawer: the sink leads; the mic and brightness hide until the
+  // drawer is revealed.
   "group/zvuk": {
     "orientation": "horizontal",
-    "modules": ["pulseaudio#output", "pulseaudio#input", "custom/brightness"]
+    "modules": ["pulseaudio#output", "pulseaudio#input", "custom/brightness"],
+    "drawer": {
+      "transition-duration": 200,
+      "empty-if-drawer-empty": true
+    }
   },
-    "pulseaudio#output": {
-    "format": "{icon}   {volume}%",
+  "pulseaudio#output": {
+    "format": "{icon} {volume}%",
     "format-muted": " ",
     "format-icons": {
       "headphone": "",
@@ -280,46 +285,94 @@
   },
   "pulseaudio#input": {
     "format": "{format_source}",
-    "format-source": "  {volume}%",
-    "format-source-muted": " ",
+    "format-source": " {volume}%",
+    "format-source-muted": "",
     "tooltip-format": "{desc}",
     "on-click": "swayosd-client --input-volume mute-toggle || wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
     "on-scroll-up": "swayosd-client --input-volume raise || wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%+",
     "on-scroll-down": "swayosd-client --input-volume lower || wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-"
   },
 
+  // Mic mute alert: event-driven via pactl subscribe (no polling), visible
+  // only while the default source is muted. Clicking unmutes it. The script
+  // exits cleanly when no audio server is around.
+  "custom/mic": {
+    "exec": "~/.local/bin/waybar-mic.sh",
+    "return-type": "json",
+    "hide-empty-text": true,
+    "tooltip": true,
+    "on-click": "pactl set-source-mute @DEFAULT_SOURCE@ 0 || wpctl set-mute @DEFAULT_AUDIO_SOURCE@ 0"
+  },
 
 
-  // CPU, memory and package temperature. The temperature turns critical at
-  // 80 C, matching the idle and fan profile.
+
+  // Hardware drawer: CPU leads (the one module always visible); RAM,
+  // temperature and the power profile hide until the drawer is revealed.
+  // No empty-if-drawer-empty here: it collapses the whole group, leader
+  // included, whenever the drawer children are hidden (group.cpp update()).
   "group/hardware": {
     "orientation": "horizontal",
     "modules": [
-      "power-profiles-daemon",
-      "custom/battery",
       "cpu",
       "memory",
-      "temperature"
-    ]
+      "temperature",
+      "power-profiles-daemon"
+    ],
+    "drawer": {
+      "transition-duration": 200
+    }
   },
+  // Alert instances outside the drawers: each shows its value only while
+  // the reason lasts. The base format is empty, and waybar drops the whole
+  // module box when a cpu/memory/temperature format resolves to nothing
+  // (verified against the 0.16.0 source: cpu.cpp, memory/common.cpp,
+  // temperature.cpp). Thresholds: CPU/RAM at 90+, temperature at 85+; the
+  // drawer temperature keeps its 80 critical threshold.
+  "cpu#alert": {
+    "format": "",
+    "states": { "high": 90 },
+    "format-high": " {usage}%",
+    "tooltip": false
+  },
+  "memory#alert": {
+    "format": "",
+    "states": { "high": 90 },
+    "format-high": " {percentage}%",
+    "tooltip": false
+  },
+  "temperature#alert": {
+    "format": "",
+    "critical-threshold": 85,
+    "format-critical": " {temperatureC}°C",
+    "tooltip": false
+  },
+
     "cpu": {
-    "format": "  {usage}%",
+    "format": " {usage}%",
     "tooltip": false
   },
   "memory": {
-    "format": "  {percentage}%"
+    "format": " {percentage}%"
   },
   "temperature": {
     "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
     "input-filename": "temp1_input",
     "critical-threshold": 80,
-    "format": "  {temperatureC}°C",
-    "format-critical": "  {temperatureC}°C",
+    "format": " {temperatureC}°C",
+    "format-critical": " {temperatureC}°C",
     "tooltip": false
   },
+  // Link drawer: the network leads and is always visible (wired included);
+  // Bluetooth hides until the drawer is revealed (and stays empty without an
+  // adapter). No empty-if-drawer-empty here: that key collapses the whole
+  // group (leader included) whenever the drawer children are empty, which on
+  // an adapter-less desktop would hide the network leader.
   "group/link": {
     "orientation": "horizontal",
-    "modules": ["custom/network", "bluetooth"]
+    "modules": ["custom/network", "bluetooth"],
+    "drawer": {
+      "transition-duration": 200
+    }
   },
 
 
@@ -327,6 +380,6 @@
   // Status icons from other applications.
   "tray": {
     "icon-size": 14,
-    "spacing": 6
+    "spacing": 16
   }
 }

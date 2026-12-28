@@ -51,8 +51,7 @@ clean='/* Clean fixture: DESIGN.md sections 4-6 conform. */
   border-radius: 12px;
   transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1);
 }
-#marker {
-  box-shadow: inset 0 -2px @primary;
+#reset {
   box-shadow: none;
   border-radius: 8px 8px 0 0;
 }'
@@ -76,8 +75,12 @@ expect_violation trans-all.css '#a { transition: all 0.15s; }' "transition: all"
 expect_violation spacing.css '#a {
   padding: 13px;
 }' "off scale"
+expect_violation six.css '#a {
+  padding: 6px;
+}' "off scale"
 expect_violation radius.css '#a { border-radius: 10px; }' "radius"
-expect_violation shadow.css '#a { box-shadow: 0 2px 4px black; }' "without inset"
+expect_violation shadow.css '#a { box-shadow: 0 2px 4px black; }' "box-shadow is forbidden"
+expect_violation shadow-inset.css '#a { box-shadow: inset 0 -2px red; }' "box-shadow is forbidden"
 expect_violation gradient.css '#a { background: linear-gradient(red, blue); }' "linear-gradient"
 expect_violation weight-750.css '#a { font-weight: 750; }' "font weight"
 expect_violation rem-spacing.css '#a {

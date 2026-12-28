@@ -89,12 +89,11 @@ scan_file() {
         report "$rel" "$no" "font weight above 600: ${line#"${line%%[![:space:]]*}"}"
     done < <(grep -nE 'font-weight[[:space:]]*:[[:space:]]*(7[0-9]{2}|8[0-9]{2}|9[0-9]{2}|1000|bold)' "$file")
 
-    # 6. box-shadow without inset (DESIGN.md 2: the inset marker is the only
-    #    allowed shadow; the exact `box-shadow: none` is a reset, not a
-    #    shadow).
+    # 6. box-shadow (DESIGN.md 2, ADR 0013: no shadows anywhere; the exact
+    #    `box-shadow: none` is a reset, not a shadow).
     while IFS=: read -r no line; do
-        [[ $line == *inset* || $line =~ box-shadow[[:space:]]*:[[:space:]]*none ]] ||
-            report "$rel" "$no" "box-shadow without inset"
+        [[ $line =~ box-shadow[[:space:]]*:[[:space:]]*none ]] ||
+            report "$rel" "$no" "box-shadow is forbidden"
     done < <(grep -n 'box-shadow' "$file")
 
     # 7. Gradients (DESIGN.md 2).

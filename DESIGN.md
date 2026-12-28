@@ -30,17 +30,16 @@ Short imperatives. These outrank every component section below.
 
 1. Depth comes from **surface steps**, 1px hairlines, and the bar's detached
    islands. No drop shadows, no blur, no gradients. The bar window itself is
-   transparent; its islands are `alpha(@surface_container, 0.9)` — the only
-   translucent surface. Everything else stays opaque, including Hyprland
-   decorations. Kitty opacity is 1.0.
+   transparent; its islands are opaque `@surface_container`. Everything
+   stays opaque, including Hyprland decorations. Kitty opacity is 1.0.
 2. No `box-shadow` anywhere; the only legal line is the `box-shadow: none`
    reset.
 3. **Selection and active state:** a solid `primary` fill with `on_primary`
    text (active workspace, clock, selected rows). No marker rule, no outline
    cue. The fill is the one focus signal.
-4. Matugen `on_*` contrast pairs assume an opaque surface. Islands stay at
-   0.9 alpha so the pairs hold over the wallpaper; if a role looks wrong,
-   fix the surface, not the text colour.
+4. Matugen `on_*` contrast pairs assume an opaque surface. Every surface is
+   opaque, so the pairs always hold; if a role looks wrong, fix the surface,
+   not the text colour.
 5. Body text reaches 4.5:1 against its surface; the active `primary` fill
    reaches 3:1 against island and wallpaper. Verify on dark, light and highly
    saturated wallpapers before calling a component done.
@@ -61,7 +60,7 @@ role. No hex value appears in any hand-written config.
 | Role | Token | Used for |
 |---|---|---|
 | Base surface | `surface` | terminal body |
-| Island / floating surface | `surface_container` | bar islands (0.9 alpha), rofi window, dunst, OSD |
+| Island / floating surface | `surface_container` | bar islands, rofi window, dunst, OSD |
 | Hover, input field | `surface_container_high` | hovered rows, rofi inputbar |
 | Primary text | `on_surface` | all body text on islands and trays |
 | Secondary text | `on_surface_variant` | placeholders, meta, low urgency, empty workspace chips |
@@ -77,7 +76,7 @@ are strokes (hairline, critical frame), not spacing.
 
 | Context | Values |
 |---|---|
-| Waybar | 8 margin from the top and screen edges, island padding 4, 8 between islands, inner item height 24 / radius 8 / padding 0 8 (workspace chips 0 6, empty workspace chips 0 4) |
+| Waybar | 8 margin from the top and screen edges, bar 36 tall, island padding 4, every element padding `0 8` (12px island edge to content, 16px between elements and islands), inner item height 28 / radius 8, tray spacing 16 |
 | Rofi | 4 window padding, 8×12 row padding, 4 between rows, 12×16 inputbar |
 | Dunst, OSD | 12 padding, 8 between elements |
 | Hyprland | `gaps_in = 4`, `gaps_out = 8` (matches the bar margin) |
@@ -169,29 +168,44 @@ One row each; every interactive element uses the same vocabulary.
 ### Waybar
 
 - Bar: **transparent** `window#waybar`; 8px margin from the top and screen
-  edges; 32px tall. The wallpaper shows between the islands.
-- Islands: `alpha(@surface_container, 0.9)`, radius 12, padding 4, 8px
-  between them. Inner items: 24px tall, radius 8, padding `0 8px` (workspace
-  chips `0 6px`). No `min-height`/`min-width` anywhere; a single-icon island
-  is never narrower than 32px.
-- Active workspace and clock: `@primary` fill + `@on_primary` text, weight
-  600. No border, no marker.
-- Empty workspace chips: `@on_surface_variant` text, padding `0 4px`; the
-  active chip keeps the `@primary` fill even when empty.
+  edges; 36px tall. The wallpaper shows between the islands.
+- Islands: opaque `@surface_container`, radius 12, padding 4, 16px apart
+  (4 + 8 margin + 4). One spacing rhythm everywhere: every element inside an
+  island carries padding `0 8px` — workspace chips included — so the island
+  edge sits 12px from the content and neighbours sit 16px apart. Tray icons
+  use the same 16px. No stray margins, spacing or
+  padding anywhere else. Inner items: 28px tall, radius 8 (4 + 28 + 4 = the
+  36px island). A single-icon island is never narrower than 32px.
+- Exactly one space between an icon and its value in every format (config
+  formats and script output included).
+- Active workspace chip and the time chip: `@primary` fill + `@on_primary`
+  text, weight 600. No border, no marker. The clock is one neutral island:
+  the date chip stays `@on_surface`, only the time chip (24px, radius 8) is
+  filled. Window icons inside a workspace chip carry no background of their
+  own — the filled chip is the only fill.
+- Empty workspace chips: `@on_surface_variant` text; the active chip keeps
+  the `@primary` fill even when empty.
 - Font: Iosevka Aile 14px, weight 500 (active 600); icons resolve through
-  the JetBrainsMono Nerd Font fallback.
+  the JetBrainsMono Nerd Font fallback. Iosevka Aile is not monospace, but
+  its digits 0-9 measure equal at both weights (verified with Pango), so
+  the clock width never shifts.
 - Layout: left `[workspaces] [battery] [drawer: CPU leader; RAM, temperature,
-  power-profiles inside]`; right `[privacy] [language] [mpris] [drawer:
-  volume leader; mic, brightness inside] [drawer: network leader; bluetooth
-  inside] [units, update, dunst] [tray]`. No window-title module. Existing
-  modules are regrouped, never deleted. A hidden drawer child leaves no
+  power-profiles inside] [cpu alert] [ram alert] [temp alert]`; right
+  `[language] [mpris] [drawer: volume leader; mic, brightness
+  inside] [mic alert] [drawer: network leader; bluetooth inside] [status
+  island: units, update, dunst] [tray]`. No window-title module. Existing
+  modules are regrouped, never deleted (the privacy module is the one
+  exception: its built-in instance leaves an empty island when idle, which
+  the island design forbids). A hidden drawer child leaves no
   island and no gap behind it.
-- Alerts are separate instances outside the drawers: mic muted, CPU/RAM at
-  90% or above, temperature at 85°C or above. The temperature inside the
-  drawer keeps its 80°C threshold. A module instance with an empty format
-  must disappear completely — verify it, do not assume it.
+- Alerts are separate instances outside the drawers: mic muted (a custom
+  module driven by `pactl subscribe` events, no polling — pulseaudio does
+  not drop its box on an empty format), CPU/RAM at 90% or above,
+  temperature at 85°C or above. The temperature inside the drawer keeps its
+  80°C threshold. A built-in module instance with an empty format must
+  disappear completely — verify it, do not assume it.
 - Clock keeps its seconds; the bar width must not shift while they tick
-  (tabular figures if needed).
+  (verified: equal digit widths, no tnum needed).
 - Accept when: nothing clips at the logical screen width; the language reads
   fully; the clock sits centred; hover, active and urgent read differently.
 
@@ -322,8 +336,8 @@ Enforced by `scripts/check-design.sh` (fails outside the exempt list):
 
 Manual review — the checker does not grep these reliably:
 
-- translucent surfaces outside the bar islands, and blur (Hyprland lua, GTK
-  node properties)
+- translucent surfaces anywhere (islands included), and blur (Hyprland lua,
+  GTK node properties)
 - emoji as icons
 - spacing and radius rules in non-CSS templates (`dunstrc`, `hyprlock.conf`,
   `kitty.conf`): the checker's spacing/radius rules key on CSS and rasi

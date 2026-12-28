@@ -131,15 +131,15 @@ the Control Center. _Avoid_: system info window, system details
 ### Design system
 
 **Island**:
-A detached bar cluster on the transparent waybar window:
-`alpha(@surface_container, 0.9)`, radius 12, 4px padding, 8px apart
-(ADR 0013). _Avoid_: tray, slab.
+A detached bar cluster on the transparent waybar window: opaque
+`@surface_container`, radius 12, 4px padding, 16px apart (ADR 0013).
+_Avoid_: tray, slab.
 
 **Surface level**:
 One step of the matugen surface stack (`surface`,
 `surface_container`, `surface_container_high`, `surface_container_highest`)
 that carries depth without shadows. Bar islands render `surface_container`
-at 0.9 alpha (ADR 0013); every other surface stays opaque. _Avoid_:
+opaque (ADR 0013); every surface stays opaque. _Avoid_:
 elevation, z-depth.
 
 ### Repo tooling
