@@ -122,6 +122,22 @@ it replaces its base file everywhere that file is consumed; deleting it
 returns the file to following the repo. Coarser than a **User overlay**,
 which wins key by key. _Avoid_: local override, user layer
 
+### Settings and installer
+
+**Settings section**:
+One of the six root categories of the Settings menu — Network, Display &
+Sound, Appearance, Desktop, Modules, System. _Avoid_: tab, top-level page
+
+**Settings action**:
+One leaf entry in the Settings action registry, rendered in its section page
+and in Search settings with its `Section › Page › Action` path; it shows live
+state and either changes it or opens a page. _Avoid_: menu item, command
+
+**Installer wizard**:
+The full-screen step-by-step first-time setup inside `./install.sh`
+(Profile → Packages → Configuration files → System → Kernel → Finish) that
+drives the existing lib stages. _Avoid_: GUI installer, setup GUI
+
 ### System information
 
 **System information view**:
