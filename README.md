@@ -2,8 +2,10 @@
 
 **English** | [Українська](README.uk.md)
 
-[![CI](https://img.shields.io/github/actions/workflow/status/mrdillmax/dill-do-ts/ci.yml?branch=master&label=CI&style=flat-square&labelColor=261e19&color=b35f22)](https://github.com/mrdillmax/dill-do-ts/actions/workflows/ci.yml)
-[![License](https://img.shields.io/github/license/mrdillmax/dill-do-ts?label=license&style=flat-square&labelColor=261e19&color=b35f22)](LICENSE)
+<p align="center">
+  <a href="https://github.com/mrdillmax/dill-do-ts/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mrdillmax/dill-do-ts/ci.yml?branch=master&label=CI&style=flat-square&labelColor=261e19&color=b35f22" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/mrdillmax/dill-do-ts?label=license&style=flat-square&labelColor=261e19&color=b35f22" alt="License"></a>
+</p>
 
 ![dill-do-ts banner: an Arch Linux desktop with Hyprland, waybar, rofi, fish, kitty, and an installer](docs/images/readme-banner.png)
 

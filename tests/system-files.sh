@@ -255,7 +255,7 @@ fi
 
 # --- DNS service ordering runs through systemd, not a wait-iface script ----
 if grep -q 'wait-iface' <<<"$dns_map" ||
-    { grep -v '^[[:space:]]*#' "$ROOT/lib/system.sh" | grep -q 'wait-iface'; } ||
+    grep -q 'wait-iface' < <(grep -v '^[[:space:]]*#' "$ROOT/lib/system.sh") ||
     [[ -e $ROOT/system/wait-iface/wait-iface.sh ||
         -e $ROOT/system/systemd/pihole-FTL.service.d/wait-iface.conf ]]; then
     fail "custom wait-iface script, mapping or drop-in is still present"

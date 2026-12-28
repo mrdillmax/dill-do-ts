@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install test tools
-        run: pacman -Syu --noconfirm --needed bash shellcheck jq git
+        run: pacman -Syu --noconfirm --needed bash make shellcheck jq git
 
       - name: Lint shell scripts
         run: make lint
