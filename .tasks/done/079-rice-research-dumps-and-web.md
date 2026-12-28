@@ -30,10 +30,11 @@ Notes: research input for 099 (integration candidates) alongside the
        (git-ignored); only the insights md is referenced by later tasks.
 
 ---
-date: 2026-12-20
+date: 2026-12-28
 commit: `none`
 files: `none`
 check: personal/rice-research-insights.md exists and covers every idea from the three dumps plus web sources; each entry has source/what/repo-equivalent/fit; dead ends listed; section E gives the ranked 099 candidate list
+done: Verified on disk: personal/rice-research-insights.md covers all three dumps and web sources with source/what/repo-equivalent/fit, dead ends and the ranked section E list.
 notes: Top 099 candidates (section E): gloview plugin, scratchpad bind, scrolling opt-in profile, swaync notification-center eval, gowall icon recolour, transparent-install prepass (end-4 pattern), 4.5:1 palette contrast check, AUR audit policy note, tldr/undo catalog rows. Web sources: ricetheme.com checklist, dotfiles.market guide, musabase comparison, aurix top-50 (star-bias caveat; JaKooLit archived 2026-03 → LinuxBeginnings), end-4 README. Noctalia v5 config breakage = caution against Quickshell bets; repo stays waybar+rofi+dunst for now.
   Deliverable written: personal/rice-research-insights.md (sections A-E); intermediate per-dump extraction in personal/rice-research-dumps-digest.md (subagent, ~42 KB). Empty diff (git-ignored files only) — code-review agents skipped per AGENTS.md; verification done instead: digest citations spot-checked against Telegram.txt L398-407/624-629/1079/2084-2085, web tools verified against GitHub/AUR (gloview in hyprwm official plugins.toml, gowall 2.3k, cwal/hellwal, skwd-wall v2 beta, edgehop), repo equivalents grepped against modules/ + packages/catalog.tsv + lib/.
   Key facts: repo is Hyprland 0.57.2-4 Lua config; tool-docs already document scrolling layout (hyprland.md general.layout/scrolling_width); no scratchpad bind found (grep -i scratchpad modules/ empty); dunst active, swaync/mako catalog alts only; theme-menu.sh = wallpaper x matugen mode x scheme; lib/install.sh re-implements stow --ignore (stow 2.4.1 verified); gum already used in theme-menu; yazi/fastfetch/btop/superfile/eza/fd/ripgrep/fzf/zoxide already catalogued — do not re-propose. Gotcha found: task-move.sh --notes overwrites within one invocation (only last --notes kept); pass one --notes per call.
