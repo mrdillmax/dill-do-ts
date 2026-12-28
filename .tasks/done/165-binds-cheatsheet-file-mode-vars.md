@@ -22,10 +22,11 @@ Notes: found by the task 152 code review (Standards axis); task 153 hits
        section-file-as---file-target path is new.
 
 ---
-date: 2026-12-18
+date: 2026-12-28
 commit: `63469dd`
 files: `modules/binds-cheatsheet/.local/bin/binds-cheatsheet.sh tests/binds.sh`
 check: After ./install.sh: binds-cheatsheet.sh --file ~/.config/hypr/binds.lua renders resolved commands (SUPER + C shows 'exec: qalculate-gtk', not 'exec: calc'); --file ~/.config/hypr/binds.lua --broken does not report 'calc not found'; default mode unchanged.
+done: Verified live: --file renders resolved commands, --broken stops flagging calc, and default mode is unchanged.
 notes: from task 152 review 2026-12-18.
   Decision: --file mode parses VARS from the default main config (HYPRLAND_CONFIG or $HOME/.config/hypr/hyprland.lua) first, then the --file target, so the target's own definitions win; skipped when the target is that very file or the main config is unreadable. Implemented as parse_vars() in binds-cheatsheet.sh; usage text updated. Tests added to tests/binds.sh: --file binds.lua --json resolves SUPER + C to exec: qalculate-gtk; --file binds.lua --broken does not report 'calc not found'; a target file defining its own 'local calc' beats the main config's value. Mutation checks: (1) removed the main-config parse_vars call -> 2 FAIL (exec: calc unresolved, calc not found); (2) swapped parse order so the main config overwrites -> 1 FAIL (own var value did not win); restored from backup copy, 43 passed 0 failed both times. make lint green. ./tests/run.sh pending.
   Full suite result: ./tests/run.sh green, 77 files, 1202 passed 0 failed.
