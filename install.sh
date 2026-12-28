@@ -137,7 +137,7 @@ init_setup() {
     [[ -n $REAL_HOME ]] || die "cannot determine home directory"
 
     TIMESTAMP="$(date +%Y-%m-%d_%H%M%S)"
-    BACKUP_DIR="$REAL_HOME/.dotfiles-backup/$TIMESTAMP"
+    BACKUP_DIR="$(snapshot_unique_dir)"
     STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dotfiles"
     STATE_FILE="$STATE_DIR/managed.tsv"
 

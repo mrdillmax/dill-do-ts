@@ -40,6 +40,30 @@ theme_wallpaper_path() {
     printf '%s\n' "$candidate"
 }
 
+# Journal every matugen output (existing content or absent path plus missing
+# parent directories) before matugen writes it, so a restore is exact.
+theme_record_outputs() {
+    local config="$1" line path home_tilde='~'
+    (( DRY_RUN )) && return 0
+    declare -F snapshot_journal_path >/dev/null 2>&1 || return 0
+    while IFS= read -r line; do
+        [[ $line =~ ^[[:space:]]*output_path[[:space:]]*=[[:space:]]*[\'\"]([^\'\"]+)[\'\"] ]] || continue
+        path="${BASH_REMATCH[1]}"
+        case "$path" in
+            "$home_tilde"/*) path="$REAL_HOME/${path#"$home_tilde"/}" ;;
+            '@HOME@/'*)      path="$REAL_HOME/${path#@HOME@/}" ;;
+            '@HOME@')        path="$REAL_HOME" ;;
+            /*)              ;;
+            *)               continue ;;
+        esac
+        if declare -F snapshot_record_missing_parents >/dev/null 2>&1; then
+            snapshot_record_missing_parents "$path" || return 1
+        fi
+        snapshot_journal_path "$path" file || return 1
+    done <"$config"
+    return 0
+}
+
 # Generate colours during the install step when the pieces exist. Missing
 # pieces warn; they do not abort the configuration step.
 generate_theme_if_possible() {
@@ -61,6 +85,12 @@ generate_theme_if_possible() {
     mapfile -t source_args < <(theme_source_args)
 
     info "generating colours from $wallpaper"
+    if (( !DRY_RUN )); then
+        theme_record_outputs "$REAL_HOME/.config/matugen/config.toml" || {
+            warn "cannot record matugen outputs; colours were not generated"
+            return 1
+        }
+    fi
     run matugen image "$wallpaper" "${source_args[@]}" --config "$REAL_HOME/.config/matugen/config.toml"
     if (( !DRY_RUN )) && command -v pkill >/dev/null 2>&1; then
         pkill -SIGUSR2 waybar 2>/dev/null || true

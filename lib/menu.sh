@@ -157,7 +157,23 @@ menu_run_app() {
     fi
 }
 
+# One menu action is one run: rotate to a fresh snapshot directory when the
+# process already used the current one for an earlier action.
+menu_fresh_snapshot() {
+    local rows=0
+    (( DRY_RUN )) && return 0
+    [[ -n ${BACKUP_DIR:-} ]] || return 0
+    if [[ -r $BACKUP_DIR/restore-from.txt ]] ||
+        [[ -r $BACKUP_DIR/manifest.tsv ]] &&
+        rows="$(awk 'END { print NR }' "$BACKUP_DIR/manifest.tsv" 2>/dev/null || printf 0)" &&
+        (( rows > 1 )); then
+        BACKUP_DIR="$(snapshot_unique_dir)"
+    fi
+    return 0
+}
+
 menu_action_modules() {
+    menu_fresh_snapshot
     install_config_files
     finish_install
 }
@@ -194,6 +210,7 @@ menu_action_profile() {
 
 menu_action_restore_date() {
     local date
+    menu_fresh_snapshot
     date="$(tui_input 'Backup date (YYYY-MM-DD_HHMMSS)' '')" || return 0
     [[ -n $date ]] || return 0
     restore_run "$date" || warn "restore finished with status $?"
@@ -258,6 +275,7 @@ menu_action_remove_modules() {
         remove_packages=1
     fi
 
+    menu_fresh_snapshot
     REMOVE_PACKAGES="$remove_packages"
     uninstall_run "$(menu_join "${selected[@]}")" || rc=$?
     # shellcheck disable=SC2034 # read by uninstall_run
@@ -272,7 +290,7 @@ menu_action() {
         profile)          menu_action_profile ;;
         modules)          menu_action_modules ;;
         apps)             menu_action_apps ;;
-        all)              install_config_files; install_packages_stage; finish_install ;;
+        all)              menu_fresh_snapshot; install_config_files; install_packages_stage; finish_install ;;
         system-all)       menu_system_action ;;
         system-dns)       menu_system_action dns ;;
         system-zram)      menu_system_action zram ;;
@@ -284,10 +302,10 @@ menu_action() {
         kernel-install)   install_kernel ;;
         doctor)           bash "$DOTFILES_DIR/scripts/doctor.sh" ;;
         dns-check)        bash "$DOTFILES_DIR/scripts/dns-check.sh" ;;
-        restore-list)     restore_run || warn "restore finished with status $?" ;;
+        restore-list)     menu_fresh_snapshot; restore_run || warn "restore finished with status $?" ;;
         restore-date)     menu_action_restore_date ;;
         remove-modules)   menu_action_remove_modules ;;
-        uninstall)        uninstall_run || rc=$? ;;
+        uninstall)        menu_fresh_snapshot; uninstall_run || rc=$? ;;
         sync-status)      menu_run_script "$DOTFILES_DIR/scripts/sync.sh" status ;;
         sync-diff)        menu_run_script "$DOTFILES_DIR/scripts/sync.sh" diff ;;
         sync-pull)        menu_run_script "$DOTFILES_DIR/scripts/sync.sh" pull ;;

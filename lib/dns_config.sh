@@ -148,10 +148,12 @@ dns_unbound_ensure_include() {
     fi
 
     prev="$(mktemp)"
-    cp -a -- "$main" "$prev"
+    cp -a -- "$main" "$prev" || { rm -f -- "$prev"; return 1; }
     mode="$(stat -c %a "$main" 2>/dev/null || printf '0644')"
-    if declare -F backup_path >/dev/null 2>&1; then
-        backup_path "$main" || true
+    if declare -F snapshot_journal_path >/dev/null 2>&1; then
+        snapshot_journal_path "$main" file || { rm -f -- "$prev"; return 1; }
+    elif declare -F backup_path >/dev/null 2>&1; then
+        backup_path "$main" || { rm -f -- "$prev"; return 1; }
     fi
 
     tmp="$(mktemp)"
@@ -160,12 +162,18 @@ dns_unbound_ensure_include() {
         printf '%s\n' "$line"
         cat -- "$main"
     } >"$tmp"
-    install -m "$mode" -- "$tmp" "$main"
+    if ! install -m "$mode" -- "$tmp" "$main"; then
+        rm -f -- "$tmp" "$prev"
+        return 1
+    fi
     rm -f -- "$tmp"
 
     if ! "$bin" "$main" >/dev/null 2>&1; then
         warn "unbound-checkconf rejected $main; restoring the previous file"
-        cp -a -- "$prev" "$main"
+        if ! cp -a -- "$prev" "$main"; then
+            err "cannot restore previous $main from $prev"
+            return 1
+        fi
         rm -f -- "$prev"
         return 1
     fi
@@ -184,13 +192,20 @@ dns_write_unbound() {
         return 0
     fi
 
-    if [[ -e $dst ]]; then
-        prev="$(mktemp)"
-        cp -a -- "$dst" "$prev"
+    if declare -F snapshot_journal_path >/dev/null 2>&1; then
+        if declare -F snapshot_make_parents >/dev/null 2>&1; then
+            snapshot_make_parents "$dst" || return 1
+        fi
+        snapshot_journal_path "$dst" file || return 1
     fi
 
-    mkdir -p -- "$(dirname -- "$dst")"
-    install -m 0644 -- "$src" "$dst"
+    if [[ -e $dst ]]; then
+        prev="$(mktemp)"
+        cp -a -- "$dst" "$prev" || return 1
+    fi
+
+    mkdir -p -- "$(dirname -- "$dst")" || return 1
+    install -m 0644 -- "$src" "$dst" || return 1
 
     if [[ -x $bin ]] || command -v "$bin" >/dev/null 2>&1; then
         if ! "$bin" "$dst" >/dev/null 2>&1; then
@@ -236,8 +251,15 @@ dns_root_hints_install() {
         return 1
     fi
 
-    mkdir -p -- "$(dirname -- "$dst")"
-    install -m 0644 -- "$tmp" "$dst"
+    if declare -F snapshot_journal_path >/dev/null 2>&1; then
+        if declare -F snapshot_make_parents >/dev/null 2>&1; then
+            snapshot_make_parents "$dst" || { rm -f -- "$tmp"; return 1; }
+        fi
+        snapshot_journal_path "$dst" file || { rm -f -- "$tmp"; return 1; }
+    else
+        mkdir -p -- "$(dirname -- "$dst")" || { rm -f -- "$tmp"; return 1; }
+    fi
+    install -m 0644 -- "$tmp" "$dst" || { rm -f -- "$tmp"; return 1; }
     rm -f -- "$tmp"
     ok "root hints updated: $dst"
 }

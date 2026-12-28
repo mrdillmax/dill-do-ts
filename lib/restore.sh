@@ -1,13 +1,13 @@
 # shellcheck shell=bash
-# Backup listing and manifest-driven restore. Never touches services.
+# Backup listing and snapshot-chain restore. Never touches services.
 #
-# Backups live in ~/.dotfiles-backup (DOTFILES_BACKUP_DIR overrides), one
-# directory per date with a manifest.tsv. /etc rows restore only with
-# DO_SYSTEM and a separate confirmation, and only under sudo. A symlink at
-# the target is removed before the backup replaces it, and the current state
-# is backed up again before the restore writes anything. Also hosts the
-# pre-install snapper offer (maybe_create_snapshot), which never creates
-# snapper configs.
+# Snapshots live in ~/.dotfiles-backup (DOTFILES_BACKUP_DIR overrides), one
+# directory per run with a manifest.tsv. Choosing date X undoes every run from
+# the newest down to X; already-undone runs are skipped. /etc and /usr/local
+# rows restore in a separate confirmed sudo process, while home rows stay with
+# the desktop user. The current state is journaled into a marked safety
+# snapshot before writing. Also hosts the pre-install snapper offer
+# (maybe_create_snapshot), which never creates snapper configs.
 [[ -n ${_DOTFILES_RESTORE:-} ]] && return 0
 _DOTFILES_RESTORE=1
 
@@ -23,7 +23,7 @@ restore_dates() {
     for dir in "$root"/*/; do
         [[ -r $dir/manifest.tsv ]] || continue
         basename "$dir"
-    done | sort
+    done | sort -V
 }
 
 restore_file_count() {
@@ -68,13 +68,13 @@ restore_backup_modules() {
 
     [[ -r $manifest ]] || return 0
 
-    while IFS=$'\t' read -r target _; do
+    while IFS=$'\t' read -r _ target _ _; do
         [[ -n $target ]] || continue
         module="$(restore_module_for_target "$target")"
         [[ -n ${seen[$module]:-} ]] && continue
         seen["$module"]=1
         modules+=("$module")
-    done < <(tail -n +2 -- "$manifest")
+    done < <(snapshot_normalize_manifest "$backup_dir")
 
     local IFS=,
     printf '%s' "${modules[*]}"
@@ -131,10 +131,13 @@ restore_show_diff() {
 }
 
 restore_prepare_backup() {
-    local source_date="$1"
+    local source_date="$1" rows=0
 
-    if [[ -z ${BACKUP_DIR:-} ]]; then
-        BACKUP_DIR="$(restore_backup_root)/$(date +%Y-%m-%d_%H%M%S)"
+    if [[ -n ${BACKUP_DIR:-} && -r $BACKUP_DIR/manifest.tsv ]]; then
+        rows="$(awk 'END { print NR }' "$BACKUP_DIR/manifest.tsv" 2>/dev/null || printf 0)"
+    fi
+    if [[ -z ${BACKUP_DIR:-} || -r $BACKUP_DIR/restore-from.txt ]] || (( rows > 1 )); then
+        BACKUP_DIR="$(snapshot_unique_dir)"
     fi
 
     if ((DRY_RUN)); then
@@ -142,17 +145,140 @@ restore_prepare_backup() {
         return 0
     fi
 
-    mkdir -p "$BACKUP_DIR"
-    [[ -r $BACKUP_DIR/manifest.tsv ]] || printf 'target\tbackup\n' >"$BACKUP_DIR/manifest.tsv"
-    printf '%s\n' "$source_date" >"$BACKUP_DIR/restore-from.txt"
+    ensure_backup_dir || return 1
+    printf '%s\n' "$source_date" >"$BACKUP_DIR/restore-from.txt" || {
+        err "cannot record pre-restore backup: $BACKUP_DIR"
+        return 1
+    }
+    if (( EUID == 0 )) && [[ -n ${SUDO_UID:-} && -n ${SUDO_GID:-} ]]; then
+        chown -R "$SUDO_UID:$SUDO_GID" "$BACKUP_DIR" 2>/dev/null || true
+    fi
     info "pre-restore backup: $BACKUP_DIR"
+    return 0
+}
+
+# Snapshot directories to undo for DATE, newest first, skipping pre-restore
+# safety snapshots and runs already fully undone.
+restore_chain_for() {
+    local date="$1" modules_csv="${2:-}" scope="${3:-all}"
+    local root d
+    local -a all=()
+    root="$(restore_backup_root)"
+    mapfile -t all < <(restore_dates "$root")
+    local i
+    for ((i = ${#all[@]} - 1; i >= 0; i--)); do
+        d="${all[$i]}"
+        [[ "$d" < "$date" ]] && continue
+        snapshot_is_pre_state "$root/$d" && continue
+        if [[ -z $modules_csv ]] && snapshot_is_undone "$root/$d" "$scope"; then
+            continue
+        fi
+        printf '%s\n' "$d"
+    done
+}
+
+restore_count_scope() {
+    local date="$1" modules_csv="${2:-}" scope="${3:-all}" root d total=0 count op path _type backup
+    root="$(restore_backup_root)"
+    while IFS= read -r d; do
+        count=0
+        while IFS=$'\t' read -r op path _type backup; do
+            snapshot_row_wanted "$path" "$modules_csv" "$scope" && count=$((count + 1))
+        done < <(snapshot_normalize_manifest "$root/$d")
+        total=$((total + count))
+    done < <(restore_chain_for "$date" "$modules_csv" "$scope")
+    printf '%s' "$total"
+}
+
+# Undo every snapshot from the newest down to DATE for one scope.
+_restore_scope() {
+    local date="$1" modules_csv="${2:-}" scope="${3:-all}"
+    local root d total=0 count restored=0 op path _type backup label
+    local -a chain=()
+
+    root="$(restore_backup_root)"
+    mapfile -t chain < <(restore_chain_for "$date" "$modules_csv" "$scope")
+    if ((${#chain[@]} == 0)); then
+        info "nothing to restore for $date ($scope)"
+        return 0
+    fi
+
+    for d in "${chain[@]}"; do
+        snapshot_validate_dir "$root/$d" "$modules_csv" "$scope" || return 1
+        count=0
+        while IFS=$'\t' read -r op path _type backup; do
+            snapshot_row_wanted "$path" "$modules_csv" "$scope" || continue
+            count=$((count + 1))
+            if [[ ( $op == moved || $op == detached-link ) && -n $backup && $backup != - && $_type == file ]]; then
+                restore_show_diff "$path" "$backup" "$d"
+            fi
+        done < <(snapshot_normalize_manifest "$root/$d")
+        total=$((total + count))
+    done
+
+    if (( total == 0 )); then
+        info "nothing to restore for the selected filter"
+        return 0
+    fi
+
+    if (( !DRY_RUN )); then
+        if [[ ${RESTORE_CONFIRMED:-0} != 1 ]] &&
+            ! tui_confirm "Restore $total path(s) from $date (undoing ${#chain[@]} snapshot(s))?" no; then
+            info "restore cancelled"
+            return 0
+        fi
+        restore_prepare_backup "$date" || return 1
+    fi
+
+    for d in "${chain[@]}"; do
+        count=0
+        while IFS=$'\t' read -r op path _type backup; do
+            snapshot_row_wanted "$path" "$modules_csv" "$scope" && count=$((count + 1))
+        done < <(snapshot_normalize_manifest "$root/$d")
+        snapshot_undo_dir "$root/$d" "$modules_csv" "$scope" || return 1
+        snapshot_update_managed "$root/$d" "$modules_csv" "$scope" || return 1
+        if [[ -z $modules_csv ]] && (( count > 0 )) && (( !DRY_RUN )); then
+            snapshot_mark_undone "$root/$d" "$scope"
+        fi
+        restored=$((restored + count))
+    done
+
+    if ((DRY_RUN)); then
+        info "[dry-run] would restore $restored path(s) from $date"
+    else
+        ok "restored $restored path(s) from $date"
+        info "pre-restore backup: $BACKUP_DIR"
+        info "no service was restarted; run scripts/doctor.sh to verify"
+    fi
+    return 0
+}
+
+# System rows under sudo get a separate confirmed root process that touches
+# only /etc and /usr/local rows; home rows stay with the desktop user.
+restore_run_system_via_sudo() {
+    local date="$1" modules_csv="${2:-}" installer="$DOTFILES_DIR/install.sh"
+    local sudo_bin="${SUDO_BIN:-sudo}"
+
+    if (( DRY_RUN )); then
+        _restore_scope "$date" "$modules_csv" system
+        return $?
+    fi
+    "$sudo_bin" env RESTORE_CONFIRMED=1 \
+        HOST_NAME="${HOST_NAME:-desktop}" GPU_PROFILE="${GPU_PROFILE:-software}" \
+        DOTFILES_BACKUP_DIR="${DOTFILES_BACKUP_DIR:-}" \
+        bash -c '
+            source "$1"
+            init_setup
+            RESTORE_CONFIRMED=1
+            _restore_scope "$2" "$3" system
+        ' _ "$installer" "$date" "$modules_csv"
 }
 
 # restore_run [date] [module1,module2]
 restore_run() {
-    local date="${1:-}" modules_csv="${2:-}"
-    local root manifest target backup module filter wanted
-    local -a modules_filter=() rows=() home_rows=() system_rows=()
+    local date="${1:-}" modules_csv="${2:-}" root
+    local effective_euid="${RESTORE_EUID:-$EUID}"
+    local home_rows system_rows rc=0 sys_rc=0
 
     root="$(restore_backup_root)"
 
@@ -165,105 +291,42 @@ restore_run() {
         err "backup not found or has no manifest: $root/$date"
         return 1
     fi
-    manifest="$root/$date/manifest.tsv"
 
-    if [[ -n $modules_csv ]]; then
-        IFS=, read -r -a modules_filter <<<"$modules_csv"
-    fi
+    home_rows="$(restore_count_scope "$date" "$modules_csv" home)"
+    system_rows="$(restore_count_scope "$date" "$modules_csv" system)"
 
-    while IFS=$'\t' read -r target backup; do
-        [[ -n $target && $target != target ]] || continue
-
-        if ((${#modules_filter[@]})); then
-            module="$(restore_module_for_target "$target")"
-            wanted=0
-            for filter in "${modules_filter[@]}"; do
-                if [[ $filter == all || $filter == "$module" ]]; then
-                    wanted=1
-                fi
-            done
-            ((wanted)) || continue
+    if (( effective_euid == 0 )); then
+        if (( home_rows > 0 )); then
+            warn "skipping $home_rows home path(s) under sudo; restore them as your desktop user"
         fi
-
-        rows+=("$target"$'\t'"$backup")
-        case "$target" in
-            /etc/*|/usr/local/*) system_rows+=("$target"$'\t'"$backup") ;;
-            *)                   home_rows+=("$target"$'\t'"$backup") ;;
-        esac
-    done < <(tail -n +2 -- "$manifest")
-
-    if ((${#rows[@]} == 0)); then
-        info "nothing to restore for the selected filter"
-        return 0
-    fi
-
-    if ((${#system_rows[@]})); then
-        if ((!DO_SYSTEM)); then
-            warn "skipping ${#system_rows[@]} system file(s); restore them from the backup manually if needed"
-            rows=("${home_rows[@]}")
-        elif ((EUID != 0)) && ((!DRY_RUN)); then
-            warn "skipping system files: run this restore with sudo to write under /etc"
-            rows=("${home_rows[@]}")
-        elif ! tui_confirm "Restore ${#system_rows[@]} file(s) under /etc? This is a separate confirmation from home files." no; then
-            warn "system files skipped"
-            rows=("${home_rows[@]}")
-        fi
-    fi
-
-    if ((${#rows[@]} == 0)); then
-        info "no files selected after the safety checks"
-        return 0
-    fi
-
-    local missing=0
-    for row in "${rows[@]}"; do
-        IFS=$'\t' read -r target backup <<<"$row"
-        if [[ ! -e $backup ]]; then
-            warn "backup file is missing: $backup"
-            missing=1
-            continue
-        fi
-        restore_show_diff "$target" "$backup" "$date"
-    done
-    ((missing)) && warn "files with missing backups will be skipped"
-
-    if ((!DRY_RUN)); then
-        if ! tui_confirm "Restore ${#rows[@]} file(s) from $date?" no; then
-            info "restore cancelled"
+        if (( system_rows == 0 )); then
+            info "nothing to restore for the selected filter"
             return 0
         fi
-        restore_prepare_backup "$date"
+        _restore_scope "$date" "$modules_csv" system
+        return $?
     fi
 
-    local restored=0
-    for row in "${rows[@]}"; do
-        IFS=$'\t' read -r target backup <<<"$row"
-        if [[ ! -e $backup ]]; then
-            continue
+    if [[ ${RESTORE_HOME_ONLY:-0} != 1 ]]; then
+        if (( system_rows > 0 )); then
+            if (( DRY_RUN )); then
+                _restore_scope "$date" "$modules_csv" system
+            elif tui_confirm "Restore $system_rows system path(s) under /etc and /usr/local with sudo? This is a separate confirmation from home files." no; then
+                restore_run_system_via_sudo "$date" "$modules_csv" || sys_rc=$?
+            else
+                warn "system files skipped"
+            fi
         fi
-
-        if [[ -e $target ]] && ((!DRY_RUN)); then
-            backup_path "$target"
-        fi
-
-        run mkdir -p "$(dirname "$target")"
-        # cp -a writes through a symlink; remove it so the backup replaces
-        # the link itself instead of the file it points at.
-        if [[ -L $target ]]; then
-            run rm -f -- "$target"
-        fi
-        run cp -a -- "$backup" "$target"
-        ok "restored $target"
-        restored=$((restored + 1))
-    done
-
-    if ((DRY_RUN)); then
-        info "[dry-run] would restore $restored file(s) from $date"
-    else
-        ok "restored $restored file(s) from $date"
-        info "pre-restore backup: $BACKUP_DIR"
-        info "no service was restarted; run scripts/doctor.sh to verify"
     fi
+
+    if (( home_rows > 0 )); then
+        _restore_scope "$date" "$modules_csv" home || rc=$?
+    fi
+
+    if (( rc == 0 && sys_rc != 0 )); then
+        rc=$sys_rc
+    fi
+    return "$rc"
 }
 
 # Offer a snapper snapshot before installing. Never creates snapper configs and

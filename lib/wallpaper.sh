@@ -77,7 +77,14 @@ install_default_wallpaper() {
     fi
     (( DRY_RUN )) && return 0
 
-    mkdir -p -- "$(dirname -- "$state")"
-    printf '%s\n' "$dest" >"$state"
+    if declare -F snapshot_journal_path >/dev/null 2>&1; then
+        snapshot_journal_path "$state" file || return 1
+    fi
+    if declare -F snapshot_make_parents >/dev/null 2>&1; then
+        snapshot_make_parents "$state" || return 1
+    else
+        mkdir -p -- "$(dirname -- "$state")" || return 1
+    fi
+    printf '%s\n' "$dest" >"$state" || return 1
     ok "default wallpaper: $dest"
 }

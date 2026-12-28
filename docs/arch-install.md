@@ -156,5 +156,6 @@ Menu → **Maintenance**:
 - **Remove modules** — uninstall chosen modules, optionally with their
   packages.
 - **Uninstall all** — remove every installed file and restore the originals.
-- **Restore** — put a single backed-up file back without uninstalling
-  anything.
+- **Restore** — undo install and uninstall runs back to a chosen snapshot date
+  without uninstalling everything; system rows use a separate sudo
+  confirmation.

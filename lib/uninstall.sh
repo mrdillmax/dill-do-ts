@@ -176,7 +176,8 @@ uninstall_run() {
                 ;;
         esac
 
-        if [[ -n $original && $original != - && -e $original ]]; then
+        if [[ -n $original && $original != - ]] &&
+            [[ -e $original || -L $original ]]; then
             action=restore
         else
             action=remove
@@ -222,10 +223,9 @@ uninstall_run() {
             continue
         fi
 
-        # Undo point for the pre-uninstall state; never used as a restore source.
-        if [[ -e $path || -L $path ]]; then
-            backup_path "$path"
-        fi
+        # Journal the pre-uninstall state before changing anything; the same
+        # snapshot engine as install/restore then makes uninstall reversible.
+        snapshot_journal_path "$path" file || return 1
 
         if [[ $action == remove && $path == "$REAL_HOME"/.config/systemd/user/* ]]; then
             unit="$(basename "$path")"
@@ -236,17 +236,36 @@ uninstall_run() {
         fi
 
         if [[ $action == restore ]]; then
-            rm -f -- "$path"
-            mkdir -p -- "$(dirname "$path")"
-            cp -a -- "$original" "$path"
+            if [[ -d $path && ! -L $path ]]; then
+                rm -rf -- "$path" || { err "cannot remove directory: $path"; return 1; }
+            else
+                rm -f -- "$path" || { err "cannot remove $path"; return 1; }
+            fi
+            snapshot_make_parents "$path" || return 1
+            cp -a --no-dereference -- "$original" "$path" || {
+                err "cannot restore $path from $original"
+                return 1
+            }
             ok "restored $path"
             restored=$((restored + 1))
         else
-            rm -f -- "$path"
+            if [[ -d $path && ! -L $path ]]; then
+                rmdir -- "$path" 2>/dev/null || {
+                    warn "keeping non-empty directory: $path"
+                    kept=$((kept + 1))
+                    continue
+                }
+            else
+                rm -f -- "$path" || { err "cannot remove $path"; return 1; }
+            fi
             ok "removed $path"
             removed=$((removed + 1))
             dir="$(dirname "$path")"
-            while [[ $dir == "$REAL_HOME"/* ]]; do
+            while [[ $dir == "$REAL_HOME"/* && -d $dir ]]; do
+                if [[ -n "$(ls -A -- "$dir" 2>/dev/null)" ]]; then
+                    break
+                fi
+                snapshot_journal_path "$dir" dir || return 1
                 rmdir -- "$dir" 2>/dev/null || break
                 dir="$(dirname "$dir")"
             done
@@ -254,19 +273,19 @@ uninstall_run() {
     done
 
     if ((!DRY_RUN)); then
-        local tmp rkind rpath rest
+        local tmp _rkind rpath rest line
         manifest_mode="$(stat -c %a "$manifest" 2>/dev/null || true)"
         tmp="$(mktemp "$manifest.XXXXXX")"
-        while IFS=$'\t' read -r rkind rpath rest; do
+        while IFS= read -r line; do
+            IFS=$'\t' read -r _rkind rpath rest <<<"$line"
             [[ -n ${rpath:-} ]] || continue
-            [[ -n ${handled[$rpath]:-} ]] && continue
-            if [[ -n ${rest:-} ]]; then
-                printf '%s\t%s\t%s\n' "$rkind" "$rpath" "$rest"
-            else
-                printf '%s\t%s\n' "$rkind" "$rpath"
+            if [[ -n ${handled[$rpath]:-} ]]; then
+                snapshot_journal_managed_removed "$line" || true
+                continue
             fi
+            printf '%s\n' "$line"
         done <"$manifest" >"$tmp"
-        mv -f -- "$tmp" "$manifest"
+        mv -f -- "$tmp" "$manifest" || { rm -f -- "$tmp"; return 1; }
         state_file_permissions "$manifest" "$manifest_mode"
 
         if ((daemon_reload)) && command -v systemctl >/dev/null 2>&1; then

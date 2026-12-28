@@ -18,9 +18,11 @@ The menu offers the whole list (**Everything**) or a single component. Then:
   hybrid profiles only). The services component separately shows its daemon
   checklist.
 - The installer backs up every replaced file under
-  `~/.dotfiles-backup/<timestamp>/` and records it in a manifest, so
-  **Maintenance** → **Restore** can put it back. The manifest format and how to
-  recover a single `/etc` file are in [concepts.md](concepts.md).
+  `~/.dotfiles-backup/<timestamp>/` and journals it in that snapshot's
+  manifest, so **Maintenance** → **Restore** can put it back. Restoring from
+  the menu asks for a separate confirmation and uses sudo to restore only the
+  `/etc` and `/usr/local` rows; home rows are restored as your desktop user.
+  The manifest format and restore chain are in [concepts.md](concepts.md).
 - The installer validates DNS files before they replace the live file; if
   validation fails, it puts the previous file back.
 - After the files are installed, the installer applies them: it reloads

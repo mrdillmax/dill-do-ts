@@ -619,8 +619,19 @@ install_system_configs() {
         fi
 
         LAST_BACKUP=""
-        if [[ -e $dst ]]; then
-            backup_path "$dst"
+        if (( DRY_RUN )); then
+            if [[ -e $dst || -L $dst ]]; then
+                backup_path "$dst"
+            fi
+        else
+            snapshot_make_parents "$dst" || {
+                warn "cannot create parent directories for $dst; skipping"
+                continue
+            }
+            snapshot_journal_path "$dst" file || {
+                warn "cannot record $dst before installing; skipping"
+                continue
+            }
         fi
 
         if (( DRY_RUN )); then
@@ -635,9 +646,17 @@ install_system_configs() {
                 prev_tmp="$(mktemp)"
                 cp -a -- "$dst" "$prev_tmp"
             fi
-            mkdir -p "$(dirname "$dst")"
+            mkdir -p "$(dirname "$dst")" || {
+                warn "cannot create directory for $dst; skipping"
+                [[ -n $tmp_src ]] && rm -f -- "$tmp_src"
+                continue
+            }
             verbose_cmd install -m "$mode" -- "$src" "$dst"
-            install -m "$mode" -- "$src" "$dst"
+            if ! install -m "$mode" -- "$src" "$dst"; then
+                warn "cannot install $dst"
+                [[ -n $tmp_src ]] && rm -f -- "$tmp_src"
+                continue
+            fi
             if ! system_conf_validate "$dst"; then
                 warn "validation failed for $dst; restoring the previous file"
                 if [[ -n $prev_tmp ]]; then

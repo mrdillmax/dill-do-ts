@@ -61,6 +61,9 @@ state_file_permissions() {
     fi
 }
 
+# shellcheck source=lib/snapshot.sh
+source "$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/snapshot.sh"
+
 # Run a mutating command, or print it in dry-run mode. Verbose mode prints
 # the exact argv before running it.
 run() {
@@ -82,71 +85,6 @@ AUR_GPG_FLAGS=(--gpgflags "--keyserver hkps://keyserver.ubuntu.com --keyserver h
 real_home() {
     local user="${SUDO_USER:-$USER}"
     getent passwd "$user" | cut -d: -f6
-}
-
-# Lazily create the backup directory and manifest on the first real backup.
-# Returns 1 when the directory could not be created (dry-run skips).
-ensure_backup_dir() {
-    if (( DRY_RUN )); then
-        return 0
-    fi
-    if [[ -d $BACKUP_DIR ]]; then
-        return 0
-    fi
-    if mkdir -p "$BACKUP_DIR" 2>/dev/null; then
-        [[ -r "$BACKUP_DIR/manifest.tsv" ]] ||
-            printf 'target\tbackup\n' >"$BACKUP_DIR/manifest.tsv"
-        return 0
-    fi
-    warn "cannot create backup directory: $BACKUP_DIR"
-    return 1
-}
-
-# Remove backup directories that contain only manifest.tsv (no backed-up
-# files). This cleans up empty directories left by runs that changed nothing.
-prune_empty_backups() {
-    local root="$BACKUP_DIR"
-    (( DRY_RUN )) && return 0
-    [[ -d $root ]] || return 0
-    local dir
-    for dir in "$root"/*/; do
-        [[ -d $dir ]] || continue
-        # A directory with only manifest.tsv (or nothing else) is empty.
-        local file_count
-        file_count="$(find "$dir" -type f ! -name manifest.tsv | wc -l)"
-        if (( file_count == 0 )); then
-            rm -rf -- "$dir"
-            log "removed empty backup: $(basename "$dir")"
-        fi
-    done
-}
-
-backup_path() {
-    local target="$1"
-    local rel="${target#"$REAL_HOME"/}"
-    rel="${rel#/}"
-    local dest="$BACKUP_DIR/$rel"
-
-    LAST_BACKUP=""
-
-    if (( DRY_RUN )); then
-        log "${C_DIM}[dry-run]${C_RESET} backup $target -> $dest"
-        return 0
-    fi
-
-    if ! ensure_backup_dir; then
-        die "cannot back up $target; aborting without changing it"
-    fi
-    LAST_BACKUP="$dest"
-
-    (( VERBOSE )) && log "${C_DIM}[cmd]${C_RESET} $(trace_cmd cp -a -- "$target" "$dest")"
-    if ! mkdir -p "$(dirname "$dest")" ||
-        ! cp -a -- "$target" "$dest" ||
-        ! printf '%s\t%s\n' "$target" "$dest" >>"$BACKUP_DIR/manifest.tsv"; then
-        LAST_BACKUP=""
-        die "backup failed for $target; aborting without changing it"
-    fi
-    log "backup: $target -> $dest"
 }
 
 # A symlink directory above a target is dangerous: cp, install, rm -rf and
@@ -186,12 +124,12 @@ detach_symlinked_parents() {
         esac
 
         warn "replacing symlinked directory: $path"
-        backup_path "$path"
+        snapshot_record_detached_link "$path"
         run rm -f -- "$path" || die "cannot remove symlinked directory: $path"
         if (( !DRY_RUN )) && [[ -L $path ]]; then
             die "symlinked directory still present: $path"
         fi
-        run mkdir -p -- "$path" || die "cannot create directory: $path"
+        run mkdir -- "$path" || die "cannot create directory: $path"
         break
     done
 }
@@ -231,14 +169,17 @@ managed_digest_for() {
 record_managed() {
     local kind="$1" path="$2" source="$3" digest="${4:--}" original="${5:-}"
     (( DRY_RUN )) && return 0
-    local previous
+    local previous line
     previous="$(managed_original_for "$path")"
     [[ -n $previous ]] && original="$previous"
     [[ -n $original ]] || original="-"
-    printf '%s\t%s\t%s\t%s\t%s\n' "$kind" "$path" "$source" "$digest" "$original" \
-        >>"$STATE_FILE"
+    line="$(printf '%s\t%s\t%s\t%s\t%s' "$kind" "$path" "$source" "$digest" "$original")"
+    printf '%s\n' "$line" >>"$STATE_FILE"
     if (( EUID == 0 )) && [[ -n ${SUDO_UID:-} && -n ${SUDO_GID:-} ]]; then
         chown "$SUDO_UID:$SUDO_GID" "$STATE_FILE" 2>/dev/null || true
+    fi
+    if declare -F snapshot_journal_managed_added >/dev/null 2>&1; then
+        snapshot_journal_managed_added "$line" || true
     fi
 }
 
@@ -254,9 +195,7 @@ link_path() {
     fi
 
     LAST_BACKUP=""
-    if [[ -e $dst || -L $dst ]]; then
-        backup_path "$dst"
-    fi
+    snapshot_journal_path "$dst" symlink || die "cannot record $dst before linking"
 
     if (( DRY_RUN )); then
         log "${C_DIM}[dry-run]${C_RESET} symlink $dst -> $src"
@@ -264,9 +203,9 @@ link_path() {
     fi
 
     (( VERBOSE )) && log "${C_DIM}[cmd]${C_RESET} $(trace_cmd ln -sfn -- "$src" "$dst")"
-    mkdir -p "$(dirname "$dst")"
-    ln -sfn "$src" "$dst"
-    record_managed "link" "$dst" "$src" - "$LAST_BACKUP"
+    snapshot_make_parents "$dst" || die "cannot create parent directories for $dst"
+    ln -sfn "$src" "$dst" || die "cannot create symlink: $dst"
+    record_managed "link" "$dst" "$src" - "${LAST_BACKUP:-}"
     ok "linked $dst -> $src"
 }
 
@@ -288,9 +227,7 @@ copy_file() {
     fi
 
     LAST_BACKUP=""
-    if [[ -e $dst || -L $dst ]]; then
-        backup_path "$dst"
-    fi
+    snapshot_journal_path "$dst" file || die "cannot record $dst before writing"
 
     if (( DRY_RUN )); then
         log "${C_DIM}[dry-run]${C_RESET} copy $src -> $dst (mode $mode)"
@@ -298,9 +235,9 @@ copy_file() {
     fi
 
     (( VERBOSE )) && log "${C_DIM}[cmd]${C_RESET} $(trace_cmd install -m "$mode" -- "$src" "$dst")"
-    mkdir -p "$(dirname "$dst")"
-    install -m "$mode" -- "$src" "$dst"
-    record_managed "copy" "$dst" "$recorded_source" "$(file_digest "$src")" "$LAST_BACKUP"
+    snapshot_make_parents "$dst" || die "cannot create parent directories for $dst"
+    install -m "$mode" -- "$src" "$dst" || die "cannot write $dst"
+    record_managed "copy" "$dst" "$recorded_source" "$(file_digest "$src")" "${LAST_BACKUP:-}"
     ok "wrote $dst"
 }
 

@@ -93,7 +93,7 @@ if ! grep -q '^Name=Repo$' "$REAL_HOME/.local/share/icons/demo/index.theme"; the
     exit 1
 fi
 backup="$(awk -F'\t' -v p="$REAL_HOME/.local/share/icons/demo" \
-    '$1 == p { print $2 }' "$BACKUP_DIR/manifest.tsv" | tail -1)"
+    'NR==1{next} ($1=="moved"||$1=="created"||$1=="detached-link")&&$2==p{print $4} !($1=="moved"||$1=="created"||$1=="detached-link")&&$1==p{print $2}' "$BACKUP_DIR/manifest.tsv" | tail -1)"
 [[ -n $backup && -f $backup/index.theme && -f $backup/extra.txt ]] || exit 1
 EOF
 out="$(bash "$cursor_script" "$ROOT" "$work" 2>&1)"

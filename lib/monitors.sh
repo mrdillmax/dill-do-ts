@@ -163,7 +163,16 @@ write_repo_monitors() {
     if (( DRY_RUN )); then
         log "${C_DIM}[dry-run]${C_RESET} write $target"
     else
-        install -m 0644 -- "$tmp" "$target"
+        if declare -F snapshot_journal_path >/dev/null 2>&1; then
+            snapshot_journal_path "$target" file || {
+                rm -f -- "$tmp"
+                return 1
+            }
+        fi
+        install -m 0644 -- "$tmp" "$target" || {
+            rm -f -- "$tmp"
+            return 1
+        }
         ok "wrote hosts/$HOST_NAME/monitors.conf.sh"
     fi
     rm -f -- "$tmp"

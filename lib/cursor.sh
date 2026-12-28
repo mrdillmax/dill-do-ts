@@ -75,11 +75,13 @@ cursor_install_repo_theme() {
         detach_symlinked_parents "$dest"
         if [[ -e $dest || -L $dest ]]; then
             backup_path "$dest"
+        else
+            snapshot_record_created "$dest" dir
         fi
-        mkdir -p -- "$REAL_HOME/.local/share/icons"
+        snapshot_make_parents "$dest" || die "cannot create parent directories for $dest"
         rm -rf -- "$dest" || die "cannot remove existing cursor theme: $dest"
-        cp -a -- "$src" "$dest"
-        chmod -R u+rwX,go+rX -- "$dest"
+        cp -a -- "$src" "$dest" || die "cannot install cursor theme: $dest"
+        chmod -R u+rwX,go+rX -- "$dest" || die "cannot set permissions on $dest"
         ok "installed $dest"
     fi
     CURSOR_INSTALLED_THEME="$theme"
@@ -275,7 +277,16 @@ cursor_write_conf() {
     if (( DRY_RUN )); then
         log "${C_DIM}[dry-run]${C_RESET} write hosts/$HOST_NAME/cursor.conf"
     else
-        install -m 0644 -- "$tmp" "$target"
+        if declare -F snapshot_journal_path >/dev/null 2>&1; then
+            snapshot_journal_path "$target" file || {
+                rm -f -- "$tmp"
+                return 1
+            }
+        fi
+        install -m 0644 -- "$tmp" "$target" || {
+            rm -f -- "$tmp"
+            return 1
+        }
         ok "wrote hosts/$HOST_NAME/cursor.conf"
     fi
     rm -f -- "$tmp"

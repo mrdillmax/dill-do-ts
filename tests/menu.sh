@@ -145,5 +145,17 @@ else
     fail "fileless module missing from the removal list"
 fi
 
+# Restoring a backup date from the menu reaches restore_run without any
+# DO_SYSTEM flag; system rows are handled inside restore_run.
+DO_SYSTEM=0
+tui_input() { printf '%s\n' '2099-01-01_000001'; }
+restore_run() { printf 'restore|%s|%s\n' "$1" "${DO_SYSTEM:-unset}" >"$work/restore-args"; }
+menu_action restore-date >/dev/null 2>&1
+if [[ $(cat "$work/restore-args" 2>/dev/null) == "restore|2099-01-01_000001|0" ]]; then
+    pass "the restore-date menu item calls restore_run with DO_SYSTEM=0"
+else
+    fail "restore-date menu action: $(cat "$work/restore-args" 2>&1)"
+fi
+
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"
 ((FAIL == 0))

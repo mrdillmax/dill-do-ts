@@ -95,26 +95,54 @@ System upgrades stay manual: run `pacman -Syu` and your AUR helper yourself.
 
 ## Backup and restore
 
-The installer backs up every file it replaces under
-`~/.dotfiles-backup/<timestamp>/`, mirroring the original path. A home file
-`~/.config/hypr/x` lands at `~/.dotfiles-backup/<timestamp>/.config/hypr/x`, and
-an `/etc` file `/etc/foo` lands at `.../<timestamp>/etc/foo`. Each backup
-directory holds a `manifest.tsv`: a `target<TAB>backup` header line, then one
-row per replaced file — its live path, a tab, then the backup copy's path.
+Each mutating install, uninstall, or restore run journals into one snapshot
+directory under `~/.dotfiles-backup/<timestamp>/`. A home file `~/.config/hypr/x` is
+mirrored at `~/.dotfiles-backup/<timestamp>/.config/hypr/x`, and an `/etc` file
+`/etc/foo` at `.../<timestamp>/etc/foo`. Two runs in the same second get a
+numeric suffix instead of sharing a directory.
 
-Menu → **Maintenance** → **Restore** lists the backups (date, file count,
-modules); **List backups** picks from them, or **Restore one** asks for a date.
-The restore shows a diff and asks before writing, and it backs up the current
-state first, so a restore is itself reversible.
+Each snapshot holds a `manifest.tsv` with an `op<TAB>path<TAB>type<TAB>backup`
+header. Rows stay in operation order and record one of three operations:
 
-The restore menu covers files under your home directory. It deliberately skips
-system files under `/etc` and `/usr/local` — those need a separate, deliberate
-step, and the menu tells you to restore them manually. To recover a single
-`/etc` file, copy it back from the mirrored backup path:
+- `moved` — the path existed before the run; `backup` is the saved payload.
+- `created` — the path was absent before the run; `backup` is `-`.
+- `detached-link` — a symlinked parent directory was replaced by a real
+  directory; the payload is the original symlink.
 
-```bash
-sudo cp ~/.dotfiles-backup/TIMESTAMP/etc/FILE /etc/FILE
-```
+`type` is `file`, `dir`, or `symlink`. The row is written before the filesystem
+change, and the first row for a path wins for the rest of the run. Old
+`target<TAB>backup` manifests remain readable as `moved` rows, with the type
+inferred from the payload. Snapshot metadata also journals `managed.tsv` rows
+added or removed by the run.
 
-Replace `TIMESTAMP` with the backup directory name and `FILE` with the path
-under `/etc`. The manifest shows which backup holds the version you want.
+Generated files are journaled before they are written: matugen outputs from
+the installed matugen config, the wallpaper state file, monitor layouts,
+overrides, and system files. That keeps a restore exact for files the
+installer does not copy directly from the repository.
+
+Menu → **Maintenance** → **Restore** lists the snapshots (date, file count,
+modules). **List backups** picks from them, or **Restore one** asks for a date.
+Choosing snapshot X undoes every install or uninstall run from the newest back
+to X, newest first, so two installs return the tree that existed before the
+first one. Runs already undone are skipped on later restores, and a module
+filter undoes only matching paths. Restore first checks that every selected
+payload is present, shows a diff, and asks before writing. It saves the current
+state as a marked pre-restore snapshot first, so a restore is itself
+reversible; that safety snapshot is excluded from the undo chain.
+
+A restore removes created and replaced paths deepest-first, then puts originals
+back parents-first so a directory payload is never copied inside itself. If
+the last change of an interrupted run never happened (the live file already
+equals the payload, or a created path is absent), restore skips it quietly.
+A non-empty created directory is kept with a warning so program state inside
+it is not lost, and restore continues with the remaining paths. After a
+restore, `managed.tsv` drops rows added by undone runs and restores rows those
+runs removed.
+
+System files under `/etc` and `/usr/local` are part of the same restore. When
+you restore as your desktop user, the menu asks for a separate confirmation and
+runs a root process that restores only those system rows; your home rows stay
+with the desktop user. Under root, home rows are skipped with a reminder to run
+the restore as the user. The `/etc` restore does not depend on any extra flag
+or environment variable. Empty snapshots left behind by runs that changed
+nothing are pruned automatically; old snapshots stay readable across upgrades.

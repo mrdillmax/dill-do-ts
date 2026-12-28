@@ -126,7 +126,8 @@ stow_module_files() {
             # whole run (verified), so the absolute links the old link_path
             # created are removed here and stow recreates them as relative.
             if [[ $(readlink -- "$dst") == /* ]]; then
-                run rm -f -- "$dst"
+                snapshot_journal_path "$dst" symlink || die "cannot record $dst before replacing the link"
+                run rm -f -- "$dst" || die "cannot remove absolute link: $dst"
             else
                 log "already linked: $dst"
                 continue
@@ -138,6 +139,13 @@ stow_module_files() {
             backup_path "$dst"
             original="$LAST_BACKUP"
             run rm -rf -- "$dst" || die "cannot clear conflict: $dst"
+        fi
+
+        if (( !DRY_RUN )); then
+            snapshot_record_missing_parents "$dst" ||
+                die "cannot record parent directories for $dst"
+            snapshot_journal_path "$dst" symlink ||
+                die "cannot record $dst before linking"
         fi
 
         plan_src+=("$src")

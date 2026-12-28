@@ -399,7 +399,7 @@ ln -s "$work/repo/modules/symlinkdemo/.config/symlinkdemo" \
 out="$(install_module_files symlinkdemo 2>&1)"
 rc=$?
 backup_link="$(awk -F'\t' -v p="$REAL_HOME/.config/symlinkdemo" \
-    '$1 == p { print $2 }' "$BACKUP_DIR/manifest.tsv" | tail -1)"
+    'NR==1{next} ($1=="moved"||$1=="created"||$1=="detached-link")&&$2==p{print $4} !($1=="moved"||$1=="created"||$1=="detached-link")&&$1==p{print $2}' "$BACKUP_DIR/manifest.tsv" | tail -1)"
 if ((rc == 0)) &&
     [[ -f $work/repo/modules/symlinkdemo/.config/symlinkdemo/plain.conf ]] &&
     [[ "$(cat "$work/repo/modules/symlinkdemo/.config/symlinkdemo/plain.conf")" == "repo symlink source" ]] &&

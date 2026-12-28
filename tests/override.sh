@@ -274,6 +274,7 @@ fi
 # Live differs from both the base and the install row: declined/no tty
 # overwrites it with the repo base after a backup, no override.
 printf 'DOCK_LAYOUT=mirror\n' >"$live"
+rm -rf "$BACKUP_DIR"
 : >"$prompt_log"
 PROMPT_ANSWER=no install_dock_conf >"$work/dock-nodecline.log" 2>&1
 if [[ ! -e $(override_path monitor-profiles.conf) ]] && [[ $(cat "$live") == 'DOCK_LAYOUT=left' ]] \
@@ -288,6 +289,7 @@ reset_state
 live="$XDG_CONFIG_HOME/hypr/monitor-profiles.conf"
 mkdir -p "$(dirname "$live")"
 printf 'DOCK_LAYOUT=mirror\n' >"$live"
+rm -rf "$BACKUP_DIR"
 : >"$prompt_log"
 PROMPT_ANSWER=yes install_dock_conf >/dev/null 2>&1
 ov="$(override_path monitor-profiles.conf)"

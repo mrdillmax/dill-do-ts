@@ -122,6 +122,12 @@ _override_store() {
 
     dir="$(override_dir)"
     hash_file="$(override_hash_path "$name")"
+    if declare -F snapshot_journal_path >/dev/null 2>&1; then
+        if [[ ! -f $hash_file ]]; then
+            snapshot_journal_path "$hash_file" file || return 1
+        fi
+        snapshot_journal_path "$dir/$name" file || return 1
+    fi
     if [[ ! -f $hash_file ]]; then
         tmp_hash="$(mktemp "$dir/.$name.hash.XXXXXX")" || return 1
         printf '%s\n' "$hash" >"$tmp_hash"
@@ -153,6 +159,9 @@ override_write() {
     hash_file="$(override_hash_path "$name")"
     base="$(override_base "$name")" || return 1
 
+    if (( ! ${DRY_RUN:-0} )) && declare -F snapshot_record_missing_parents >/dev/null 2>&1; then
+        snapshot_record_missing_parents "$dir/$name" || return 1
+    fi
     mkdir -p -- "$dir" || return 1
     tmp_content="$(mktemp "$dir/.$name.tmp.XXXXXX")" || return 1
     if ! cat >"$tmp_content"; then
@@ -220,6 +229,12 @@ override_publish() {
     if (( ${DRY_RUN:-0} )); then
         _override_log "[dry-run] publish $src -> $live"
         return 0
+    fi
+    if declare -F snapshot_journal_path >/dev/null 2>&1; then
+        if declare -F snapshot_make_parents >/dev/null 2>&1; then
+            snapshot_make_parents "$live" || return 1
+        fi
+        snapshot_journal_path "$live" file || return 1
     fi
     dir="$(dirname -- "$live")"
     mkdir -p -- "$dir" || return 1
@@ -321,6 +336,9 @@ override_migrate_host_file() {
     fi
 
     dir="$(override_dir)"
+    if (( ! ${DRY_RUN:-0} )) && declare -F snapshot_record_missing_parents >/dev/null 2>&1; then
+        snapshot_record_missing_parents "$dir/$name" || return 1
+    fi
     mkdir -p -- "$dir" || return 1
     tmp_content="$(mktemp "$dir/.$name.tmp.XXXXXX")" || return 1
     if ! cp -- "$base" "$tmp_content"; then

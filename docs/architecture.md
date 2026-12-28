@@ -18,10 +18,13 @@ parses its flags, and runs `main()`:
 
 1. Parse flags (`--dry-run`, `-h|--help`). Without a terminal only the
    read-only dry run works.
-2. `init_setup` resolves `REAL_HOME`, sets the backup directory under
-   `~/.dotfiles-backup/<timestamp>/` and the state directory under
-   `~/.local/state/dotfiles/`, detects the host (`detect_host_type`) and the
-   GPU profile (`detect_gpu_profile`), and loads the host appearance settings.
+2. `init_setup` resolves `REAL_HOME`, sets this run's snapshot directory
+   under `~/.dotfiles-backup/<timestamp>/` (uniquified on collision, created on
+   the first backup) and the
+   state directory under `~/.local/state/dotfiles/`, detects the host
+   (`detect_host_type`) and the GPU profile (`detect_gpu_profile`), and loads
+   the host appearance settings. Menu actions rotate to a fresh snapshot per
+   run.
 3. Open the interactive main menu (`lib/menu.sh`), or in `--dry-run` print the
    full plan and change nothing.
 
@@ -33,6 +36,7 @@ The installer sources these `lib/` files:
 | File | Role |
 |------|------|
 | `lib/common.sh` | Shared helpers for the installer and the maintenance scripts |
+| `lib/snapshot.sh` | Backup snapshot engine shared by install, restore, and uninstall: manifest, payloads, undo chain, prune |
 | `lib/firefox.sh` | Firefox profile discovery for the chrome theme placeholder |
 | `lib/tui.sh` | TUI abstraction: gum, then whiptail, then dialog, then plain bash |
 | `lib/monitors.sh` | Monitor detection and layout rendering; host and GPU detection |
@@ -46,8 +50,8 @@ The installer sources these `lib/` files:
 | `lib/cursor.sh` | Cursor theme installation and rendering |
 | `lib/kernel.sh` | Kernel selection by CPU microarchitecture level |
 | `lib/wallpaper.sh` | Wallpaper path handling |
-| `lib/restore.sh` | Backup listing and manifest-driven restore |
-| `lib/uninstall.sh` | Manifest-driven uninstall |
+| `lib/restore.sh` | Backup listing and snapshot-chain restore |
+| `lib/uninstall.sh` | Managed-state uninstall journaled into the shared snapshot engine |
 | `lib/theme.sh` | Wallpaper-driven color generation (matugen) |
 | `lib/menu.sh` | Interactive main menu |
 | `lib/install.sh` | Stow linking, template rendering, the stages, the orchestrator |
@@ -78,7 +82,8 @@ Two families of files stay out of the plain link:
 theme and size, control-center bind, terminal app, Qt font strings. Before stow
 runs, a conflict prepass backs up
 and clears whatever stands where a link belongs; each link is recorded in the
-state file `managed.tsv`, which drives restore and uninstall. Nothing uses
+state file `managed.tsv` and in the current snapshot's managed journal, which
+drive restore and uninstall. Nothing uses
 `stow --adopt`, and `--dry-run` stops after the prepass (see the [installer
 safety model](adr/0008-installer-safety-model.md)).
 
@@ -169,5 +174,6 @@ The user-facing entry points, which `make help` also lists:
 - [system.md](system.md) — the optional `/etc` stage
 - [arch-install.md](arch-install.md) — install walkthrough
 - [docs/adr/](adr/) — the decisions behind each part
-- [tests/AGENTS.md](../tests/AGENTS.md) — test conventions and gotchas
+- [tests/AGENTS.md](../tests/AGENTS.md) — test conventions; shell gotchas in
+  [docs/agents/shell-gotchas.md](agents/shell-gotchas.md)
 - [authoring.md](authoring.md) — how to add modules and tests
