@@ -28,10 +28,11 @@ verify against the repo).
       dead ends and too-large material there too
 
 ---
-date: 2026-12-20
+date: 2026-12-28
 commit: `none`
 files: `none`
 check: Read personal/external-dotfiles/omarchy.md; spot-check a few cited Omarchy paths against a fresh clone (git clone --depth 1 https://github.com/omacom/omarchy — the /tmp/opencode/omarchy clone is ephemeral); confirm the 'already have' verdicts still match modules/, lib/, packages/catalog.tsv.
+done: Verified on disk: personal/external-dotfiles/omarchy.md covers the stack map, adopt ideas, already-have verdicts, not-a-fit list and dead ends; spot-checked citations and repo equivalents are accurate.
 notes: depends on 080 (inventory personal/external-dotfiles-inventory.md);
   chain 080 -> 086-098 -> 099; findings feed 099; read
   personal/rice-research-insights.md section E first so confirmed items are
