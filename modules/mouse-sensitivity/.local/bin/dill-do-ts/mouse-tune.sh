@@ -2,8 +2,9 @@
 # Interactive pointer (mouse/touchpad) tuner for Hyprland.
 #
 # Applies changes to the running session immediately (temporary), and can save
-# them to hosts/<host>/input.lua in the dill-do-ts repository. The live
-# hyprland.lua is never modified.
+# them as the input.lua file override in the state directory, published to
+# ~/.config/hypr/input.lua (the live hyprland.lua is never modified). Without
+# a repository it falls back to writing the live input.lua directly.
 #
 # Runtime API (Hyprland 0.57 Lua config):
 #   hyprctl eval 'hl.config({ input = { sensitivity = -0.3 } })'
@@ -32,12 +33,13 @@ Keys in the live slider:
   r                   reset this value to the session default
   Enter / q           finish adjusting
 
-Saving writes hosts/<host>/input.lua in the repository (or
-~/.config/hypr/input.lua when no repository is found) after showing a diff
-and asking for confirmation. Nothing is written without confirmation. The
-tuner's settings live in a managed block between markers; hand-written
-content outside the block survives, and the first save on a file without
-the block asks whether to keep it or replace the file.
+Saving stores an input.lua file override (published to
+~/.config/hypr/input.lua) after showing a diff and asking for confirmation;
+without a repository it writes ~/.config/hypr/input.lua directly. Nothing is
+written without confirmation. The tuner's settings live in a managed block
+between markers; hand-written content outside the block survives, and the
+first save on a file without the block asks whether to keep it or replace
+the file.
 EOF
 }
 
@@ -231,6 +233,31 @@ confirm() {
     [[ $reply =~ ^[Yy]([Ee][Ss])?$ ]]
 }
 
+# lib/override.sh's migration prompt uses the shared TUI helper name.
+tui_confirm() { confirm "$@"; }
+
+# Load the repository override helper once. Keeps the tuner working without a
+# repository by returning nonzero, so callers can use the direct-live fallback.
+OVERRIDE_LAYER_LOADED=0
+load_override_layer() {
+    local repo
+    if ((OVERRIDE_LAYER_LOADED)); then
+        return 0
+    fi
+    repo="$(detect_repo || true)"
+    [[ -n $repo && -r $repo/lib/override.sh ]] || return 1
+    export DILL_DO_TS_DIR="$repo"
+    if [[ -n ${HOST:-} ]]; then
+        export HOST_NAME="$HOST"
+    elif [[ -z ${HOST_NAME:-} ]]; then
+        HOST_NAME="$(detect_host)"
+        export HOST_NAME
+    fi
+    # shellcheck source=/dev/null
+    source "$repo/lib/override.sh"
+    OVERRIDE_LAYER_LOADED=1
+}
+
 # ---------------------------------------------------------------- live edit --
 
 live_adjust() {
@@ -347,8 +374,8 @@ backup_file() {
     local target="$1" label="$2" stamp dir
     stamp="$(date +%Y-%m-%d_%H%M%S)"
     dir="$HOME/.dill-do-ts-backup/$stamp"
-    mkdir -p "$dir/$(dirname "$label")"
-    cp -a -- "$target" "$dir/$label"
+    mkdir -p "$dir/$(dirname "$label")" || return 1
+    cp -a -- "$target" "$dir/$label" || return 1
     printf '%s\n' "$dir/$label"
 }
 
@@ -372,11 +399,15 @@ replace_managed_block() {
     ' "$target"
 }
 
-# The file save_state writes: hosts/<host>/input.lua in the repository when
-# one is found, else the live config copy. Seeding and saving must agree on
-# the path.
+# The file save_state reads: the winning override source when the repository
+# helper is available, else the legacy hosts/<host>/input.lua or live copy.
+# Seeding and saving must agree on the path.
 target_file() {
     local repo
+    if load_override_layer; then
+        override_source input.lua
+        return
+    fi
     repo="$(detect_repo || true)"
     if [[ -n $repo ]]; then
         printf '%s\n' "$repo/hosts/$HOST/input.lua"
@@ -450,8 +481,12 @@ seed_device_overrides() {
 save_state() {
     local host target tmp region diff_out backup dest install_copy=0
     local begins ends choice begin_line=0 end_line=0
+    local use_override=0 ov live
 
     host="$HOST"
+    if load_override_layer; then
+        use_override=1
+    fi
     target="$(target_file)"
 
     if [[ -z ${SENS:-}${ACCEL:-}${FNA:-}${SCROLL:-} ]] && ! ((SHOW_TOUCHPAD)) && (($(devices_with_settings | wc -l) == 0)); then
@@ -513,14 +548,75 @@ save_state() {
         sed 's/^/  /' "$tmp"
     fi
 
-    if ! confirm "Write this configuration?" no; then
+    if ((use_override)); then
+        if ! confirm "Write this configuration to the input.lua override and publish it as ~/.config/hypr/input.lua?" no; then
+            warn "not saved"
+            rm -f -- "$tmp"
+            return 1
+        fi
+    elif ! confirm "Write this configuration?" no; then
         warn "not saved"
         rm -f -- "$tmp"
         return 1
     fi
 
+    if ((use_override)); then
+        # Migrate after the write confirmation, before any save: a declined
+        # or failed migration must leave both the dirty repo and live alone.
+        if ! override_migrate_host_file input.lua; then
+            warn "not saved: the uncommitted hosts/$host/input.lua changes were not migrated"
+            rm -f -- "$tmp"
+            return 1
+        fi
+        # Re-resolve after migration: the winning source may have changed.
+        target="$(override_source input.lua)" || {
+            warn "not saved: no winning source for input.lua"
+            rm -f -- "$tmp"
+            return 1
+        }
+        if [[ -f $target ]]; then
+            if ! backup="$(backup_file "$target" "${target#"$HOME"/}")"; then
+                warn "not saved: failed to back up $target"
+                rm -f -- "$tmp"
+                return 1
+            fi
+            ok "backup: $backup"
+        fi
+        if ! override_write input.lua <"$tmp" >/dev/null; then
+            warn "failed to save the input.lua override"
+            rm -f -- "$tmp"
+            return 1
+        fi
+        ov="$(override_path input.lua)"
+        live="$HOME/.config/hypr/input.lua"
+        if [[ -e $live || -L $live ]] && ! cmp -s -- "$ov" "$live"; then
+            if ! backup="$(backup_file "$live" "config/hypr/input.lua")"; then
+                warn "override $ov updated, but backing up $live failed; live not published"
+                rm -f -- "$tmp"
+                return 1
+            fi
+            warn "live $live differs from the saved configuration; backup: $backup"
+        fi
+        rm -f -- "$tmp"
+        if ! override_publish input.lua "$live"; then
+            warn "override $ov updated, but publishing $live failed"
+            return 1
+        fi
+        override_shadow_check input.lua || true
+        ok "saved $ov and published $live"
+        if confirm "Reload Hyprland to apply the saved file?" no; then
+            hyprctl reload >/dev/null
+            ok "Hyprland reloaded"
+        fi
+        return 0
+    fi
+
     if [[ -f $target ]]; then
-        backup="$(backup_file "$target" "${target#"$HOME"/}")"
+        if ! backup="$(backup_file "$target" "${target#"$HOME"/}")"; then
+            warn "not saved: failed to back up $target"
+            rm -f -- "$tmp"
+            return 1
+        fi
         ok "backup: $backup"
     fi
 
@@ -533,7 +629,11 @@ save_state() {
         && [[ -f $dest || -d $(dirname "$dest") ]]; then
         if confirm "Also install it as ~/.config/hypr/input.lua?" yes; then
             if [[ -f $dest ]]; then
-                backup="$(backup_file "$dest" "config/hypr/input.lua")"
+                if ! backup="$(backup_file "$dest" "config/hypr/input.lua")"; then
+                    warn "saved $target; could not back up $dest, live not installed"
+                    rm -f -- "$tmp"
+                    return 1
+                fi
                 ok "backup: $backup"
             fi
             install -m 0644 -- "$tmp" "$dest"

@@ -1025,12 +1025,21 @@ else
     fail "focus_mouse_page rows=$(cat "$stub/fm-rows" 2>/dev/null) eval=$(cat "$FM_EVAL_LOG" 2>/dev/null)"
 fi
 
-# Answering Yes to the save question writes both the per-host repository file
-# and the installed live copy.
+# Answering Yes to the save question writes the input.lua file override and
+# publishes it to the installed live copy; the tracked repo file stays clean.
 rm -f "$FM_EVAL_LOG"
-mkdir -p "$stub/fm-repo/hosts/desktop" "$stub/fm-home/hypr"
+src_repo="$ROOT"
+fm_repo="$XDG_STATE_HOME/fm-repo"
+fm_saved="$XDG_STATE_HOME/dill-do-ts/overrides/input.lua"
+fm_live="$stub/fm-home/hypr/input.lua"
+rm -rf "$fm_repo" "$XDG_STATE_HOME/dill-do-ts" "$stub/fm-home"
+mkdir -p "$fm_repo/hosts/desktop" "$fm_repo/lib" "$stub/fm-home/hypr"
+cp "$src_repo/lib/override.sh" "$fm_repo/lib/override.sh"
 printf 'hl.config({\n    input = {\n        sensitivity = -0.3,\n    },\n})\n' \
-    >"$stub/fm-repo/hosts/desktop/input.lua"
+    >"$fm_repo/hosts/desktop/input.lua"
+git -C "$fm_repo" init -q
+git -C "$fm_repo" add hosts/desktop/input.lua lib/override.sh
+git -C "$fm_repo" -c user.email=test@example.invalid -c user.name=test commit -qm base
 (
     # shellcheck disable=SC2329
     pick_icon() { printf '%s\n' "3 - Separate: clicking does not move keyboard focus"; }
@@ -1038,22 +1047,174 @@ printf 'hl.config({\n    input = {\n        sensitivity = -0.3,\n    },\n})\n' \
     notify() { printf '%s\n' "$*" >>"$stub/fm-notify-save"; }
     # shellcheck disable=SC2329
     ask_confirm() { return 0; }
-    ROOT="$stub/fm-repo"
+    ROOT="$fm_repo"
     # shellcheck disable=SC2034 # read by focus_mouse_persist
     CONFIG_HOME="$stub/fm-home"
+    # shellcheck disable=SC2034 # read by backup path
+    REAL_HOME="$stub/fm-real-home"
     # shellcheck disable=SC2329 # called by focus_mouse_persist
     host_is_laptop() { return 1; }
     focus_mouse_page
 )
-if grep -q 'follow_mouse = 3,' "$stub/fm-repo/hosts/desktop/input.lua" &&
-    grep -q 'sensitivity = -0.3' "$stub/fm-repo/hosts/desktop/input.lua" &&
-    grep -q 'follow_mouse = 3,' "$stub/fm-home/hypr/input.lua" &&
-    luac -p "$stub/fm-repo/hosts/desktop/input.lua" 2>/dev/null &&
-    luac -p "$stub/fm-home/hypr/input.lua" 2>/dev/null; then
-    pass "focus_mouse_page saves the mode to the repo and the live copy"
+if grep -q 'follow_mouse = 3,' "$fm_saved" &&
+    grep -q 'sensitivity = -0.3' "$fm_saved" &&
+    cmp -s -- "$fm_saved" "$fm_live" &&
+    ! grep -q 'follow_mouse' "$fm_repo/hosts/desktop/input.lua" &&
+    [[ $(git -C "$fm_repo" status --porcelain) == "" ]] &&
+    luac -p "$fm_saved" 2>/dev/null &&
+    luac -p "$fm_live" 2>/dev/null; then
+    pass "focus_mouse_page saves the mode to the override, publishes it and keeps the repo clean"
 else
-    fail "focus_mouse_page save: repo=$(cat "$stub/fm-repo/hosts/desktop/input.lua" 2>/dev/null) live=$(cat "$stub/fm-home/hypr/input.lua" 2>/dev/null)"
+    fail "focus_mouse_page save: saved=$(cat "$fm_saved" 2>/dev/null) live=$(cat "$fm_live" 2>/dev/null) status=$(git -C "$fm_repo" status --porcelain 2>/dev/null)"
 fi
+
+# Opening the focus menu and declining Save changes nothing, including when
+# the tracked hosts file is dirty (no migration may run without a save).
+printf '%s\n' '-- uncommitted edit' >>"$fm_repo/hosts/desktop/input.lua"
+fm_dirty="$(cat "$fm_repo/hosts/desktop/input.lua")"
+rm -rf "$XDG_STATE_HOME/dill-do-ts" "$stub/fm-home"
+mkdir -p "$stub/fm-home/hypr"
+printf 'live before open\n' >"$fm_live"
+(
+    # shellcheck disable=SC2329
+    pick_icon() { printf '%s\n' "3 - Separate: clicking does not move keyboard focus"; }
+    # shellcheck disable=SC2329
+    notify() { :; }
+    # shellcheck disable=SC2329
+    ask_confirm() { [[ $1 == *"Save mode"* ]] && return 1; return 0; }
+    ROOT="$fm_repo"
+    # shellcheck disable=SC2034 # read by focus_mouse_persist
+    CONFIG_HOME="$stub/fm-home"
+    # shellcheck disable=SC2034 # read by backup path
+    REAL_HOME="$stub/fm-real-home"
+    # shellcheck disable=SC2329 # called by focus_mouse_persist
+    host_is_laptop() { return 1; }
+    focus_mouse_page
+) >/dev/null 2>&1
+if [[ ! -e $fm_saved && $(cat "$fm_repo/hosts/desktop/input.lua") == "$fm_dirty" ]] &&
+    [[ $(cat "$fm_live") == 'live before open' ]] &&
+    [[ $(git -C "$fm_repo" status --porcelain) == " M hosts/desktop/input.lua" ]]; then
+    pass "opening focus follows mouse without saving leaves repo, live and overrides untouched"
+else
+    fail "open without save changed state: saved=$(ls "$fm_saved" 2>/dev/null) live=$(cat "$fm_live") status=$(git -C "$fm_repo" status --porcelain 2>/dev/null)"
+fi
+
+# Refusing to migrate uncommitted hosts changes aborts the save: no override,
+# no live write, and the dirty repository stays untouched.
+rm -rf "$XDG_STATE_HOME/dill-do-ts" "$stub/fm-home"
+rm -rf "$XDG_STATE_HOME/dill-do-ts" "$stub/fm-home"
+mkdir -p "$stub/fm-home/hypr"
+printf 'old live\n' >"$fm_live"
+(
+    # shellcheck disable=SC2329
+    notify() { printf '%s\n' "$*" >>"$stub/fm-notify-refuse"; }
+    # shellcheck disable=SC2329
+    ask_confirm() { return 1; }
+    ROOT="$fm_repo"
+    # shellcheck disable=SC2034 # read by focus_mouse_persist
+    CONFIG_HOME="$stub/fm-home"
+    # shellcheck disable=SC2034 # read by backup path
+    REAL_HOME="$stub/fm-real-home"
+    # shellcheck disable=SC2329 # called by focus_mouse_persist
+    host_is_laptop() { return 1; }
+    focus_mouse_persist 3
+)
+if [[ ! -e $fm_saved && $(cat "$fm_repo/hosts/desktop/input.lua") == "$fm_dirty" ]] &&
+    [[ $(cat "$fm_live") == 'old live' ]] &&
+    grep -q 'not migrated' "$stub/fm-notify-refuse"; then
+    pass "refused migration aborts focus_mouse_persist without writing override, repo or live"
+else
+    fail "refused migration: saved=$(ls "$fm_saved" 2>/dev/null) live=$(cat "$fm_live") notify=$(cat "$stub/fm-notify-refuse" 2>/dev/null)"
+fi
+
+# A failed publish leaves live untouched but reports that the override was
+# updated.
+git -C "$fm_repo" checkout -q -- hosts/desktop/input.lua
+rm -rf "$XDG_STATE_HOME/dill-do-ts" "$stub/fm-home" "$stub/fm-notify-publish"
+mkdir -p "$fm_live" "$stub/fm-home/hypr"
+printf 'sentinel\n' >"$fm_live/sentinel"
+(
+    # shellcheck disable=SC2329
+    notify() { printf '%s\n' "$*" >>"$stub/fm-notify-publish"; }
+    # shellcheck disable=SC2329
+    ask_confirm() { return 0; }
+    ROOT="$fm_repo"
+    # shellcheck disable=SC2034 # read by focus_mouse_persist
+    CONFIG_HOME="$stub/fm-home"
+    # shellcheck disable=SC2034 # read by backup path
+    REAL_HOME="$stub/fm-real-home"
+    # shellcheck disable=SC2329 # called by focus_mouse_persist
+    host_is_laptop() { return 1; }
+    focus_mouse_persist 3
+)
+rc=$?
+if ((rc != 0)) && grep -q 'follow_mouse = 3,' "$fm_saved" &&
+    [[ -d $fm_live && $(cat "$fm_live/sentinel") == sentinel ]] &&
+    grep -q 'saved to the override, but publishing' "$stub/fm-notify-publish"; then
+    pass "failed publish keeps live, reports the override update and returns failure"
+else
+    fail "failed publish: rc=$rc saved=$(cat "$fm_saved" 2>/dev/null) notify=$(cat "$stub/fm-notify-publish" 2>/dev/null)"
+fi
+
+# A live copy that differs from the override is backed up before publish.
+git -C "$fm_repo" checkout -q -- hosts/desktop/input.lua
+rm -rf "$XDG_STATE_HOME/dill-do-ts" "$stub/fm-home" "$stub/fm-real-home" "$stub/fm-notify-backup"
+mkdir -p "$stub/fm-home/hypr"
+printf 'manual live edit\n' >"$fm_live"
+(
+    # shellcheck disable=SC2329
+    notify() { printf '%s\n' "$*" >>"$stub/fm-notify-backup"; }
+    # shellcheck disable=SC2329
+    ask_confirm() { return 0; }
+    ROOT="$fm_repo"
+    # shellcheck disable=SC2034 # read by focus_mouse_persist
+    CONFIG_HOME="$stub/fm-home"
+    # shellcheck disable=SC2034 # read by backup path
+    REAL_HOME="$stub/fm-real-home"
+    # shellcheck disable=SC2329 # called by focus_mouse_persist
+    host_is_laptop() { return 1; }
+    focus_mouse_persist 3
+)
+fm_backups="$(grep -rlF 'manual live edit' "$stub/fm-real-home/.dill-do-ts-backup" 2>/dev/null | wc -l)"
+if ((fm_backups > 0)) && cmp -s -- "$fm_saved" "$fm_live" &&
+    grep -q 'differs from the saved configuration' "$stub/fm-notify-backup"; then
+    pass "differing live copy is backed up and warned about before publish"
+else
+    fail "live backup: backups=$fm_backups notify=$(cat "$stub/fm-notify-backup" 2>/dev/null) live=$(cat "$fm_live")"
+fi
+
+# The shadow check warns through notify for global input keys in
+# hyprland-gui.lua without editing the foreign file.
+git -C "$fm_repo" checkout -q -- hosts/desktop/input.lua
+rm -rf "$XDG_STATE_HOME/dill-do-ts" "$stub/fm-home" "$stub/fm-real-home" "$stub/fm-notify-shadow"
+mkdir -p "$stub/fm-home/hypr" "$XDG_CONFIG_HOME/hypr"
+fm_gui="$XDG_CONFIG_HOME/hypr/hyprland-gui.lua"
+printf 'hl.config({ input = { follow_mouse = 2 } })\n' >"$fm_gui"
+fm_gui_before="$(cat "$fm_gui")"
+(
+    # shellcheck disable=SC2329
+    notify() { printf '%s\n' "$*" >>"$stub/fm-notify-shadow"; }
+    # shellcheck disable=SC2329
+    ask_confirm() { return 0; }
+    ROOT="$fm_repo"
+    # shellcheck disable=SC2034 # read by focus_mouse_persist
+    CONFIG_HOME="$stub/fm-home"
+    # shellcheck disable=SC2034 # read by backup path
+    REAL_HOME="$stub/fm-real-home"
+    # shellcheck disable=SC2329 # called by focus_mouse_persist
+    host_is_laptop() { return 1; }
+    focus_mouse_persist 3
+) >/dev/null 2>&1
+rc=$?
+if ((rc == 0)) && grep -q 'follow_mouse = 3,' "$fm_saved" &&
+    grep -q 'will be masked' "$stub/fm-notify-shadow" &&
+    [[ $(cat "$fm_gui") == "$fm_gui_before" ]] &&
+    [[ $(git -C "$fm_repo" status --porcelain) == "" ]]; then
+    pass "focus_mouse_persist shadow check warns without editing hyprland-gui.lua"
+else
+    fail "shadow check: rc=$rc notify=$(cat "$stub/fm-notify-shadow" 2>/dev/null) gui=$(cat "$fm_gui") status=$(git -C "$fm_repo" status --porcelain 2>/dev/null)"
+fi
+rm -f "$fm_gui"
 
 # The Configuration page lists the entry only when hyprctl exists, and routes
 # the row to focus_mouse_page.

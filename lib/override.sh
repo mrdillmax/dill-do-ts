@@ -305,17 +305,25 @@ override_report() {
 # override, never run git checkout when the override exists); untracked
 # files are refused. The stored hash is taken from the restored file, not
 # from the dirty working copy, so the drift warning does not fire right
-# after the migration. Callers: mouse/workspaces/cursor migration tasks.
+# after the migration. Returns nonzero whenever uncommitted changes remain
+# un-migrated (refused, no prompt, declined, existing override with dirty
+# base, override appeared mid-prompt): writers must skip their own write
+# then. Returns 0 when the base is clean or migration succeeded. Callers:
+# mouse/workspaces/cursor migration tasks.
 override_migrate_host_file() {
     local name="$1" base rel host dir tmp_content hash
 
     [[ -n ${DILL_DO_TS_DIR:-} ]] || { _override_warn "override: DILL_DO_TS_DIR is not set"; return 1; }
-    if [[ -f $(override_path "$name") ]]; then
-        return 0
-    fi
     host="$(override_host)"
     base="$(override_base "$name")" || return 1
     rel="hosts/$host/$name"
+    if [[ -f $(override_path "$name") ]]; then
+        if git -C "$DILL_DO_TS_DIR" diff --quiet HEAD -- "$rel" 2>/dev/null; then
+            return 0
+        fi
+        _override_warn "override: $name already has an override and $rel still has uncommitted changes; not migrating"
+        return 1
+    fi
     if ! git -C "$DILL_DO_TS_DIR" ls-files --error-unmatch -- "$rel" >/dev/null 2>&1; then
         _override_warn "override: $rel is not tracked by git; refusing to migrate"
         return 1
@@ -330,14 +338,15 @@ override_migrate_host_file() {
     fi
     if ! declare -F tui_confirm >/dev/null 2>&1; then
         _override_warn "override: no confirmation prompt available; leaving $rel untouched"
-        return 0
+        return 1
     fi
     if ! tui_confirm "Move uncommitted changes of $name into an override and restore the repository file?" no; then
-        return 0
+        return 1
     fi
     # Re-check after the prompt: never overwrite an override that appeared.
     if [[ -f $(override_path "$name") ]]; then
-        return 0
+        _override_warn "override: $name gained an override while migrating $rel; leaving it untouched"
+        return 1
     fi
 
     dir="$(override_dir)"

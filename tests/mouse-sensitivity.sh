@@ -18,6 +18,12 @@ fail() { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$*"; }
 
 stub="$(mktemp -d)"
 trap 'rm -rf "$stub"' EXIT
+export HOME="$stub/home"
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_STATE_HOME="$stub/state"
+export XDG_DATA_HOME="$stub/data"
+export XDG_CACHE_HOME="$stub/cache"
+mkdir -p "$HOME/.config/hypr"
 
 # hyprctl stub answering in the real two-line format for every option type.
 cat >"$stub/hyprctl" <<'EOF'
@@ -73,9 +79,14 @@ source "$TUNE"
 set +e
 
 repo="$stub/repo"
-mkdir -p "$repo/hosts/laptop" "$repo/modules" "$stub/home/.config/hypr"
-HOME="$stub/home"
+mkdir -p "$repo/hosts/laptop" "$repo/modules" "$repo/lib"
+cp "$ROOT/lib/override.sh" "$repo/lib/override.sh"
 export DILL_DO_TS_DIR="$repo"
+git -C "$repo" init -q
+printf '%s\n' '-- Base laptop input.' 'hl.config({ input = { sensitivity = 0.0 } })' \
+    >"$repo/hosts/laptop/input.lua"
+git -C "$repo" add hosts/laptop/input.lua lib/override.sh
+git -C "$repo" -c user.email=test@example.invalid -c user.name=test commit -qm base
 
 # Tuner state, normally initialised by the program's main section. The sourced
 # save_state and render_state read these globals; export follows the
@@ -111,7 +122,21 @@ choose() {
     printf '%s\n' "$TUNE_CHOICE"
 }
 # shellcheck disable=SC2329
-confirm() { return 0; }
+confirm() {
+    printf '%s\n' "$1" >>"$stub/prompts"
+    if [[ ${REFUSE_MIGRATE:-0} == 1 && $1 == *"Move uncommitted changes"* ]]; then
+        return 1
+    fi
+    if [[ ${REFUSE_WRITE:-0} == 1 && $1 == *"Write this configuration"* ]]; then
+        return 1
+    fi
+    return 0
+}
+
+saved="$XDG_STATE_HOME/dill-do-ts/overrides/input.lua"
+live="$HOME/.config/hypr/input.lua"
+reset_override() { rm -rf "$XDG_STATE_HOME/dill-do-ts"; }
+reset_base() { git -C "$repo" checkout -q -- hosts/laptop/input.lua; }
 
 # Answers for the looping menus (device_menu), one per line.
 queue_answers() {
@@ -147,22 +172,25 @@ write_unmanaged() {
 }
 
 # First save on a file without markers: keeping appends the block and keeps
-# the hand-written content above it; the live copy gets the same merged file.
+# the hand-written content above it; the override holds the merge, live gets
+# the published copy and the dirty repository base is migrated and restored.
+reset_override
 write_unmanaged
 TUNE_CHOICE="Keep it and append the tuner block (default)"
 ( save_state ) >"$stub/keep-out" 2>&1
 rc=$?
-if ((rc == 0)) && grep -qxF 'local terminal = "kitty"' "$target" &&
-    grep -qF -- "$MANAGED_BEGIN" "$target" &&
-    grep -qF 'sensitivity = -0.45' "$target" &&
-    lua_ok "$target" &&
-    cmp -s -- "$target" "$stub/home/.config/hypr/input.lua"; then
-    pass "unmanaged file: keep appends the block, preserves hand-written content and the live copy"
+if ((rc == 0)) && grep -qxF 'local terminal = "kitty"' "$saved" &&
+    grep -qF -- "$MANAGED_BEGIN" "$saved" &&
+    grep -qF 'sensitivity = -0.45' "$saved" &&
+    lua_ok "$saved" &&
+    cmp -s -- "$saved" "$live" &&
+    [[ $(git -C "$repo" status --porcelain) == "" ]]; then
+    pass "unmanaged file: keep stores the merge as an override, publishes it and cleans the repo"
 else
-    fail "keep save: rc=$rc out=$(tail -n1 "$stub/keep-out" 2>/dev/null) file=$(cat "$target" 2>/dev/null)"
+    fail "keep save: rc=$rc out=$(tail -n1 "$stub/keep-out" 2>/dev/null) file=$(cat "$saved" 2>/dev/null) repo=$(git -C "$repo" status --porcelain)"
 fi
-term_line="$(grep -nxF 'local terminal = "kitty"' "$target" | cut -d: -f1)"
-begin_line="$(grep -nF -- "$MANAGED_BEGIN" "$target" | cut -d: -f1 | head -1)"
+term_line="$(grep -nxF 'local terminal = "kitty"' "$saved" | cut -d: -f1)"
+begin_line="$(grep -nF -- "$MANAGED_BEGIN" "$saved" | cut -d: -f1 | head -1)"
 if [[ $term_line =~ ^[0-9]+$ && $begin_line =~ ^[0-9]+$ ]] && ((term_line < begin_line)); then
     pass "keep save: hand-written content stays above the managed block"
 else
@@ -170,33 +198,36 @@ else
 fi
 
 # Replacing is the explicit drop: the hand-written content is gone.
+reset_override
 write_unmanaged
 TUNE_CHOICE="Replace the whole file (hand-written content is lost)"
 ( save_state ) >"$stub/replace-out" 2>&1
 rc=$?
-if ((rc == 0)) && ! grep -qxF 'local terminal = "kitty"' "$target" &&
-    grep -qF -- "$MANAGED_BEGIN" "$target" &&
-    grep -qF 'sensitivity = -0.45' "$target" &&
-    lua_ok "$target"; then
+if ((rc == 0)) && ! grep -qxF 'local terminal = "kitty"' "$saved" &&
+    grep -qF -- "$MANAGED_BEGIN" "$saved" &&
+    grep -qF 'sensitivity = -0.45' "$saved" &&
+    lua_ok "$saved" &&
+    cmp -s -- "$saved" "$live"; then
     pass "unmanaged file: replace drops the hand-written content"
 else
-    fail "replace save: rc=$rc file=$(cat "$target" 2>/dev/null)"
+    fail "replace save: rc=$rc file=$(cat "$saved" 2>/dev/null)"
 fi
 
 # A shipped, migrated file (a copy of the real laptop input.lua): an untouched
 # save keeps the hand-written part byte-identical, updates the block and does
 # not write gesture keys.
 TUNE_CHOICE=""
+reset_override
 cp -- "$ROOT/hosts/laptop/input.lua" "$target"
 before_outside="$(outside_of "$target")"
 ( save_state ) >"$stub/merge-out" 2>&1
 rc=$?
-block="$(block_of "$target")"
-if ((rc == 0)) && [[ $(outside_of "$target") == "$before_outside" ]] &&
-    grep -qF 'sensitivity = -0.45' "$target" && ! grep -qF 'sensitivity = 0.0' "$target" &&
+block="$(block_of "$saved")"
+if ((rc == 0)) && [[ $(outside_of "$saved") == "$before_outside" ]] &&
+    grep -qF 'sensitivity = -0.45' "$saved" && ! grep -qF 'sensitivity = 0.0' "$saved" &&
     ! grep -q 'workspace_swipe' <<<"$block" &&
-    grep -qF 'workspace_swipe_distance = 300' "$target" &&
-    lua_ok "$target"; then
+    grep -qF 'workspace_swipe_distance = 300' "$saved" &&
+    lua_ok "$saved"; then
     pass "migrated file: merge keeps the hand-written part byte-identical and skips gesture keys"
 else
     fail "merge save: rc=$rc block=[$block]"
@@ -206,11 +237,11 @@ fi
 GESTURES_DIRTY=1
 ( save_state ) >"$stub/dirty-out" 2>&1
 rc=$?
-block="$(block_of "$target")"
-if ((rc == 0)) && [[ $(outside_of "$target") == "$before_outside" ]] &&
+block="$(block_of "$saved")"
+if ((rc == 0)) && [[ $(outside_of "$saved") == "$before_outside" ]] &&
     grep -qF 'workspace_swipe = true' <<<"$block" &&
     grep -qF 'workspace_swipe_distance = 300' <<<"$block" &&
-    lua_ok "$target"; then
+    lua_ok "$saved"; then
     pass "managed file: GESTURES_DIRTY writes the gesture keys into the block"
 else
     fail "dirty gestures save: rc=$rc block=[$block]"
@@ -228,6 +259,7 @@ GESTURES_DIRTY=0
 # A file from an earlier session: a hand-written hl.device outside the managed
 # block (preserved verbatim, must not be seeded into the block) and two device
 # blocks inside it, in the format render_state writes.
+reset_override
 cat >"$target" <<EOF
 -- Hand-written device, outside the managed block.
 hl.device({ name = "Outside Mouse" })
@@ -272,15 +304,15 @@ fi
 # the hand-written line above the block alone.
 ( save_state ) >"$stub/dev-keep-out" 2>&1
 rc=$?
-block="$(block_of "$target")"
+block="$(block_of "$saved")"
 if ((rc == 0)) && grep -qF 'name = "Test Mouse",' <<<"$block" &&
     grep -qF 'sensitivity = -0.30,' <<<"$block" &&
     grep -qF 'accel_profile = "flat",' <<<"$block" &&
     grep -qF 'scroll_factor = 1.50,' <<<"$block" &&
     grep -qF 'name = "Odd \"Quote\" Mouse",' <<<"$block" &&
     ! grep -qF 'Outside Mouse' <<<"$block" &&
-    grep -qxF 'hl.device({ name = "Outside Mouse" })' "$target" &&
-    lua_ok "$target"; then
+    grep -qxF 'hl.device({ name = "Outside Mouse" })' "$saved" &&
+    lua_ok "$saved"; then
     pass "untouched save: the seeded hl.device blocks survive, the hand-written one stays outside"
 else
     fail "untouched save: rc=$rc block=[$block]"
@@ -300,12 +332,12 @@ if command -v jq >/dev/null 2>&1; then
     device_menu >"$stub/dev-menu-untouched-out" 2>&1
     ( save_state ) >"$stub/dev-menu-keep-out" 2>&1
     rc=$?
-    block="$(block_of "$target")"
+    block="$(block_of "$saved")"
     if ((rc == 0)) && grep -qF 'name = "Test Mouse",' <<<"$block" &&
         grep -qF 'sensitivity = -0.30,' <<<"$block" &&
         grep -qF 'scroll_factor = 1.50,' <<<"$block" &&
         grep -qF 'name = "Odd \"Quote\" Mouse",' <<<"$block" &&
-        lua_ok "$target"; then
+        lua_ok "$saved"; then
         pass "device menu untouched: the seeded hl.device blocks survive the save"
     else
         fail "device menu untouched: rc=$rc block=[$block]"
@@ -319,11 +351,11 @@ if command -v jq >/dev/null 2>&1; then
     device_menu >"$stub/dev-menu-reset-out" 2>&1
     ( save_state ) >"$stub/dev-menu-reset-save-out" 2>&1
     rc=$?
-    block="$(block_of "$target")"
+    block="$(block_of "$saved")"
     if ((rc == 0)) && grep -qF 'reset overrides for Test Mouse' "$stub/dev-menu-reset-out" &&
         ! grep -qF 'Test Mouse' <<<"$block" &&
         grep -qF 'name = "Odd \"Quote\" Mouse",' <<<"$block" &&
-        lua_ok "$target"; then
+        lua_ok "$saved"; then
         pass "device reset: the save drops the reset device's block and keeps the others"
     else
         fail "device reset: rc=$rc menu=$(tail -n1 "$stub/dev-menu-reset-out" 2>/dev/null) block=[$block]"
@@ -339,6 +371,7 @@ fi
 # so the next save drops all hl.device blocks — the goal's other explicit
 # reset. The live-apply calls go to the hyprctl stub; reset_live runs in this
 # shell because it clears the DEV_* arrays the following save renders from.
+reset_override
 cat >"$target" <<EOF
 $MANAGED_BEGIN
 hl.device({
@@ -359,8 +392,8 @@ block="$(block_of "$target")"
 if ((rc == 0)) && ((${#DEV_SENS[@]} == 0 && ${#DEV_ACCEL[@]} == 0 && ${#DEV_SCROLL[@]} == 0)); then
     ( save_state ) >"$stub/reset-live-save-out" 2>&1
     rc=$?
-    block="$(block_of "$target")"
-    if ((rc == 0)) && ! grep -qF 'hl.device' <<<"$block" && lua_ok "$target"; then
+    block="$(block_of "$saved")"
+    if ((rc == 0)) && ! grep -qF 'hl.device' <<<"$block" && lua_ok "$saved"; then
         pass "session reset: the save drops every hl.device block"
     else
         fail "session reset save: rc=$rc block=[$block]"
@@ -371,6 +404,7 @@ fi
 
 # Malformed markers — one without its pair, END before BEGIN, an indented
 # BEGIN — the save refuses and leaves the file untouched.
+reset_override
 printf '%s\n' "$MANAGED_BEGIN" >"$target"
 ( save_state ) >"$stub/begin-out" 2>&1
 rc=$?
@@ -398,6 +432,137 @@ if ((rc != 0)) && ((rc2 != 0)) && ((rc3 != 0)) && ((rc4 != 0)) &&
 else
     fail "malformed markers: rc=$rc/$rc2/$rc3/$rc4 untouched=$begin_untouched/$end_untouched/$order_untouched/$indent_untouched"
 fi
+
+# The repo base restored by reset_base has no managed block; keep-appending
+# is the default answer for the new save checks.
+TUNE_CHOICE="Keep it and append the tuner block (default)"
+
+# Opening the tuner without saving must not migrate, create an override or
+# touch live; startup only reads the winning source.
+reset_override
+reset_base
+printf '%s\n' '-- uncommitted edit' >>"$target"
+dirty="$(cat "$target")"
+printf 'live stays\n' >"$live"
+( seed_device_overrides ) >"$stub/open-no-save-out" 2>&1
+if [[ ! -e $saved && $(cat "$target") == "$dirty" &&
+    $(cat "$live") == 'live stays' ]] &&
+    [[ $(git -C "$repo" status --porcelain) != "" ]]; then
+    pass "opening without saving leaves repo, live and overrides untouched"
+else
+    fail "open without save changed state: saved=$(ls "$saved" 2>/dev/null) base=$(tail -n1 "$target") live=$(cat "$live")"
+fi
+
+# Declining migration after the write confirmation writes nothing.
+reset_override
+reset_base
+printf '%s\n' '-- uncommitted edit' >>"$target"
+dirty="$(cat "$target")"
+printf 'live before refusal\n' >"$live"
+: >"$stub/prompts"
+out="$( (export REFUSE_MIGRATE=1; save_state) 2>&1 )"
+rc=$?
+if ((rc != 0)) && [[ ! -e $saved && $(cat "$target") == "$dirty" &&
+    $(cat "$live") == 'live before refusal' ]] &&
+    [[ $out == *"not migrated"* ]] &&
+    grep -q 'Move uncommitted changes' "$stub/prompts"; then
+    pass "declined migration aborts save and leaves override, repo and live untouched"
+else
+    fail "declined migration wrote state (rc=$rc): out=$(tail -n1 <<<"$out") saved=$(ls "$saved" 2>/dev/null) live=$(cat "$live")"
+fi
+
+# A failed publish reports that the override was updated while live was not,
+# and does not offer a reload. A directory at live makes the atomic rename
+# fail after the override write succeeded.
+reset_override
+reset_base
+rm -rf "$HOME/.dill-do-ts-backup"
+rm -f -- "$live"
+mkdir -p -- "$live"
+printf 'keep\n' >"$live/sentinel"
+: >"$stub/prompts"
+out="$( save_state 2>&1 )"
+rc=$?
+if ((rc != 0)) && [[ -f $saved ]] &&
+    grep -qF -- "$MANAGED_BEGIN" "$saved" &&
+    [[ -d $live && $(cat "$live/sentinel") == keep ]] &&
+    [[ $out == *"updated, but publishing"* ]] &&
+    ! grep -q 'Reload Hyprland' "$stub/prompts"; then
+    pass "failed publish keeps live, reports the override update and skips reload"
+else
+    fail "failed publish handling wrong (rc=$rc): out=$(tail -n2 <<<"$out") live=$(ls -ld "$live") prompts=$(cat "$stub/prompts")"
+fi
+rm -rf -- "$live"
+
+# A differing live copy is backed up and warned about before publish replaces it.
+reset_override
+reset_base
+printf 'manual live edit\n' >"$live"
+rm -rf "$HOME/.dill-do-ts-backup"
+out="$( save_state 2>&1 )"
+rc=$?
+backup_hits="$(grep -rlF 'manual live edit' "$HOME/.dill-do-ts-backup" 2>/dev/null | wc -l)"
+if ((rc == 0)) && ((backup_hits > 0)) &&
+    [[ $out == *"differs from the saved configuration; backup:"* ]] &&
+    cmp -s -- "$saved" "$live"; then
+    pass "differing live copy is backed up, warned about and then replaced"
+else
+    fail "live backup handling wrong (rc=$rc, hits=$backup_hits, out=$(tail -n1 <<<"$out"), live=$(cat "$live"))"
+fi
+
+# If backing up a differing live copy fails, the override update is reported
+# and live is left untouched (no publish).
+reset_override
+reset_base
+rm -rf "$HOME/.dill-do-ts-backup"
+: >"$stub/prompts"
+printf 'live before backup failure\n' >"$live"
+out="$(
+    # shellcheck disable=SC2329 # called indirectly by save_state
+    backup_file() {
+        [[ $2 == config/hypr/input.lua ]] && return 1
+        printf 'stub backup\n'
+    }
+    save_state 2>&1
+)"
+rc=$?
+if ((rc != 0)) && [[ -f $saved ]] && grep -qF -- "$MANAGED_BEGIN" "$saved" &&
+    [[ $(cat "$live") == 'live before backup failure' ]] &&
+    [[ $out == *"updated, but backing up"* ]] &&
+    ! grep -q 'Reload Hyprland' "$stub/prompts"; then
+    pass "failed live backup keeps live, reports the override update and skips publish"
+else
+    fail "failed live backup handling wrong (rc=$rc): out=$(tail -n2 <<<"$out") live=$(cat "$live")"
+fi
+
+# backup_file must report a failed mkdir/copy instead of returning the path
+# (save_state relies on the status to abort before overwriting anything).
+rm -rf "$HOME/.dill-do-ts-backup"
+: >"$HOME/.dill-do-ts-backup"
+if ! backup_file "$target" "config/hypr/input.lua" >/dev/null 2>&1; then
+    pass "backup_file returns nonzero when the backup directory cannot be created"
+else
+    fail "backup_file reported success after a failed backup"
+fi
+rm -f "$HOME/.dill-do-ts-backup"
+
+# HyprMod shadow warning: global input keys in hyprland-gui.lua mask the
+# override; the foreign file is never edited.
+reset_override
+reset_base
+rm -rf "$HOME/.dill-do-ts-backup"
+gui="$HOME/.config/hypr/hyprland-gui.lua"
+printf 'hl.config({ input = { follow_mouse = 2 } })\n' >"$gui"
+gui_before="$(cat "$gui")"
+out="$( save_state 2>&1 )"
+rc=$?
+if ((rc == 0)) && [[ $out == *"will be masked"* ]] &&
+    [[ $(cat "$gui") == "$gui_before" ]]; then
+    pass "shadow check warns for global input keys without editing hyprland-gui.lua"
+else
+    fail "shadow warning wrong (rc=$rc): out=$(tail -n2 <<<"$out") gui=$(cat "$gui")"
+fi
+rm -f "$gui"
 
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"
 ((FAIL == 0))

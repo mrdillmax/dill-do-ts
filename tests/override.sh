@@ -64,6 +64,7 @@ reset_state() {
 }
 # Prompt stub: logs the prompt and answers from PROMPT_ANSWER.
 prompt_log="$work/prompts.log"
+# shellcheck disable=SC2329 # called indirectly by override_migrate_host_file
 tui_confirm() {
     printf '%s\n' "$*" >>"$prompt_log"
     [[ ${PROMPT_ANSWER:-no} == yes ]]
@@ -453,30 +454,69 @@ reset_state
 base="$DILL_DO_TS_DIR/hosts/desktop/input.lua"
 printf 'dirty edit\n' >"$base"
 : >"$prompt_log"
-PROMPT_ANSWER=no override_migrate_host_file input.lua >/dev/null 2>&1
-if [[ ! -e $(override_path input.lua) && $(cat "$base") == 'dirty edit' ]] && [[ -s $prompt_log ]]; then
-    pass "declining migration leaves the uncommitted hosts file untouched"
+PROMPT_ANSWER=no override_migrate_host_file input.lua >/dev/null 2>&1; rc=$?
+if ((rc != 0)) && [[ ! -e $(override_path input.lua) && $(cat "$base") == 'dirty edit' ]] && [[ -s $prompt_log ]]; then
+    pass "declining migration returns nonzero and leaves the uncommitted hosts file untouched"
 else
-    fail "declined migration changed state"
+    fail "declined migration wrong (rc=$rc): ov=$(ls "$(override_path input.lua)" 2>/dev/null) base=$(cat "$base")"
 fi
 : >"$prompt_log"
-PROMPT_ANSWER=yes override_migrate_host_file input.lua >/dev/null 2>&1
+PROMPT_ANSWER=yes override_migrate_host_file input.lua >/dev/null 2>&1; rc=$?
 ov="$(override_path input.lua)"
-if [[ $(cat "$ov") == 'dirty edit' ]] \
+if ((rc == 0)) && [[ $(cat "$ov") == 'dirty edit' ]] \
     && git -C "$DILL_DO_TS_DIR" diff --quiet HEAD -- hosts/desktop/input.lua \
     && [[ $(cat "$(override_hash_path input.lua)") == "$(digest_of "$base")" ]]; then
-    pass "accepted migration seeds the override, restores the repo file and hashes the restored base"
+    pass "accepted migration returns zero, seeds the override, restores the repo file and hashes the restored base"
 else
-    fail "migration wrong: ov=$(cat "$ov" 2>/dev/null) dirty=$(git -C "$DILL_DO_TS_DIR" status --porcelain -- hosts/desktop/input.lua) hash=$(cat "$(override_hash_path input.lua)" 2>/dev/null) base=$(digest_of "$base")"
+    fail "migration wrong (rc=$rc): ov=$(cat "$ov" 2>/dev/null) dirty=$(git -C "$DILL_DO_TS_DIR" status --porcelain -- hosts/desktop/input.lua) hash=$(cat "$(override_hash_path input.lua)" 2>/dev/null) base=$(digest_of "$base")"
 fi
 printf 'another edit\n' >"$base"
 : >"$prompt_log"
-PROMPT_ANSWER=yes override_migrate_host_file input.lua >/dev/null 2>&1
-if [[ $(cat "$ov") == 'dirty edit' ]] && [[ $(cat "$base") == 'another edit' ]] && [[ ! -s $prompt_log ]]; then
-    pass "an existing override blocks the migration checkout and is never overwritten"
+PROMPT_ANSWER=yes override_migrate_host_file input.lua >/dev/null 2>&1; rc=$?
+if ((rc != 0)) && [[ $(cat "$ov") == 'dirty edit' ]] && [[ $(cat "$base") == 'another edit' ]] && [[ ! -s $prompt_log ]]; then
+    pass "an existing override with a dirty base returns nonzero, blocks the checkout and is never overwritten"
 else
-    fail "existing override guard failed: ov=$(cat "$ov" 2>/dev/null) base=$(cat "$base") prompts=$(cat "$prompt_log")"
+    fail "existing override guard failed (rc=$rc): ov=$(cat "$ov" 2>/dev/null) base=$(cat "$base") prompts=$(cat "$prompt_log")"
 fi
+git -C "$DILL_DO_TS_DIR" checkout -q HEAD -- hosts/desktop/input.lua
+: >"$prompt_log"
+override_migrate_host_file input.lua >/dev/null 2>&1; rc=$?
+if ((rc == 0)) && [[ $(cat "$ov") == 'dirty edit' ]] && [[ ! -s $prompt_log ]]; then
+    pass "an existing override with a clean base returns zero without prompting"
+else
+    fail "existing override clean-base guard failed (rc=$rc): ov=$(cat "$ov" 2>/dev/null) prompts=$(cat "$prompt_log")"
+fi
+rm -f "$(override_path input.lua)" "$(override_hash_path input.lua)"
+printf 'no prompt dirty\n' >"$base"
+saved_tui_confirm="$(declare -f tui_confirm)"
+unset -f tui_confirm
+out="$(override_migrate_host_file input.lua 2>&1)"; rc=$?
+eval "$saved_tui_confirm"
+if ((rc != 0)) && [[ ! -e $(override_path input.lua) ]] \
+    && [[ $(cat "$base") == 'no prompt dirty' ]] \
+    && [[ $out == *"no confirmation prompt available"* ]]; then
+    pass "migration without a confirmation prompt returns nonzero and leaves the dirty base untouched"
+else
+    fail "missing-prompt migration wrong (rc=$rc): out=$(tail -n1 <<<"$out") base=$(cat "$base") ov=$(ls "$(override_path input.lua)" 2>/dev/null)"
+fi
+mkdir -p "$(override_dir)"
+: >"$prompt_log"
+# shellcheck disable=SC2329 # race simulation: the override appears mid-prompt
+tui_confirm() {
+    printf '%s\n' "$*" >>"$prompt_log"
+    printf 'race override\n' >"$(override_path input.lua)"
+    return 0
+}
+out="$(override_migrate_host_file input.lua 2>&1)"; rc=$?
+eval "$saved_tui_confirm"
+if ((rc != 0)) && [[ $(cat "$(override_path input.lua)") == 'race override' ]] \
+    && [[ $(cat "$base") == 'no prompt dirty' ]] \
+    && [[ $out == *"gained an override"* ]]; then
+    pass "an override appearing mid-prompt returns nonzero and is left untouched"
+else
+    fail "mid-prompt override race wrong (rc=$rc): out=$(tail -n1 <<<"$out") ov=$(cat "$(override_path input.lua)" 2>/dev/null) base=$(cat "$base")"
+fi
+rm -f "$(override_path input.lua)" "$(override_hash_path input.lua)"
 git -C "$DILL_DO_TS_DIR" checkout -q HEAD -- hosts/desktop/input.lua
 printf 'untracked\n' >"$DILL_DO_TS_DIR/hosts/desktop/migrate-me.conf"
 out="$(override_migrate_host_file migrate-me.conf 2>&1)"; rc=$?
@@ -506,11 +546,14 @@ mkdir -p "$dry/state2/dill-do-ts/overrides"
 printf 'DOCK_LAYOUT=ask\n' >"$dry/state2/dill-do-ts/overrides/monitor-profiles.conf"
 printf '%s\n' "$(digest_of "$ROOT/hosts/desktop/monitor-profiles.conf")" \
     >"$dry/state2/dill-do-ts/overrides/monitor-profiles.conf.base-sha256"
+printf 'hl.config({ input = { sensitivity = -0.25 } })\n' \
+    >"$dry/state2/dill-do-ts/overrides/input.lua"
 out="$(install_dry_run_exec "$dry" "$ROOT" "$dry/state2" HOST_NAME=desktop 2>&1)"
-if [[ $out == *"override source: monitor-profiles.conf <- $dry/state2/dill-do-ts/overrides/monitor-profiles.conf"* ]]; then
+if [[ $out == *"override source: monitor-profiles.conf <- $dry/state2/dill-do-ts/overrides/monitor-profiles.conf"* ]] \
+    && [[ $out == *"override source: input.lua <- $dry/state2/dill-do-ts/overrides/input.lua"* ]]; then
     pass "install --dry-run shows the override path as the winning source"
 else
-    fail "dry-run override listing wrong: $(grep 'monitor-profiles.conf' <<<"$out" | head -2)"
+    fail "dry-run override listing wrong: $(grep 'monitor-profiles.conf\|input.lua' <<<"$out" | head -3)"
 fi
 
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"
