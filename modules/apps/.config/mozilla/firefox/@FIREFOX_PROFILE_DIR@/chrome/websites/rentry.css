@@ -1,0 +1,66 @@
+@-moz-document domain("rentry.org") {
+    body {
+        background-color: var(--md-background) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    .entry-text,
+    .entry-text p,
+    .entry-text h1,
+    .entry-text h2,
+    .entry-text h3,
+    .entry-text h4,
+    .entry-text h5,
+    .entry-text h6,
+    .entry-text li {
+        color: var(--md-on_surface) !important;
+    }
+
+    .entry-text a,
+    .headerlink {
+        color: var(--md-primary) !important;
+    }
+
+    .entry-text blockquote {
+        border-color: var(--md-outline_variant) !important;
+        color: var(--md-on_surface_variant) !important;
+    }
+
+    .entry-text pre,
+    .entry-text code {
+        background-color: var(--md-surface_container_low) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    .entry-text table {
+        border-color: var(--md-outline_variant) !important;
+    }
+
+    .admonition,
+    .warning-container,
+    .warning-inner-container {
+        background-color: var(--md-surface_container_low) !important;
+        border-color: var(--md-outline_variant) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    .admonition-title {
+        color: var(--md-primary) !important;
+    }
+
+    .btn.btn-light {
+        background-color: var(--md-surface_container_high) !important;
+        border-color: var(--md-outline_variant) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    .dropdown-content {
+        background-color: var(--md-surface_container) !important;
+        border-color: var(--md-outline_variant) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    .render-metadata {
+        color: var(--md-on_surface_variant) !important;
+    }
+}

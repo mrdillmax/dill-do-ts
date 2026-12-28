@@ -54,10 +54,16 @@ Profile prefs, policies and about:config details stay in Mozilla docs.
 
 ## chrome CSS layer
 
-- `chrome/userContent.css` is the entry point; it imports:
+- `chrome/userContent.css` is the entry point; it imports all stylesheets
+  directly from `userContent.css.in` (with all `@import`s first):
   `[repo userContent.css.in | 2026-12-28]`
-  - `colors.css` — matugen-generated palette variables;
-  - `websites/github.css`, `websites/youtube.css` — per-site restyling.
+  - `colors.css` — matugen-generated `--md-*` palette variables and
+    `--md-scheme`;
+  - `websites/_base.css` — exact-host baseline (`color-scheme`,
+    `accent-color`, scrollbar and selection colors);
+  - `websites/*.css` — per-site restyling. Website files must not contain
+    `@import`: Firefox does not load imports nested inside symlinked files
+    outside the profile.
 - `userContent.css` is rendered to a **real file** in the profile rather than
   symlinked there. Firefox does not load relative `@import`s from a symlinked
   `userContent.css` whose target lies outside the profile (verified headless
@@ -65,15 +71,20 @@ Profile prefs, policies and about:config details stay in Mozilla docs.
   but imports resolved nowhere and yielded the default page colors). The
   `websites/*.css` files stay symlinked: an import from the real
   `userContent.css` into a profile-local symlink does load.
-- `templates/firefox-colors.css` emits, for **every** palette color,
-  two custom properties inside `:root`:
-  `--<name>: <hex>` and `--<name>_rgb: <r> <g> <b>` (matugen loops over
-  `colors`; `_rgb` uses `.red .green .blue` filters for
-  `rgb()`/`color-mix()`-style use). `[repo templates/firefox-colors.css
-  | 2026-12-17]`
+- `templates/firefox-colors.css` emits `--md-scheme: dark|light` and,
+  for **every** palette color, three custom properties inside `:root`:
+  `--md-<name>: <hex>`, `--md-<name>_rgb: <r> <g> <b>`, and
+  `--md-<name>_rgb_comma: <r>, <g>, <b>` (matugen loops over `colors`;
+  the channel forms use `.red .green .blue` filters for space-separated
+  CSS Color 4 syntax and legacy comma `rgb()`/`rgba()` call sites such as
+  Google's `--gm3-sys-color-*-rgb` tokens). The `--md-` prefix keeps the palette
+  from colliding with site variables; `{{mode}}` is lowercase in
+  matugen 4.2.0. `[repo templates/firefox-colors.css + matugen.md |
+  2026-12-28]`
 - The website files use `@-moz-document domain(...)` blocks mapping
-  site variables to `var(--background)`-style palette vars. `[repo
-  chrome/websites/*.css | 2026-12-17]`
+  site variables to `var(--md-*)` palette vars, with `!important` on
+  every user-origin override. `[repo chrome/websites/*.css |
+  2026-12-28]`
 - No post_hook on the firefox template — Firefox picks up CSS changes
   on next page load/restart. `[repo matugen config.toml.in | 2026-12-17]`
 - The `.in` tail makes `install_module_files` render the file with

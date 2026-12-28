@@ -1,0 +1,177 @@
+/* Google services. Gmail and Classroom are intentionally baseline-only:
+   their app shells are login-walled and not verified. */
+
+@-moz-document domain("translate.google.com"),
+    domain("gemini.google.com"),
+    domain("notebook.google.com"),
+    domain("notebooklm.google.com"),
+    domain("aistudio.google.com") {
+    :root {
+        --gm3-sys-color-background: var(--md-background) !important;
+        --gm3-sys-color-background-rgb: var(--md-background_rgb_comma) !important;
+        --gm3-sys-color-surface: var(--md-surface) !important;
+        --gm3-sys-color-surface-rgb: var(--md-surface_rgb_comma) !important;
+        --gm3-sys-color-surface-container: var(--md-surface_container) !important;
+        --gm3-sys-color-surface-container-rgb: var(--md-surface_container_rgb_comma) !important;
+        --gm3-sys-color-surface-container-low: var(--md-surface_container_low) !important;
+        --gm3-sys-color-surface-container-low-rgb: var(--md-surface_container_low_rgb_comma) !important;
+        --gm3-sys-color-surface-container-high: var(--md-surface_container_high) !important;
+        --gm3-sys-color-surface-container-high-rgb: var(--md-surface_container_high_rgb_comma) !important;
+        --gm3-sys-color-on-surface: var(--md-on_surface) !important;
+        --gm3-sys-color-on-surface-rgb: var(--md-on_surface_rgb_comma) !important;
+        --gm3-sys-color-on-surface-variant: var(--md-on_surface_variant) !important;
+        --gm3-sys-color-on-surface-variant-rgb: var(--md-on_surface_variant_rgb_comma) !important;
+        --gm3-sys-color-outline: var(--md-outline) !important;
+        --gm3-sys-color-outline-rgb: var(--md-outline_rgb_comma) !important;
+        --gm3-sys-color-outline-variant: var(--md-outline_variant) !important;
+        --gm3-sys-color-outline-variant-rgb: var(--md-outline_variant_rgb_comma) !important;
+        --gm3-sys-color-primary: var(--md-primary) !important;
+        --gm3-sys-color-primary-rgb: var(--md-primary_rgb_comma) !important;
+        --gm3-sys-color-on-primary: var(--md-on_primary) !important;
+        --gm3-sys-color-on-primary-rgb: var(--md-on_primary_rgb_comma) !important;
+        --gm3-sys-color-primary-container: var(--md-primary_container) !important;
+        --gm3-sys-color-primary-container-rgb: var(--md-primary_container_rgb_comma) !important;
+        --gm3-sys-color-on-primary-container: var(--md-on_primary_container) !important;
+        --gm3-sys-color-on-primary-container-rgb: var(--md-on_primary_container_rgb_comma) !important;
+        --gm3-sys-color-secondary: var(--md-secondary) !important;
+        --gm3-sys-color-secondary-rgb: var(--md-secondary_rgb_comma) !important;
+        --gm3-sys-color-tertiary: var(--md-tertiary) !important;
+        --gm3-sys-color-tertiary-rgb: var(--md-tertiary_rgb_comma) !important;
+        --gm3-sys-color-error: var(--md-error) !important;
+        --gm3-sys-color-error-rgb: var(--md-error_rgb_comma) !important;
+    }
+}
+
+@-moz-document domain("translate.google.com") {
+    html,
+    body#yDmH0d {
+        background-color: var(--md-background) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    textarea.er8xn,
+    input.yFQBKb,
+    input.ZdLswd {
+        background-color: var(--md-surface_container) !important;
+        border-color: var(--md-outline_variant) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    a[href] {
+        color: var(--md-primary) !important;
+    }
+
+    button.VfPpkd-LgbsSe {
+        color: var(--md-primary) !important;
+    }
+}
+
+@-moz-document domain("gemini.google.com") {
+    :root {
+        --gem-sys-color--surface: var(--md-surface) !important;
+        --gem-sys-color--surface-bright: var(--md-surface_bright) !important;
+        --gem-sys-color--surface-container: var(--md-surface_container) !important;
+        --gem-sys-color--surface-container-low: var(--md-surface_container_low) !important;
+        --gem-sys-color--surface-container-high: var(--md-surface_container_high) !important;
+        --gem-sys-color--surface-container-highest: var(--md-surface_container_highest) !important;
+        --gem-sys-color--surface-container-lowest: var(--md-surface_container_lowest) !important;
+        --gem-sys-color--surface-variant: var(--md-surface_variant) !important;
+        --gem-sys-color--surface-dim: var(--md-surface_dim) !important;
+        --gem-sys-color--on-surface: var(--md-on_surface) !important;
+        --gem-sys-color--on-surface-variant: var(--md-on_surface_variant) !important;
+        --gem-sys-color--on-surface-low: var(--md-on_surface_variant) !important;
+        --gem-sys-color--outline: var(--md-outline) !important;
+        --gem-sys-color--outline-variant: var(--md-outline_variant) !important;
+        --gem-sys-color--primary: var(--md-primary) !important;
+        --gem-sys-color--on-primary: var(--md-on_primary) !important;
+        --gem-sys-color--primary-container: var(--md-primary_container) !important;
+        --gem-sys-color--on-primary-container: var(--md-on_primary_container) !important;
+        --gem-sys-color--secondary: var(--md-secondary) !important;
+        --gem-sys-color--tertiary: var(--md-tertiary) !important;
+        --gem-sys-color--error: var(--md-error) !important;
+
+        --lumi-sys-color--surface-background: var(--md-background) !important;
+        --lumi-sys-color--code-background: var(--md-surface_container_low) !important;
+        --lumi-sys-color--code-primary-text: var(--md-on_surface) !important;
+    }
+
+    html,
+    body {
+        background-color: var(--md-background) !important;
+        color: var(--md-on_surface) !important;
+    }
+}
+
+@-moz-document domain("notebook.google.com"),
+    domain("notebooklm.google.com") {
+    :root {
+        --nb-sys-color--surface: var(--md-surface) !important;
+        --nb-sys-color--surface-background: var(--md-background) !important;
+        --nb-sys-color--surface-bright: var(--md-surface_bright) !important;
+        --nb-sys-color--surface-dim: var(--md-surface_dim) !important;
+        --nb-sys-color--surface-accent: var(--md-surface_container) !important;
+        --nb-sys-color--on-surface: var(--md-on_surface) !important;
+        --nb-sys-color--on-surface-low: var(--md-on_surface_variant) !important;
+        --nb-sys-color--on-surface-variant: var(--md-on_surface_variant) !important;
+        --nb-sys-color--error: var(--md-error) !important;
+        --nb-sys-color--error-container: var(--md-error_container) !important;
+        --nb-sys-color--code-background: var(--md-surface_container_low) !important;
+        --nb-sys-color--code-primary-text: var(--md-on_surface) !important;
+
+        --ski-color-background: var(--md-background) !important;
+        --ski-color-on-surface: var(--md-on_surface) !important;
+        --ski-color-on-surface-variant: var(--md-on_surface_variant) !important;
+        --ski-color-primary: var(--md-primary) !important;
+        --ski-color-error: var(--md-error) !important;
+
+        --md-sys-color-surface: var(--md-surface) !important;
+        --md-sys-color-surface-container: var(--md-surface_container) !important;
+        --md-sys-color-on-surface: var(--md-on_surface) !important;
+        --md-sys-color-on-surface-variant: var(--md-on_surface_variant) !important;
+        --md-sys-color-outline: var(--md-outline) !important;
+        --md-sys-color-outline-variant: var(--md-outline_variant) !important;
+        --md-sys-color-primary: var(--md-primary) !important;
+        --md-sys-color-on-primary: var(--md-on_primary) !important;
+        --md-sys-color-primary-container: var(--md-primary_container) !important;
+        --md-sys-color-on-primary-container: var(--md-on_primary_container) !important;
+        --md-sys-color-error: var(--md-error) !important;
+    }
+
+    html,
+    body,
+    .landing-page.luminous-ui {
+        background-color: var(--md-background) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    .landing-header {
+        background-color: var(--md-surface_container) !important;
+        border-color: var(--md-outline_variant) !important;
+    }
+
+    .landing-header-signin {
+        color: var(--md-primary) !important;
+    }
+
+    .landing-footer-link {
+        color: var(--md-on_surface_variant) !important;
+    }
+
+    .landing-feature-card {
+        background-color: var(--md-surface_container) !important;
+        border-color: var(--md-outline_variant) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    .landing-cta-btn.landing-cta-primary {
+        background-color: var(--md-primary) !important;
+        border-color: var(--md-primary) !important;
+        color: var(--md-on_primary) !important;
+    }
+
+    .landing-cta-btn.landing-cta-secondary {
+        background-color: var(--md-surface_container_high) !important;
+        border-color: var(--md-outline_variant) !important;
+        color: var(--md-on_surface) !important;
+    }
+}

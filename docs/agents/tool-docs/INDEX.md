@@ -118,7 +118,7 @@ signal: re-verify before trusting it.
 | dolphinrc keys: `MenuBar=Disabled`, `ShowFullPath`, `warnAboutRisksBeforeActingAsAdmin`, `[PreviewSettings] Plugins`, `[Search] What=FileContents`, `ColorScheme=Matugen`, KConfig groups | `dolphin.md` |
 | fastfetch config.jsonc (`$schema`, logo/display color maps), 16-module list, matugen as the single config writer, `--list-modules`, `fastfetch -c` | `fastfetch.md` |
 | mpv `include=~~/` semantics, matugen OSD/subtitle colors (`osd-color`, `osd-back-color`, `osd-border-color`, `sub-color`, `sub-border-color` + aliases), no reload hook | `mpv.md` |
-| Firefox `toolkit.legacyUserProfileCustomizations.stylesheets` (default false), profile discovery (lib/firefox.sh roots), chrome/userContent.css imports, matugen `--<name>`/`--<name>_rgb` vars, dropped template block | `firefox.md` |
+| Firefox `toolkit.legacyUserProfileCustomizations.stylesheets` (default false), profile discovery (lib/firefox.sh roots), chrome/userContent.css imports, matugen `--md-*` palette vars (`_rgb`/`_rgb_comma` channels), dropped template block | `firefox.md` |
 | vesktop settings.json shape (useQuickCss, enabledThemes, themeLinks, plugins), theme folder `~/.config/vesktop/themes/`, midnight/system24 matugen templates, telegram-palette misattribution fix | `vesktop.md` |
 | spicetify config-xpui.ini sections ([Setting]/[Preprocesses]/[AdditionalOptions]/[Backup] version vs with), `apply -n`/`--no-restart`, Sleek `--spice-*` + color.ini pipeline, pinned installer 2.46.7, skipped `spicetify config` | `spicetify.md` |
 | psd.conf keys (USE_SUSPSYNC needs gdbus, USE_BACKUPS, BROWSERS), symlinked-profile refusal, psd.service + psd-resync timer, ramcache vmtouch warming (MemAvailable cap, `run --` wrapper) | `psd.md` |

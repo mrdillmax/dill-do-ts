@@ -1,0 +1,3 @@
+/* www.protondb.com renders its UI client-side with MUI CSS-in-JS; static
+   HTML only exposes the empty #root and no stable palette tokens, so only
+   the shared baseline in _base.css applies. */

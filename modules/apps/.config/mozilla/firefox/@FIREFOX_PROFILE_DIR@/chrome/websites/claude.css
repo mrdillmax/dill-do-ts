@@ -1,0 +1,3 @@
+/* claude.ai serves a Cloudflare challenge to non-browser clients and its
+   app shell is login-gated; no stable tokens or DOM were verified, so only
+   the shared baseline in _base.css applies. */

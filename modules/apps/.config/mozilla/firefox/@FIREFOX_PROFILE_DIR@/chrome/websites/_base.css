@@ -1,0 +1,34 @@
+@-moz-document domain("translate.google.com"),
+    domain("classroom.google.com"),
+    domain("mail.google.com"),
+    domain("gemini.google.com"),
+    domain("notebooklm.google.com"),
+    domain("notebook.google.com"),
+    domain("aistudio.google.com"),
+    domain("www.aliexpress.com"),
+    domain("aliexpress.com"),
+    domain("www.songsterr.com"),
+    domain("songsterr.com"),
+    domain("claude.ai"),
+    domain("www.protondb.com"),
+    domain("rutracker.org"),
+    domain("rentry.org"),
+    domain("online-fix.me"),
+    domain("ankergames.net"),
+    domain("www.dtek-krem.com.ua"),
+    domain("dtek-krem.com.ua"),
+    domain("auth.kpi.ua"),
+    domain("ecampus.kpi.ua"),
+    domain("my.kpi.ua"),
+    domain("do.ipo.kpi.ua") {
+    :root {
+        color-scheme: var(--md-scheme) !important;
+        accent-color: var(--md-primary, AccentColor) !important;
+        scrollbar-color: var(--md-outline, auto) transparent !important;
+    }
+
+    ::selection {
+        background-color: var(--md-primary_container, Highlight) !important;
+        color: var(--md-on_primary_container, HighlightText) !important;
+    }
+}

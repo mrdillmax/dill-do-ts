@@ -1,0 +1,10 @@
+@-moz-document domain("ankergames.net") {
+    /* Tailwind v4 tokens exposed by the site; map only semantic theme colors. */
+    :root,
+    :root.dark {
+        --theme-color: var(--md-primary) !important;
+        --primary-color: var(--md-primary) !important;
+        --primary-fill: var(--md-primary) !important;
+        --livewire-progress-bar-color: var(--md-primary) !important;
+    }
+}

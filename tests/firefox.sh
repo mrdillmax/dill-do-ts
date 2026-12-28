@@ -78,5 +78,14 @@ else
     fail "userContent.css must be shipped as userContent.css.in, not linked"
 fi
 
+# 7. Website CSS files are imported directly from the real profile
+# userContent.css; nested @import inside a symlinked website file does not
+# load in Firefox.
+if ! grep -rn '@import' "$chrome_src/websites" >/dev/null 2>&1; then
+    pass "website CSS files contain no @import"
+else
+    fail "nested @import found under chrome/websites/"
+fi
+
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"
 ((FAIL == 0))

@@ -1,0 +1,183 @@
+/* KPI portals. auth/ecampus use Tailwind/shadcn HSL-triple tokens that
+   cannot be remapped from hex palette vars without breaking hsl(var(--x)),
+   so they only get tag-level overrides and actual-color tokens. my.kpi.ua
+   and do.ipo.kpi.ua expose regular color tokens. */
+
+@-moz-document domain("auth.kpi.ua"),
+    domain("ecampus.kpi.ua") {
+    html,
+    body {
+        background-color: var(--md-background) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    a {
+        color: var(--md-primary) !important;
+    }
+
+    :root {
+        --background-color: var(--md-background) !important;
+    }
+}
+
+@-moz-document domain("my.kpi.ua") {
+    :root {
+        --ui-bg-main: var(--md-background) !important;
+        --ui-bg-page: var(--md-background) !important;
+        --ui-bg-card: var(--md-surface_container) !important;
+        --ui-bg-soft: var(--md-surface_container_low) !important;
+        --ui-bg-soft-2: var(--md-surface_container_high) !important;
+        --ui-bg-table-head: var(--md-surface_container_high) !important;
+
+        --ui-border-200: var(--md-outline_variant) !important;
+        --ui-border-300: var(--md-outline_variant) !important;
+        --ui-border-400: var(--md-outline) !important;
+
+        --ui-brand-100: var(--md-primary_container) !important;
+        --ui-brand-600: var(--md-primary) !important;
+        --ui-brand-700: var(--md-primary_fixed_dim) !important;
+
+        --ui-btn-blue: var(--md-primary) !important;
+        --ui-btn-blue-hover: var(--md-primary_fixed_dim) !important;
+        --ui-btn-blue-pressed: var(--md-primary_fixed) !important;
+        --ui-btn-blue-soft: var(--md-primary_container) !important;
+
+        --ui-neutral-50: var(--md-surface_container_lowest) !important;
+        --ui-neutral-300: var(--md-outline_variant) !important;
+        --ui-neutral-400: var(--md-outline) !important;
+        --ui-neutral-600: var(--md-on_surface_variant) !important;
+        --ui-neutral-700: var(--md-on_surface) !important;
+        --ui-neutral-900: var(--md-on_surface) !important;
+
+        --ui-text-strong: var(--md-on_surface) !important;
+        --ui-text-500: var(--md-on_surface_variant) !important;
+
+        --ui-status-success: var(--md-tertiary) !important;
+        --ui-status-warning: var(--md-secondary) !important;
+        --ui-status-danger: var(--md-error) !important;
+
+        --auth-accent: var(--md-primary) !important;
+        --auth-accent-dark: var(--md-primary_fixed_dim) !important;
+        --auth-accent-hover: var(--md-primary_fixed) !important;
+        --auth-accent-soft: var(--md-primary_container) !important;
+        --auth-border: var(--md-outline_variant) !important;
+        --auth-ink: var(--md-on_surface) !important;
+        --auth-muted: var(--md-on_surface_variant) !important;
+    }
+
+    body,
+    .auth-body,
+    .auth-page,
+    .auth-main {
+        background-color: var(--md-background) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    .auth-header,
+    .auth-footer {
+        background-color: var(--md-surface_container) !important;
+        border-color: var(--md-outline_variant) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    .auth-panel {
+        background-color: var(--md-surface_container) !important;
+        border-color: var(--md-outline_variant) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    .auth-panel-title,
+    .auth-panel-subtitle,
+    .auth-form,
+    .login-recovery-link,
+    .login-support-link,
+    .login-kpi-id,
+    .login-divider {
+        color: var(--md-on_surface) !important;
+    }
+
+    .form-control,
+    #login-form-login,
+    #login-form-password {
+        background-color: var(--md-surface_container_high) !important;
+        border-color: var(--md-outline_variant) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    .btn-primary,
+    .auth-submit {
+        background-color: var(--md-primary) !important;
+        border-color: var(--md-primary) !important;
+        color: var(--md-on_primary) !important;
+    }
+
+    .invalid-feedback {
+        color: var(--md-error) !important;
+    }
+}
+
+@-moz-document domain("do.ipo.kpi.ua") {
+    :root {
+        --primary: var(--md-primary) !important;
+        --secondary: var(--md-outline_variant) !important;
+    }
+
+    body#page-login-index,
+    #page,
+    #page-wrapper,
+    #region-main,
+    #region-main-box,
+    #maincontent {
+        background-color: var(--md-background) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    a {
+        color: var(--md-primary) !important;
+    }
+
+    .login-container,
+    .login-wrapper,
+    .login-form {
+        background-color: var(--md-surface_container) !important;
+        border-color: var(--md-outline_variant) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    .login-heading,
+    .login-divider,
+    .login-languagemenu {
+        color: var(--md-on_surface) !important;
+    }
+
+    .login-form-username input,
+    .login-form-password input,
+    #username,
+    #password {
+        background-color: var(--md-surface_container_high) !important;
+        border-color: var(--md-outline_variant) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    #loginbtn {
+        background-color: var(--md-primary) !important;
+        border-color: var(--md-primary) !important;
+        color: var(--md-on_primary) !important;
+    }
+
+    #loginguestbtn {
+        background-color: var(--md-surface_container_high) !important;
+        border-color: var(--md-outline_variant) !important;
+        color: var(--md-on_surface) !important;
+    }
+
+    .footer-content-popover,
+    .footer-section,
+    .footer-support-link,
+    .dropdown-item,
+    .navbar {
+        background-color: var(--md-surface_container) !important;
+        border-color: var(--md-outline_variant) !important;
+        color: var(--md-on_surface) !important;
+    }
+}

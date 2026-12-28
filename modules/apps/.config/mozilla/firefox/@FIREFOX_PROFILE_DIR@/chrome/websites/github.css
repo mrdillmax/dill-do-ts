@@ -1,60 +1,60 @@
 @-moz-document domain("github.com") {
     :root {
-        --bgColor-default: var(--background) !important;
-        --bgColor-muted: var(--surface_container_low) !important;
-        --bgColor-inset: var(--surface_container_lowest) !important;
-        --bgColor-emphasis: var(--surface_bright) !important;
+        --bgColor-default: var(--md-background) !important;
+        --bgColor-muted: var(--md-surface_container_low) !important;
+        --bgColor-inset: var(--md-surface_container_lowest) !important;
+        --bgColor-emphasis: var(--md-surface_bright) !important;
 
         /* Borders */
-        --borderColor-default: var(--outline_variant) !important;
-        --borderColor-muted: var(--outline_variant) !important;
-        --borderColor-emphasis: var(--outline) !important;
+        --borderColor-default: var(--md-outline_variant) !important;
+        --borderColor-muted: var(--md-outline_variant) !important;
+        --borderColor-emphasis: var(--md-outline) !important;
 
         /* Text Colors */
-        --fgColor-default: var(--on_surface) !important;
-        --fgColor-muted: var(--on_surface_variant) !important;
-        --fgColor-accent: var(--primary) !important;
+        --fgColor-default: var(--md-on_surface) !important;
+        --fgColor-muted: var(--md-on_surface_variant) !important;
+        --fgColor-accent: var(--md-primary) !important;
 
         /* Buttons */
-        --button-primary-bgColor-rest: var(--primary) !important;
-        --button-primary-fgColor-rest: var(--on_primary) !important;
-        --button-primary-bgColor-hover: var(--primary_fixed_dim) !important;
-        --button-primary-bgColor-active: var(--primary_fixed) !important;
-        --button-primary-borderColor-rest: var(--outline_variant) !important;
+        --button-primary-bgColor-rest: var(--md-primary) !important;
+        --button-primary-fgColor-rest: var(--md-on_primary) !important;
+        --button-primary-bgColor-hover: var(--md-primary_fixed_dim) !important;
+        --button-primary-bgColor-active: var(--md-primary_fixed) !important;
+        --button-primary-borderColor-rest: var(--md-outline_variant) !important;
 
-        --button-default-bgColor-rest: var(--surface_container_high) !important;
-        --button-default-fgColor-rest: var(--on_surface) !important;
-        --button-default-bgColor-hover: var(--surface_bright) !important;
-        --buttonCounter-default-bgColor-rest: var(--surface_container_highest) !important;
+        --button-default-bgColor-rest: var(--md-surface_container_high) !important;
+        --button-default-fgColor-rest: var(--md-on_surface) !important;
+        --button-default-bgColor-hover: var(--md-surface_bright) !important;
+        --buttonCounter-default-bgColor-rest: var(--md-surface_container_highest) !important;
 
-        --bgColor-accent-emphasis: var(--primary) !important;
-        --borderColor-accent-emphasis: var(--primary) !important;
-        --bgColor-accent-muted: var(--primary_container) !important;
-        --borderColor-accent-muted: var(--primary_container) !important;
+        --bgColor-accent-emphasis: var(--md-primary) !important;
+        --borderColor-accent-emphasis: var(--md-primary) !important;
+        --bgColor-accent-muted: var(--md-primary_container) !important;
+        --borderColor-accent-muted: var(--md-primary_container) !important;
 
         /* Looks kinda bad in issues but here if you want it */
-        /* --bgColor-success-emphasis: var(--tertiary) !important; */
-        /* --fgColor-success: var(--tertiary) !important; */
+        /* --bgColor-success-emphasis: var(--md-tertiary) !important; */
+        /* --fgColor-success: var(--md-tertiary) !important; */
 
-        --bgColor-danger-emphasis: var(--error) !important;
-        --fgColor-danger: var(--error) !important;
-        --button-danger-fgColor-rest: var(--error) !important;
-        --button-danger-bgColor-hover: var(--error_container) !important;
+        --bgColor-danger-emphasis: var(--md-error) !important;
+        --fgColor-danger: var(--md-error) !important;
+        --button-danger-fgColor-rest: var(--md-error) !important;
+        --button-danger-bgColor-hover: var(--md-error_container) !important;
 
-        --bgColor-attention-emphasis: var(--secondary) !important;
-        --borderColor-attention-muted: var(--secondary_container) !important;
+        --bgColor-attention-emphasis: var(--md-secondary) !important;
+        --borderColor-attention-muted: var(--md-secondary_container) !important;
 
-        --control-checked-bgColor-rest: var(--primary) !important;
-        --control-checked-bgColor-hover: var(--primary_fixed_dim) !important;
-        --control-checked-bgColor-active: var(--primary_fixed) !important;
+        --control-checked-bgColor-rest: var(--md-primary) !important;
+        --control-checked-bgColor-hover: var(--md-primary_fixed_dim) !important;
+        --control-checked-bgColor-active: var(--md-primary_fixed) !important;
 
         /* Star button */
-        --button-star-iconColor: var(--primary) !important;
+        --button-star-iconColor: var(--md-primary) !important;
 
         /* Hovered button color */
-        --control-bgColor-active: var(--surface_container_highest) !important;
+        --control-bgColor-active: var(--md-surface_container_highest) !important;
 
         /* Profile popout color */
-        --overlay-bgColor: var(--surface_container) !important;
+        --overlay-bgColor: var(--md-surface_container) !important;
     }
 }

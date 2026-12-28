@@ -1,0 +1,3 @@
+/* www.songsterr.com answers non-browser clients with a 429 anti-bot page
+   whose variables are not the app's; the notation renderer is left alone.
+   Only the shared baseline in _base.css applies pending verification. */
