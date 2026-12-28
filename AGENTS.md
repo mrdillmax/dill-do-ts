@@ -27,10 +27,11 @@ Work one task at a time; keep each thought to one question, one decision,
 and the immediate next tool call (or small batch). Wait for tool output
 before planning later steps or drafting file contents.
 
-Before starting a subtask (not per individual command), output one brief
-Ukrainian line (5–8 words) in the same turn as your tool call saying what
-you are doing, and keep going. Speak longer only for interview/plan
-pauses, blockers, or the final report.
+When starting a task, first write 2–3 short Ukrainian sentences saying what
+the task is about and what it changes. Before starting a subtask (not per
+individual command), output one brief Ukrainian line (5–8 words) in the same
+turn as your tool call saying what you are doing, and keep going. Speak
+longer only for interview/plan pauses, blockers, or the final report.
 
 ## Worktrees
 
