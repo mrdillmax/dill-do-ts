@@ -82,6 +82,21 @@ state file `managed.tsv`, which drives restore and uninstall. Nothing uses
 `stow --adopt`, and `--dry-run` stops after the prepass (see the [installer
 safety model](adr/0008-installer-safety-model.md)).
 
+### User overlay hook
+
+Hyprland's configuration is a Lua orchestrator (`modules/hypr/.config/hypr/hyprland.lua`)
+that loads its section files in order and ends with window rules. The last
+block loads the HyprMod user overlay `~/.config/hypr/hyprland-gui.lua` when it
+exists, so user changes outrank every base fragment while untouched options
+keep following the repo (see the [user overlay
+ADR](adr/0010-hyprmod-user-overlay.md)). That block is an `io.open` existence
+guard followed by a bare literal `require("hyprland-gui")`, not a wrapper such
+as `pcall(dofile, …)`: HyprMod's first-run setup and Hyprland's autoreload
+recognise the literal require form, and a wrapper would make HyprMod write its
+own include through the stow symlink — replacing the symlink with a regular
+file. Overlay errors are not swallowed; a broken overlay fails the reload, and
+renaming the file recovers.
+
 ## Host and GPU profiles
 
 The install base is universal; two detections tailor it per machine (see the

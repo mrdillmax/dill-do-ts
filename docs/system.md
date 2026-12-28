@@ -89,6 +89,48 @@ it reads.
   validates every argument before it calls hdparm (see
   [ADR 0001](adr/0001-hdd-power-privilege-boundary.md)).
 
+## User overlay
+
+HyprMod (`hyprmod`) is a GTK settings app for Hyprland. Its changes live in a
+user overlay file, `~/.config/hypr/hyprland-gui.lua`, outside the repository.
+The overlay loads after every dotfiles base file, so a setting changed in
+HyprMod wins over the repo config and survives `./install.sh` and `git pull`.
+HyprMod saves only the keys you change, so options you never touched keep
+following the repo. The control center opens HyprMod and keeps only read-only
+keybind diagnostics (its broken-bind check flags a combo bound more than once
+across the base config and the overlay).
+
+Precedence, lowest to highest:
+
+1. dotfiles base: the module config files linked into `~/.config`
+2. user overlay: `~/.config/hypr/hyprland-gui.lua`
+3. runtime scripts and event callbacks
+
+Recovery: overlay errors are not swallowed. If a change breaks the config,
+rename the file and reload Hyprland:
+
+```sh
+mv ~/.config/hypr/hyprland-gui.lua ~/.config/hypr/hyprland-gui.lua.bak
+hyprctl reload
+```
+
+The base config loads without the overlay.
+
+Caveats:
+
+- The overlay is outside git: there is no backup, and deleting the file loses
+  your changes.
+- HyprMod auto-saves after 800 ms, so an experiment becomes permanent at once.
+- Applying a HyprMod profile replaces the whole managed file, binds included.
+- Restart HyprMod after `./install.sh` or `git pull` so it sees the current
+  base binds.
+- Binds stack in Hyprland. HyprMod writes an unbind before each replacement
+  bind, and unbind removes that combo from every submap.
+- Window-rule last-wins is partial: opacity overrides cleanly, `no_blur` and
+  static effects do not.
+- HyprMod owns the cursor setting and takes precedence over nwg-look's cursor
+  choice; nwg-look keeps GTK theming.
+
 ## Safety
 
 - Every replaced file is backed up before it changes, and a file that fails
