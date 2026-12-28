@@ -198,7 +198,12 @@ section "Hyprland"
 live_conf="$REAL_HOME/.config/hypr/hyprland.lua"
 hypr_bin="$(command -v Hyprland || command -v hyprland || true)"
 if [[ -n $hypr_bin && -r $live_conf ]]; then
-    verify_out="$(timeout 20 "$hypr_bin" --verify-config -c "$live_conf" 2>&1 || true)"
+    # A stow symlink makes Hyprland canonicalize the config into the repo, so
+    # Lua's config-dir entry points there. Its package.path also includes the
+    # working directory ("./?.lua"); run from the live config directory so
+    # require("hyprland-gui") still finds the user overlay beside the symlink.
+    verify_out="$(cd "$(dirname -- "$live_conf")" &&
+        timeout 20 "$hypr_bin" --verify-config -c "$live_conf" 2>&1 || true)"
     if grep -q 'config ok' <<<"$verify_out"; then
         ok "Hyprland --verify-config: config ok"
     else
