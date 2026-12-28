@@ -27,13 +27,14 @@ never shows a stale number after an explicit change.
       Display page opens instantly even with a cold value cache.
 
 ---
-date: 2026-12-16
+date: 2026-12-28
 commit: `29a9be4`
 files: `modules/control-center/home/.local/bin/dotfiles-control-center tests/control-center.sh`
 check: 1. ./install.sh, then open the control center → Configuration → Display: the menu appears immediately (no seconds-long stall).
     2. Cold value cache (first open, or after rm -rf ~/.local/state/dotfiles/ddc-values): the four rows read '? %' and the real values appear once the background probe lands (reopen the page or act once).
     3. Set Brightness (or Contrast/Sharpness/Audio volume) on the page: the row shows the new value on the next render — never the old number after an explicit change.
     4. Monitor submenu: pick a single monitor — the rows answer from that monitor's own cache; switch back to All monitors and the previous values are there.
+done: Verified live: Display page opens immediately, cold cache shows '?' then fills, explicit sets show the new value at once and per-monitor cache switches correctly.
 notes: Split from task 071 at the user's request (2026-12-13, right after
        071 went unverified): 071's live check stays focused on the
        Configuration and Update pages. Design constraints to weigh at
