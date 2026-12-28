@@ -28,10 +28,11 @@ before running it) is already a 099 candidate (rice-research-insights A).
       record dead ends and too-large material there too
 
 ---
-date: 2026-12-20
+date: 2026-12-28
 commit: `none`
 files: `none`
 check: Read personal/external-dotfiles/end4-dots-hyprland.md; spot-check a few cited end-4 paths against a fresh clone (git clone --depth 1 https://github.com/end-4/dots-hyprland — the /tmp/opencode/end4-dots clone is ephemeral); confirm the 'already have' verdicts still match modules/, lib/, packages/catalog.tsv.
+done: Verified on disk: personal/external-dotfiles/end4-dots-hyprland.md covers snapshot, stack map, adopt ideas, already-have verdicts, not-a-fit list, installer comparison and dead ends.
 notes: depends on 080 (inventory personal/external-dotfiles-inventory.md);
   chain 080 -> 086-098 -> 099; findings feed 099; read
   personal/rice-research-insights.md section E first so confirmed items are
