@@ -94,12 +94,6 @@ One row of `packages/catalog.tsv`: a package plus its role, default and the
 `host=`/`gpu=` gates that decide when the installer offers it.
 _Avoid_: package row, catalog item
 
-**Migration**:
-A script `migrations/NNN-name.sh` that upgrades live state when the repo
-`VERSION` advances; the number is the trigger version, applied once, before
-configuration files are written.
-_Avoid_: upgrade script, setup step
-
 **Render**:
 Writing a generated copy of a `.in` template into `$HOME`, with
 `@PLACEHOLDER@` values resolved for this host.

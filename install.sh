@@ -79,8 +79,6 @@ source "$DOTFILES_DIR/lib/uninstall.sh"
 source "$DOTFILES_DIR/lib/theme.sh"
 # shellcheck source=lib/menu.sh
 source "$DOTFILES_DIR/lib/menu.sh"
-# shellcheck source=lib/migrate.sh
-source "$DOTFILES_DIR/lib/migrate.sh"
 # shellcheck source=lib/install.sh
 source "$DOTFILES_DIR/lib/install.sh"
 

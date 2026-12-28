@@ -11,9 +11,8 @@
 # with fixed answers, and the assertions read the scripts' output. Reads of
 # /etc, /sys and the repo are live: those sections only add level lines, so
 # the assertions are format invariants (summary counts == level line counts,
-# exit == FAIL>0), the stub-forced paths, and the one live-section line the
-# XDG_STATE_HOME redirect pins ("config version: not installed yet") — never
-# a fixed count of a live section.
+# exit == FAIL>0) and the stub-forced paths — never a fixed count of a live
+# section.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -138,8 +137,6 @@ grep -qE '^OK {6}present: install\.sh$' <<<"$doc"
 expect $? "doctor pads OK to 7 columns"
 grep -qE '^FAIL {4}Pi-hole cannot resolve' <<<"$doc"
 expect $? "doctor pads FAIL to 7 columns"
-grep -qE '^SKIPPED config version: not installed yet$' <<<"$doc"
-expect $? "doctor prints SKIPPED without padding"
 
 # --- doctor: JSON mode with a healthy DNS stub ----------------------------------
 

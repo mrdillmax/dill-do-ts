@@ -1,12 +1,12 @@
 # Authoring and mechanics
 
 This page is for extending the repository: adding a module, writing its
-tests, shipping a migration, and knowing what the pre-commit hook checks. It
+tests, and knowing what the pre-commit hook checks. It
 does not cover installing the desktop
 ([arch-install.md](arch-install.md)) or how the installer works inside
 ([architecture.md](architecture.md)); terms used here are defined in
 [GLOSSARY.md](../GLOSSARY.md). The `AGENTS.md` files at the repo root and in
-`docs/`, `modules/`, `tests/`, and `migrations/` carry the agent-facing
+`docs/`, `modules/`, and `tests/` carry the agent-facing
 instructions with more detail; this page is the human-facing counterpart and
 links to them where they go deeper.
 
@@ -100,23 +100,6 @@ proprietary NVIDIA driver, which has no software-rendering path for a second
 private compositor; `tests/gamescope-render.sh` needs gamescope with
 `vulkan-swrast` and a read-write bind of `/dev/udmabuf`. Device grants are
 the user's call; the repo ships each harness plus its skip path.
-
-## Add a migration
-
-A migration upgrades live state when the repo `VERSION` moves ahead of the
-stored version. The `VERSION` file at the repo root holds a single integer;
-the applied version lives in `~/.local/state/dotfiles/version`.
-`run_migrations` (`lib/migrate.sh`) runs from `install_config_files` before
-any configuration file is written: it applies the `migrations/NNN-name.sh`
-scripts with `from < NNN <= to`, once, in
-numeric order, and writes the new stored version atomically. `--dry-run` lists
-the migration titles and executes nothing.
-
-Each migration runs as a standalone bash script in a subshell with
-`DOTFILES_DIR`, `REAL_HOME`, `STATE_DIR`, `STATE_FILE`, and `BACKUP_DIR`
-exported. `migrations/AGENTS.md` holds the template and the authoring rules:
-idempotent, back up every file you modify with `backup_path`, and print sudo
-commands for the user instead of running them.
 
 ## The pre-commit hook
 

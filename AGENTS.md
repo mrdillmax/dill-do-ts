@@ -12,7 +12,6 @@ repo files into `$HOME`.
   hooks, tooling, subagent judgment): read `docs/agents/harness.md`.
 - Tests (`tests/`, mutation checks, stubs, compositor tests): read
   `tests/AGENTS.md`.
-- Migrations (`migrations/`): read `migrations/AGENTS.md`.
 - Repo docs (`docs/`): read `docs/AGENTS.md`.
 
 ## Language

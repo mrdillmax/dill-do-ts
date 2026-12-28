@@ -33,7 +33,7 @@ while IFS= read -r path; do
     else
         fail "THIRD_PARTY.md lists a missing path: $path"
     fi
-done < <(grep -oE '`(modules|system|assets|packages|hosts|profiles|docs|scripts|tests|migrations)/[^`]*`' \
+done < <(grep -oE '`(modules|system|assets|packages|hosts|profiles|docs|scripts|tests)/[^`]*`' \
     "$doc" | tr -d '`' | sort -u)
 
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"

@@ -638,8 +638,6 @@ install_config_files() {
     resolve_module_requirements
     ((${#MODULES[@]})) || die "no modules selected"
 
-    # Live state is upgraded before any configuration file is written.
-    run_migrations
     maybe_create_snapshot
     install_selected_modules
 }

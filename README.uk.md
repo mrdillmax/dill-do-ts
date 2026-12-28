@@ -175,7 +175,6 @@ system/               опційні /etc-файли (меню → System config
 packages/catalog.tsv  каталог пакетів
 scripts/              скрипти обслуговування: doctor, sync, dns-check, …
 hooks/                git-хук перед комітом (встановлює make hooks)
-migrations/           скрипти оновлення версій
 tests/                набір shell-тестів
 assets/               теми курсорів, графіка
 ```
@@ -187,7 +186,7 @@ assets/               теми курсорів, графіка
 - [Системна конфігурація](docs/system.md) — опційні /etc-файли
 - [Концепції](docs/concepts.md) — профілі GPU та хоста, оновлення, відновлення
 - [Архітектура](docs/architecture.md) — як усе поєднане та цілі make
-- [Розширення та механіка](docs/authoring.md) — додавання модулів, тестів, міграцій
+- [Розширення та механіка](docs/authoring.md) — додавання модулів і тестів
 - [Ліцензії сторонніх компонентів](THIRD_PARTY.md)
 
 Ліцензія MIT. Див. [LICENSE](LICENSE).

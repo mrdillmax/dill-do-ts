@@ -39,7 +39,6 @@ export ASSUME_YES=1 DRY_RUN=0 VERBOSE=0 HOST_NAME=desktop GPU_PROFILE=software
 mkdir -p "$STATE_DIR"
 select_modules() { MODULES=(kitty); }
 resolve_module_requirements() { :; }
-run_migrations() { :; }
 maybe_create_snapshot() { :; }
 load_module_conf() {
     DESCRIPTION=""

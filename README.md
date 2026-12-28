@@ -179,7 +179,6 @@ system/               opt-in /etc files (menu → System configuration)
 packages/catalog.tsv  the package catalog
 scripts/              maintenance scripts: doctor, sync, dns-check, …
 hooks/                git pre-commit hook (install: make hooks)
-migrations/           version-upgrade scripts
 tests/                shell test suite
 assets/               cursor themes, artwork
 ```
@@ -191,7 +190,7 @@ assets/               cursor themes, artwork
 - [System configuration](docs/system.md) — the optional /etc files
 - [Concepts](docs/concepts.md) — GPU profiles, host profiles, updates, backups
 - [Architecture](docs/architecture.md) — how the pieces fit, and the make targets
-- [Authoring and mechanics](docs/authoring.md) — add modules, tests, migrations; repo mechanics
+- [Authoring and mechanics](docs/authoring.md) — add modules and tests; repo mechanics
 - [Third-party licenses](THIRD_PARTY.md)
 
 MIT License. See [LICENSE](LICENSE).

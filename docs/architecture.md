@@ -2,7 +2,7 @@
 
 Use this page to map how the repository fits together: how the installer
 links configuration into `$HOME`, where the GPU profile and host profile
-split in, how matugen theming and migrations fit, and how the test layers
+split in, how matugen theming fits, and how the test layers
 guard each part. It is the map for developers and agents changing the repo. A
 fresh-machine install walkthrough is in [arch-install.md](arch-install.md);
 the contents of each module are in [modules.md](modules.md); GPU and host
@@ -50,7 +50,6 @@ The installer sources these `lib/` files:
 | `lib/uninstall.sh` | Manifest-driven uninstall |
 | `lib/theme.sh` | Wallpaper-driven color generation (matugen) |
 | `lib/menu.sh` | Interactive main menu |
-| `lib/migrate.sh` | Config version and ordered migrations |
 | `lib/install.sh` | Stow linking, template rendering, the stages, the orchestrator |
 
 The remaining `lib/` files (`diag`, `dns`, `dns_config`, `firewall`,
@@ -127,17 +126,6 @@ SIGUSR2 to pick the new palette up. The theme menu, which the control center
 calls, re-runs matugen against the same config. Generated color output never
 lands in the repo; the pre-commit hook blocks it.
 
-## Migrations
-
-A migration upgrades live state when the repo `VERSION` advances (see the
-[version-based migrations](adr/0007-version-based-migrations.md)). `VERSION`
-at the repo root holds a single integer; the applied version lives in
-`~/.local/state/dotfiles/version`. `run_migrations` (`lib/migrate.sh`) runs
-from `install_config_files` before any configuration file is written: it picks
-the `migrations/NNN-name.sh` scripts with `from < NNN <= to`, confirms them
-(`--dry-run` only lists the plan), runs each in a subshell with the install
-globals exported, and writes the new state version atomically.
-
 ## Test layers
 
 `tests/run.sh` runs every `tests/*.sh` against a throwaway temporary
@@ -182,4 +170,4 @@ The user-facing entry points, which `make help` also lists:
 - [arch-install.md](arch-install.md) — install walkthrough
 - [docs/adr/](adr/) — the decisions behind each part
 - [tests/AGENTS.md](../tests/AGENTS.md) — test conventions and gotchas
-- [authoring.md](authoring.md) — how to add modules, tests, and migrations
+- [authoring.md](authoring.md) — how to add modules and tests
