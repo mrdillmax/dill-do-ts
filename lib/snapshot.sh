@@ -151,7 +151,7 @@ snapshot_payload_for() {
 # The first record for a path wins, so repeated changes in one run keep the
 # state from before the run and never overwrite the original payload.
 backup_path() {
-    local target="$1" op="${2:-moved}"
+    local target="$1" op="${2:-moved}" quiet="${3:-0}"
     local type dest rel
 
     LAST_BACKUP=""
@@ -179,7 +179,41 @@ backup_path() {
         die "backup failed for $target; aborting without changing it"
     fi
     LAST_BACKUP="$dest"
-    log "backup: $target -> $dest"
+    (( quiet )) || log "backup: $target -> $dest"
+    return 0
+}
+
+# Drop a row recorded earlier in this snapshot and its payload. Used only for
+# entries this run created quietly for a tool that then left the path unchanged;
+# an earlier row for the same path is never forgotten by callers.
+snapshot_forget_path() {
+    local path="$1" payload dir tmp
+
+    (( DRY_RUN )) && return 0
+    [[ -n ${BACKUP_DIR:-} && -r $BACKUP_DIR/manifest.tsv ]] || return 0
+    payload="$(snapshot_backup_for "$BACKUP_DIR" "$path")"
+    tmp="$(mktemp)" || return 1
+    if ! awk -F'\t' -v p="$path" '
+        NR == 1 { print; next }
+        ($1 == "moved" || $1 == "created" || $1 == "detached-link") && $2 == p { next }
+        $1 == p { next }
+        { print }
+    ' "$BACKUP_DIR/manifest.tsv" >"$tmp"; then
+        rm -f -- "$tmp"
+        return 1
+    fi
+    mv -- "$tmp" "$BACKUP_DIR/manifest.tsv" || {
+        rm -f -- "$tmp"
+        return 1
+    }
+    if [[ -n $payload && $payload == "$BACKUP_DIR"/* && ( -e $payload || -L $payload ) ]]; then
+        rm -rf -- "$payload" || return 1
+        dir="$(dirname -- "$payload")"
+        while [[ $dir == "$BACKUP_DIR"/* ]]; do
+            rmdir -- "$dir" 2>/dev/null || break
+            dir="$(dirname -- "$dir")"
+        done
+    fi
     return 0
 }
 
@@ -196,6 +230,78 @@ snapshot_record_created() {
     fi
     snapshot_append_row created "$path" "$type" - ||
         die "cannot record created path: $path"
+}
+
+# Journal every path a copy of directory SRC will create at DST, before the
+# copy runs. Restore removes those paths individually so a created directory
+# that the installer filled is removed rather than kept as non-empty.
+snapshot_record_created_tree() {
+    local src="$1" dst="$2" rel type
+    snapshot_record_created "$dst" dir || return 1
+    while IFS= read -r rel; do
+        [[ -n $rel ]] || continue
+        if [[ -L $src/$rel ]]; then
+            type="symlink"
+        elif [[ -d $src/$rel ]]; then
+            type="dir"
+        else
+            type="file"
+        fi
+        snapshot_record_created "$dst/$rel" "$type" || return 1
+    done < <(cd "$src" && find . -mindepth 1 -printf '%P\n' | LC_ALL=C sort)
+    return 0
+}
+
+# Journal a whole-tree replacement before DST is replaced by SRC. Paths that
+# already exist under DST keep their prior state in DST's moved payload
+# (children point at their copy there); paths only in SRC are created rows.
+# Nothing is reported created unless it was absent before the run, so restore
+# can remove the replacement children and then put the original tree back.
+snapshot_journal_tree_replace() {
+    local src="$1" dst="$2" payload rel path type
+    local -A old=()
+
+    if [[ ! -e $dst && ! -L $dst ]]; then
+        snapshot_record_created_tree "$src" "$dst"
+        return
+    fi
+    backup_path "$dst" || return 1
+    (( DRY_RUN )) && return 0
+    payload="$LAST_BACKUP"
+    [[ -n $payload ]] || return 1
+
+    if [[ -d $dst && ! -L $dst ]]; then
+        while IFS= read -r rel; do
+            [[ -n $rel ]] || continue
+            old["$rel"]=1
+            path="$dst/$rel"
+            snapshot_row_exists "$BACKUP_DIR" "$path" && continue
+            if [[ -L $dst/$rel ]]; then
+                type="symlink"
+            elif [[ -d $dst/$rel ]]; then
+                type="dir"
+            else
+                type="file"
+            fi
+            snapshot_append_row moved "$path" "$type" "$payload/$rel" || return 1
+        done < <(cd "$dst" && find . -mindepth 1 -printf '%P\n' | LC_ALL=C sort)
+    fi
+
+    while IFS= read -r rel; do
+        [[ -n $rel ]] || continue
+        [[ -n ${old[$rel]:-} ]] && continue
+        path="$dst/$rel"
+        snapshot_row_exists "$BACKUP_DIR" "$path" && continue
+        if [[ -L $src/$rel ]]; then
+            type="symlink"
+        elif [[ -d $src/$rel ]]; then
+            type="dir"
+        else
+            type="file"
+        fi
+        snapshot_record_created "$path" "$type" || return 1
+    done < <(cd "$src" && find . -mindepth 1 -printf '%P\n' | LC_ALL=C sort)
+    return 0
 }
 
 # A symlink directory above a target was replaced by a real directory.
@@ -222,13 +328,13 @@ snapshot_record_detached_link() {
 # Journal the current state of a path before any mutation: moved when it
 # exists (including dangling symlinks), created when it is absent.
 snapshot_journal_path() {
-    local path="$1" type="${2:-file}"
+    local path="$1" type="${2:-file}" quiet="${3:-0}"
     # shellcheck disable=SC2034 # callers read LAST_BACKUP after this call
     LAST_BACKUP=""
     (( DRY_RUN )) && return 0
     [[ -n ${BACKUP_DIR:-} ]] || return 0
     if [[ -e $path || -L $path ]]; then
-        backup_path "$path" || return 1
+        backup_path "$path" moved "$quiet" || return 1
     else
         snapshot_record_created "$path" "$type" || return 1
     fi
@@ -297,13 +403,15 @@ snapshot_identical() {
     local path="$1" backup="$2"
     [[ -e $backup || -L $backup ]] || return 1
     if [[ -L $backup ]]; then
-        [[ -L $path ]] && [[ "$(readlink -- "$path")" == "$(readlink -- "$backup")" ]]
+        [[ -L $path && "$(readlink -- "$path")" == "$(readlink -- "$backup")" ]] || return 1
     elif [[ -d $backup ]]; then
-        [[ -d $path && ! -L $path ]] &&
-            diff -qr --no-dereference -- "$path" "$backup" >/dev/null 2>&1
+        [[ -d $path && ! -L $path ]] || return 1
+        diff -qr --no-dereference -- "$path" "$backup" >/dev/null 2>&1 || return 1
     else
-        [[ -f $path && ! -L $path ]] && cmp -s -- "$path" "$backup"
+        [[ -f $path && ! -L $path ]] || return 1
+        cmp -s -- "$path" "$backup" || return 1
     fi
+    [[ $(stat -c %a -- "$path") == "$(stat -c %a -- "$backup")" ]]
 }
 
 snapshot_normalize_manifest() {
@@ -475,6 +583,11 @@ snapshot_undo_dir() {
                 fi
                 if [[ -d $path && ! -L $path ]]; then
                     if [[ -n "$(ls -A -- "$path" 2>/dev/null)" ]]; then
+                        # Children are restored from their own rows; keep the
+                        # directory contents but put the original mode back.
+                        if [[ $type == dir && -d $backup && ! -L $backup ]]; then
+                            chmod --reference="$backup" -- "$path" 2>/dev/null || true
+                        fi
                         warn "keeping non-empty directory: $path"
                         blocked["$path"]=1
                         continue

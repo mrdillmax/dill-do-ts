@@ -73,11 +73,8 @@ cursor_install_repo_theme() {
         info "cursor theme already up to date: $dest"
     else
         detach_symlinked_parents "$dest"
-        if [[ -e $dest || -L $dest ]]; then
-            backup_path "$dest"
-        else
-            snapshot_record_created "$dest" dir
-        fi
+        snapshot_journal_tree_replace "$src" "$dest" ||
+            die "cannot record cursor theme paths for $dest"
         snapshot_make_parents "$dest" || die "cannot create parent directories for $dest"
         rm -rf -- "$dest" || die "cannot remove existing cursor theme: $dest"
         cp -a -- "$src" "$dest" || die "cannot install cursor theme: $dest"
@@ -293,7 +290,7 @@ cursor_write_conf() {
 }
 
 cursor_apply_live() {
-    local theme="$1" size="$2"
+    local theme="$1" size="$2" out rc=0
 
     if ! command -v hyprctl >/dev/null 2>&1 || [[ -z ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
         return 0
@@ -308,7 +305,18 @@ cursor_apply_live() {
         return 0
     fi
 
-    run hyprctl setcursor "$theme" "$size"
+    if (( DRY_RUN )); then
+        run hyprctl setcursor "$theme" "$size"
+        return 0
+    fi
+    (( VERBOSE )) && log "${C_DIM}[cmd]${C_RESET} $(trace_cmd hyprctl setcursor "$theme" "$size")"
+    out="$(hyprctl setcursor "$theme" "$size" 2>&1)" || rc=$?
+    if (( rc == 0 )); then
+        ok "cursor theme applied live: $theme (size $size)"
+    else
+        warn "could not apply cursor theme live: ${out:-hyprctl setcursor failed}"
+    fi
+    return 0
 }
 
 install_cursor() {

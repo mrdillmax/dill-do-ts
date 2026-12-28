@@ -351,7 +351,9 @@ is never committed — templates are the source of truth.
   fallback palette when the file is absent. `[repo config.toml.in,
   templates/*, modules/hypr/.config/hypr/hyprland.lua:33]`
 - **post_hook reloads**: kitty `SIGUSR1`, `dunstctl reload`, btop
-  `USR2`, `spicetify apply -n`, waybar `SIGUSR2`, and gtk3
+  `USR2`, `~/.local/bin/matugen-spicetify.sh` (runs `spicetify apply -n`
+  and warns to run `spicetify backup apply` after reinstalling Spotify
+  when it fails), waybar `SIGUSR2`, and gtk3
   `gsettings set ... gtk-theme adw-gtk3-{{mode}}`
   + `color-scheme prefer-{{mode}}` (lowercase `mode` required).
   `[repo config.toml.in]`

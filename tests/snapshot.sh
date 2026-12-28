@@ -301,6 +301,102 @@ else
     fail "non-empty created dir: rc=$rc out=$out tree=$(tree_snapshot "$REAL_HOME")"
 fi
 
+# --- 4b. Whole-tree replacement journals existing paths as moved -------------
+# Simulates the cursor repository theme install: old tree has an extra file,
+# a same-name file, a nested directory, a symlink and non-default modes.
+reset_case
+tree_src="$work/tree-src"
+tree_dst="$REAL_HOME/.local/share/icons/demo"
+mkdir -p "$tree_src/cursors" "$tree_dst/cursors" "$tree_dst/keep"
+mkdir -p "$tree_src/keep"
+printf 'new index\n' >"$tree_src/index.theme"
+printf 'new cursor\n' >"$tree_src/cursors/new"
+printf 'unchanged\n' >"$tree_src/keep/same.txt"
+printf 'mode only\n' >"$tree_src/keep/mode.txt"
+chmod 0644 "$tree_src/keep/mode.txt"
+printf 'old index\n' >"$tree_dst/index.theme"
+printf 'old cursor\n' >"$tree_dst/cursors/old"
+printf 'old extra\n' >"$tree_dst/old.txt"
+printf 'old nested\n' >"$tree_dst/keep/nested.txt"
+printf 'unchanged\n' >"$tree_dst/keep/same.txt"
+printf 'mode only\n' >"$tree_dst/keep/mode.txt"
+chmod 0600 "$tree_dst/keep/mode.txt"
+ln -s ../old-target "$tree_dst/old-link"
+chmod 0700 "$tree_dst"
+chmod 0750 "$tree_dst/keep"
+chmod 0600 "$tree_dst/index.theme" "$tree_dst/keep/nested.txt"
+baseline="$(tree_snapshot "$REAL_HOME")"
+
+# Interrupted right after journaling, before any replacement: restore is a no-op
+# and must not delete the original same-name files listed as existing paths.
+date="2099-01-01_000005"
+begin_run "$date"
+snapshot_journal_tree_replace "$tree_src" "$tree_dst"
+if grep -q $'^created\t.*/index\.theme\t' "$BACKUP_DIR/manifest.tsv"; then
+    fail "tree replacement reported an existing file as created"
+elif ! grep -q $'^created\t.*/cursors/new\t' "$BACKUP_DIR/manifest.tsv"; then
+    fail "tree replacement did not record the new-only file as created"
+else
+    pass "tree replacement journals existing paths as moved and new paths as created"
+fi
+restore_run "$date" >/dev/null 2>&1
+rc=$?
+if ((rc == 0)) && [[ "$(tree_snapshot "$REAL_HOME")" == "$baseline" ]]; then
+    pass "restore after tree journaling but before replacement keeps the original tree"
+else
+    fail "pre-replacement tree restore: rc=$rc tree=$(tree_snapshot "$REAL_HOME")"
+fi
+
+# Completed replacement: restore clears new children, restores old files, extra
+# files, symlink and directory modes exactly.
+date="2099-01-01_000006"
+begin_run "$date"
+snapshot_journal_tree_replace "$tree_src" "$tree_dst"
+rm -rf -- "$tree_dst"
+cp -a -- "$tree_src" "$tree_dst"
+chmod -R u+rwX,go+rX -- "$tree_dst"
+restore_run "$date" >/dev/null 2>&1
+rc=$?
+if ((rc == 0)) && [[ "$(tree_snapshot "$REAL_HOME")" == "$baseline" ]]; then
+    pass "completed tree replacement restores the exact original tree and modes"
+else
+    fail "tree replacement restore: rc=$rc tree=$(tree_snapshot "$REAL_HOME")"
+fi
+
+# Interrupted mid-copy: only part of the new tree exists; restore removes it and
+# puts the original tree back.
+date="2099-01-01_000007"
+begin_run "$date"
+snapshot_journal_tree_replace "$tree_src" "$tree_dst"
+rm -rf -- "$tree_dst"
+mkdir -p "$tree_dst/cursors"
+printf 'partial new index\n' >"$tree_dst/index.theme"
+printf 'partial new cursor\n' >"$tree_dst/cursors/new"
+restore_run "$date" >/dev/null 2>&1
+rc=$?
+if ((rc == 0)) && [[ "$(tree_snapshot "$REAL_HOME")" == "$baseline" ]]; then
+    pass "interrupted tree replacement restores the exact original tree"
+else
+    fail "interrupted tree replacement restore: rc=$rc tree=$(tree_snapshot "$REAL_HOME")"
+fi
+
+# Legacy target<TAB>backup rows are forgotten by path in the first column too.
+reset_case
+date="2099-01-01_000005"
+begin_run "$date"
+mkdir -p "$BACKUP_DIR/.config"
+printf 'legacy old\n' >"$BACKUP_DIR/.config/legacy.conf"
+printf 'target\tbackup\n%s\t%s\n' \
+    "$REAL_HOME/.config/legacy.conf" "$BACKUP_DIR/.config/legacy.conf" \
+    >"$BACKUP_DIR/manifest.tsv"
+snapshot_forget_path "$REAL_HOME/.config/legacy.conf"
+if [[ "$(cat "$BACKUP_DIR/manifest.tsv")" == "target"$'\t'"backup" ]] &&
+    [[ ! -e $BACKUP_DIR/.config/legacy.conf ]]; then
+    pass "snapshot_forget_path removes legacy target rows and their payload"
+else
+    fail "legacy forget: manifest=$(cat "$BACKUP_DIR/manifest.tsv") payload=$([[ -e $BACKUP_DIR/.config/legacy.conf ]] && echo present || echo absent)"
+fi
+
 # --- 5. Generated outputs are recorded before written -------------------------
 # matugen outputs: existing file restored exactly, missing trees removed.
 reset_case
@@ -378,6 +474,204 @@ if ((rc == 0)) &&
     pass "restoring matugen outputs returns the exact prior files and removes new trees"
 else
     fail "matugen restore: rc=$rc a=$(cat "$EXPECT_A" 2>&1) mode=$(stat -c %a "$EXPECT_A" 2>&1) b=$([[ -e $EXPECT_B ]] && echo present || echo absent) c=$([[ -e $EXPECT_C ]] && echo present || echo absent)"
+fi
+
+# --- 5b. Unchanged matugen outputs leave no backup row or noise -------------
+reset_case
+mkdir -p "$REAL_HOME/.config/hypr" "$REAL_HOME/.config/matugen" \
+    "$work/matugen-same-bin"
+printf '/wallpapers/current.jpg\n' >"$work/wall.jpg"
+printf '%s\n' "$work/wall.jpg" >"$REAL_HOME/.config/hypr/wallpaper.path"
+cat >"$REAL_HOME/.config/matugen/config.toml" <<'EOF'
+[templates.hyprland]
+output_path = '~/.config/hypr/colors.lua'
+EOF
+colors="$REAL_HOME/.config/hypr/colors.lua"
+printf 'same palette\n' >"$colors"
+chmod 0640 "$colors"
+cat >"$work/matugen-same-bin/matugen" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "${MATUGEN_CONTENT:-same palette}" >"$EXPECT_COLORS"
+STUB
+cat >"$work/matugen-same-bin/pkill" <<'STUB'
+#!/usr/bin/env bash
+exit 0
+STUB
+chmod +x "$work/matugen-same-bin/"*
+export EXPECT_COLORS="$colors"
+date="2099-01-01_000006"
+begin_run "$date"
+saved_path="$PATH"
+PATH="$work/matugen-same-bin:$PATH"
+out="$(generate_theme_if_possible 2>&1)"
+rc=$?
+PATH="$saved_path"
+if ((rc == 0)) &&
+    [[ $out != *'backup:'* ]] &&
+    [[ $(awk -F'\t' -v p="$colors" 'NR>1 && $2==p' "$BACKUP_DIR/manifest.tsv" | wc -l) == 0 ]] &&
+    [[ ! -e $BACKUP_DIR/.config/hypr/colors.lua ]]; then
+    pass "unchanged matugen output is not backed up and logs no backup line"
+else
+    fail "unchanged matugen output: rc=$rc out=$out manifest=$(cat "$BACKUP_DIR/manifest.tsv")"
+fi
+
+# A changed output keeps its backup payload and is restorable.
+date="2099-01-01_000007"
+begin_run "$date"
+saved_path="$PATH"
+PATH="$work/matugen-same-bin:$PATH"
+export MATUGEN_CONTENT="changed palette"
+out="$(generate_theme_if_possible 2>&1)"
+rc=$?
+unset MATUGEN_CONTENT
+PATH="$saved_path"
+backup="$BACKUP_DIR/.config/hypr/colors.lua"
+if ((rc == 0)) &&
+    [[ "$(cat "$colors")" == "changed palette" ]] &&
+    [[ $out == *"backup: $colors -> $backup"* ]] &&
+    [[ "$(cat "$backup" 2>/dev/null)" == "same palette" ]]; then
+    backup_ok=1
+else
+    backup_ok=0
+fi
+restore_run "$date" >/dev/null 2>&1
+rc=$?
+if ((backup_ok)) && ((rc == 0)) &&
+    [[ "$(cat "$colors")" == "same palette" ]] &&
+    [[ $(stat -c %a "$colors") == 640 ]]; then
+    pass "changed matugen output logs its backup and restores exactly"
+else
+    fail "changed matugen output: backup_ok=$backup_ok rc=$rc out=$out content=$(cat "$colors" 2>&1)"
+fi
+
+# Output already journaled earlier in the run: unchanged by matugen suppresses
+# a new backup line, changed keeps reporting the original backup.
+reset_case
+mkdir -p "$REAL_HOME/.config/hypr" "$REAL_HOME/.config/matugen" \
+    "$work/matugen-owned-bin"
+printf '/wallpapers/current.jpg\n' >"$work/wall.jpg"
+printf '%s\n' "$work/wall.jpg" >"$REAL_HOME/.config/hypr/wallpaper.path"
+cat >"$REAL_HOME/.config/matugen/config.toml" <<'EOF'
+[templates.hyprland]
+output_path = '~/.config/hypr/colors.lua'
+EOF
+colors="$REAL_HOME/.config/hypr/colors.lua"
+printf 'original palette\n' >"$colors"
+chmod 0640 "$colors"
+export EXPECT_COLORS="$colors"
+cat >"$work/matugen-owned-bin/matugen" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "${MATUGEN_CONTENT:-original palette}" >"$EXPECT_COLORS"
+STUB
+cat >"$work/matugen-owned-bin/pkill" <<'STUB'
+#!/usr/bin/env bash
+exit 0
+STUB
+chmod +x "$work/matugen-owned-bin/"*
+date="2099-01-01_000008"
+begin_run "$date"
+saved_path="$PATH"
+PATH="$work/matugen-owned-bin:$PATH"
+# Simulate an earlier writer journaling the same path in this snapshot.
+backup_path "$colors" >/dev/null 2>&1
+export MATUGEN_CONTENT="original palette"
+out="$(generate_theme_if_possible 2>&1)"
+rc=$?
+if ((rc == 0)) && [[ $out != *"backup: $colors"* ]]; then
+    pass "already-journaled matugen output unchanged by matugen adds no backup line"
+else
+    fail "already-journaled unchanged output: rc=$rc out=$out"
+fi
+export MATUGEN_CONTENT="changed palette"
+out="$(generate_theme_if_possible 2>&1)"
+rc=$?
+unset MATUGEN_CONTENT
+PATH="$saved_path"
+if ((rc == 0)) && [[ $out == *"backup: $colors -> $BACKUP_DIR/.config/hypr/colors.lua"* ]]; then
+    pass "already-journaled matugen output changed by matugen still reports its backup"
+else
+    fail "already-journaled changed output: rc=$rc out=$out"
+fi
+
+# An earlier created row has backup "-"; matugen must not log that as a path.
+reset_case
+mkdir -p "$REAL_HOME/.config/hypr" "$REAL_HOME/.config/matugen" \
+    "$work/matugen-created-bin"
+printf '/wallpapers/current.jpg\n' >"$work/wall.jpg"
+printf '%s\n' "$work/wall.jpg" >"$REAL_HOME/.config/hypr/wallpaper.path"
+cat >"$REAL_HOME/.config/matugen/config.toml" <<'EOF'
+[templates.hyprland]
+output_path = '~/.config/hypr/new-colors.lua'
+EOF
+new_colors="$REAL_HOME/.config/hypr/new-colors.lua"
+export EXPECT_COLORS="$new_colors"
+cat >"$work/matugen-created-bin/matugen" <<'STUB'
+#!/usr/bin/env bash
+printf 'fresh palette\n' >"$EXPECT_COLORS"
+STUB
+cat >"$work/matugen-created-bin/pkill" <<'STUB'
+#!/usr/bin/env bash
+exit 0
+STUB
+chmod +x "$work/matugen-created-bin/"*
+date="2099-01-01_000009"
+begin_run "$date"
+saved_path="$PATH"
+PATH="$work/matugen-created-bin:$PATH"
+snapshot_record_created "$new_colors" file
+out="$(generate_theme_if_possible 2>&1)"
+rc=$?
+PATH="$saved_path"
+if ((rc == 0)) && [[ $out != *"backup: $new_colors -> -"* ]]; then
+    pass "created earlier row does not produce a bogus backup path"
+else
+    fail "created earlier row log: rc=$rc out=$out"
+fi
+
+# A matugen output symlink is backed up together with its target content.
+reset_case
+mkdir -p "$REAL_HOME/.config/hypr" "$REAL_HOME/.config/shared" \
+    "$REAL_HOME/.config/matugen" "$work/matugen-link-bin"
+printf '/wallpapers/current.jpg\n' >"$work/wall.jpg"
+printf '%s\n' "$work/wall.jpg" >"$REAL_HOME/.config/hypr/wallpaper.path"
+printf 'shared old palette\n' >"$REAL_HOME/.config/shared/palette.conf"
+chmod 0640 "$REAL_HOME/.config/shared/palette.conf"
+ln -s ../shared/palette.conf "$REAL_HOME/.config/hypr/colors.lua"
+cat >"$REAL_HOME/.config/matugen/config.toml" <<'EOF'
+[templates.hyprland]
+output_path = '~/.config/hypr/colors.lua'
+EOF
+cat >"$work/matugen-link-bin/matugen" <<'STUB'
+#!/usr/bin/env bash
+printf 'shared new palette\n' >"$HOME/.config/hypr/colors.lua"
+STUB
+cat >"$work/matugen-link-bin/pkill" <<'STUB'
+#!/usr/bin/env bash
+exit 0
+STUB
+chmod +x "$work/matugen-link-bin/"*
+date="2099-01-01_000009"
+begin_run "$date"
+saved_path="$PATH"
+PATH="$work/matugen-link-bin:$PATH"
+out="$(generate_theme_if_possible 2>&1)"
+rc=$?
+PATH="$saved_path"
+link_ok=0
+if ((rc == 0)) &&
+    [[ -L $REAL_HOME/.config/hypr/colors.lua ]] &&
+    [[ "$(cat "$REAL_HOME/.config/shared/palette.conf")" == "shared new palette" ]]; then
+    link_ok=1
+fi
+restore_run "$date" >/dev/null 2>&1
+rc=$?
+if ((link_ok)) && ((rc == 0)) &&
+    [[ -L $REAL_HOME/.config/hypr/colors.lua ]] &&
+    [[ "$(cat "$REAL_HOME/.config/shared/palette.conf")" == "shared old palette" ]] &&
+    [[ $(stat -c %a "$REAL_HOME/.config/shared/palette.conf") == 640 ]]; then
+    pass "matugen output symlink restores both the link and its target content"
+else
+    fail "matugen output symlink: link_ok=$link_ok rc=$rc out=$out target=$(cat "$REAL_HOME/.config/shared/palette.conf" 2>&1)"
 fi
 
 # Wallpaper state written by the installer is journaled too.

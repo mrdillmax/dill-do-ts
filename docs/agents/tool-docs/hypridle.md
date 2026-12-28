@@ -16,8 +16,7 @@ Sources, by trust order when they disagree:
 - **host**: `/usr/lib/systemd/user/hypridle.service` (ships with the
   package), `/usr/share/hypr/hypridle.conf` (sample, not in the
   search path).
-- **repo**: `modules/idle/.config/hypr/hypridle.conf.in`,
-  `modules/idle/.local/bin/idle-tune.sh`,
+- **repo**: `modules/idle/.local/bin/idle-tune.sh`,
   `modules/idle/.local/bin/idle-dim.sh`,
   `modules/hypr/.local/bin/lock-screen.sh`,
   `modules/autostart/.local/bin/autostart.sh`,
@@ -95,7 +94,7 @@ Defaults from `src/config/ConfigManager.cpp` at v0.1.8:
 Repo: the conf pins `inhibit_sleep = 3` explicitly. Auto-detection
 would fall back to `1` here because `lock_cmd = lock-screen.sh lock
 --from-idle` contains no `hyprlock` substring (the locker is named
-inside the wrapper). `[repo hypridle.conf.in; source detection code]`
+inside the wrapper). `[repo idle-tune.sh render_config; source detection code]`
 
 ## Listeners
 
@@ -164,19 +163,21 @@ The Arch package ships `/usr/lib/systemd/user/hypridle.service`:
 
 ## Repo usage
 
-- `~/.config/hypr/hypridle.conf` is *generated*, not stowed:
-  `idle-tune.sh` renders it from battery/AC profiles. The stowed
-  default (`modules/idle/.config/hypr/hypridle.conf.in`, rendered by
-  install.sh) is the battery profile and doubles as the documented
-  template. `[repo idle-tune.sh; lib/install.sh]`
+- `~/.config/hypr/hypridle.conf` is *generated*, not stowed and has no
+  `.in` template: `idle-tune.sh render_config` is its only writer.
+  `idle-tune.sh render` prints the rendered config; `apply` writes it
+  from the battery/AC profiles and reloads hypridle. `[repo idle-tune.sh]`
 - Profiles and defaults: battery dim 150 / lock 300 / screen-off 330
   / suspend 900; AC dim 300 / lock 600 / off 660 / suspend 1800.
   `0` disables a stage; validation requires `dim < lock <= off <
   suspend` for enabled stages. State lives in
-  `~/.local/state/dotfiles/idle.conf` (source of truth); the previous
-  rendered config is backed up to `idle-backup/` before each write,
-  and a stale repo symlink at the config path is removed first
-  (never write through a stow link). `[repo idle-tune.sh]`
+  `~/.local/state/dotfiles/idle.conf` (source of truth). A manual
+  `apply` backs the previous rendered config up to `idle-backup/`
+  before writing; the installer passes `--no-backup` because it
+  journals the file in its snapshot instead, and skips `apply` when
+  the rendered config already matches. A stale repo symlink at the
+  config path is removed first (never write through a stow link).
+  `[repo idle-tune.sh; lib/install.sh]`
 - Rendered listener chain (battery defaults):
   1. 150 s: `idle-dim.sh dim` / `idle-dim.sh restore` — dims the
      panel to `IDLE_DIM_PERCENT` (15) via `panel-brightness.sh`
@@ -192,13 +193,13 @@ The Arch package ships `/usr/lib/systemd/user/hypridle.service`:
   The `can-*` guards return non-zero within 30 s of a resume stamp
   (`~/.local/state/dotfiles/resumed-at`), so listeners cannot fire on
   idle time counted just before a wake-up; `lock-screen.sh` repeats
-  the guard internally as well. `[repo hypridle.conf.in;
+  the guard internally as well. `[repo idle-tune.sh render_config;
   lock-screen.sh; idle-dim.sh]`
 - `general` in the rendered config: `lock_cmd = lock-screen.sh lock
   --from-idle`, `unlock_cmd = lock-screen.sh unlocked`,
   `before_sleep_cmd = loginctl lock-session`, `after_sleep_cmd =
   lock-screen.sh resume`, `inhibit_sleep = 3`.
-  `[repo hypridle.conf.in; idle-tune.sh render_config]`
+  `[repo idle-tune.sh render_config]`
 - Start: the repo's gated `hypridle.service` unit (task 197) is the only
   path that starts idle at login; the autostart entry was dropped (task
   199). `idle-tune.sh run` stays as a manual guard: it applies the current
@@ -231,10 +232,8 @@ The Arch package ships `/usr/lib/systemd/user/hypridle.service`:
 
 ## Disagreements and gotchas
 
-- **`condition_cmd` works in 0.1.8**: the conf.in comment "even if
-  this hypridle build ignores condition_cmd" is defensive only —
-  v0.1.8 registers and runs it. `[source ConfigManager.cpp,
-  Hypridle.cpp | 0.1.8-2 | 2026-12-17]`
+- **`condition_cmd` works in 0.1.8**: v0.1.8 registers and runs it.
+  `[source ConfigManager.cpp, Hypridle.cpp | 0.1.8-2 | 2026-12-17]`
 - **SIGUSR1 does not reload config** (no signal handling in 0.1.8);
   SIGUSR1's default action terminates the process (signal(7),
   man-pages 6.20, fetched 2026-12-17), so `idle-tune.sh apply`
@@ -252,8 +251,7 @@ The Arch package ships `/usr/lib/systemd/user/hypridle.service`:
 - **Upstream example vs repo**: the wiki/README example uses
   `lock_cmd = pidof hyprlock || hyprlock` and direct DPMS dispatches;
   the repo replaces both with `lock-screen.sh` (single locker entry
-  point + DPMS/brightness restore + post-resume guard). The conf.in
-  also notes Hyprland 0.57 removed the old string form of the
-  screen-power dispatcher, so screen-off goes through the Lua
-  dispatcher form inside `lock-screen.sh`. `[repo hypridle.conf.in
-  comment; wiki example]`
+  point + DPMS/brightness restore + post-resume guard). Screen-off
+  goes through the Lua dispatcher table form inside `lock-screen.sh`
+  (its comment warns that a bare `on` string is read as toggle). `[repo
+  lock-screen.sh; wiki example]`

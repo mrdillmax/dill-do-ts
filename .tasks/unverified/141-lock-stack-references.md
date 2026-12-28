@@ -10,12 +10,10 @@ installed version. Installed version wins on disagreement; note it.
 - [x] Verify versions (`pacman -Q hyprlock hypridle hyprsunset`; were
       0.9.8-1, 0.1.8-2, 0.4.0-3 on 2026-12-13); collect sources: man
       pages, `--help`, hyprwm wiki/repos.
-- [x] `hyprlock.md`: lock screen config (conf.in template), input
-      fields, commands; repo usage `modules/idle/.../hyprlock.conf.in`,
-      matugen `hyprlock.conf` template, `lock-screen.sh`.
+- [x] `hyprlock.md`: lock screen config, input fields, commands;
+      repo usage matugen `hyprlock.conf` template, `lock-screen.sh`.
 - [x] `hypridle.md`: listener/afteridle inhibitor syntax, commands;
-      repo usage `modules/idle/.../hypridle.conf.in`, `idle-tune.sh`,
-      `idle-dim.sh`.
+      repo usage `idle-tune.sh` renderer, `idle-dim.sh`.
 - [x] `hyprsunset.md`: temperature/ gamma options, CLI; repo usage
       `modules/nightlight/` (nightlight.lua, nightlight.sh).
 - [x] Update INDEX.md.

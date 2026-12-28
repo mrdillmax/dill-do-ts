@@ -66,9 +66,13 @@ Key set from `src/utils/config.go` at pinned tag 2.46.7:
   the global flag `-n` / `--no-restart` runs commands without
   restarting Spotify ("Do not restart Spotify after running
   command(s)"). `[upstream spicetify.go | 2.46.7 | 2026-12-17]`
-- The matugen `spotify` template's post_hook is exactly
-  `spicetify apply -n` — regenerate `color.ini` without killing a
-  running Spotify. `[repo matugen config.toml.in | 2026-12-17]`
+- The matugen `spotify` template's post_hook runs
+  `~/.local/bin/matugen-spicetify.sh`, which calls `spicetify apply -n`
+  to regenerate `color.ini` without killing a running Spotify. When
+  `apply` fails (for example after Spotify was reinstalled or updated),
+  the wrapper prints a warning telling the user to run
+  `spicetify backup apply`. `[repo matugen config.toml.in,
+  matugen-spicetify.sh | 2026-12-17]`
 - Core subcommands: bare `spicetify` generates the config on first run
   and shows help; `backup` copies + preprocesses the Spotify app
   files; `config` prints all fields (`config FIELD VALUE` changes

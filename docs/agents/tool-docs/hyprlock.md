@@ -19,8 +19,7 @@ Sources, by trust order when they disagree:
 - **host**: `/etc/pam.d/hyprlock` (ships with the package:
   `auth include login`), `pacman -Ql hyprlock` (ships
   `/usr/share/hypr/hyprlock.conf` sample and `/etc/pam.d/hyprlock`).
-- **repo**: `modules/idle/.config/hypr/hyprlock.conf.in`,
-  `modules/matugen/templates/hyprlock.conf`,
+- **repo**: `modules/matugen/.config/matugen/templates/hyprlock.conf`,
   `modules/matugen/.config/matugen/config.toml.in`,
   `modules/hypr/.local/bin/lock-screen.sh`,
   `modules/greeter/.local/bin/greeter.sh`,
@@ -108,7 +107,7 @@ version wins over the wiki table where they differ):
 | `text_trim` | bool | `true` | trim command output (avoids trailing newlines) |
 
 `[source ConfigManager.cpp | 0.9.8-1 | 2026-12-17]`; repo usage
-`[repo hyprlock.conf.in, templates/hyprlock.conf]`.
+`[repo templates/hyprlock.conf]`.
 
 ## auth options
 
@@ -214,10 +213,9 @@ logs `No screencopy support! path=screenshot won't work. Falling
 back to background color.` `[source Background.cpp | 0.9.8-1 |
 2026-12-17]`
 
-Repo: fallback conf uses `path = screenshot` with `blur_passes = 3`,
-`blur_size = 6`, `brightness = 0.72`; the matugen template uses
-`path = {{image}}` (current wallpaper) with `brightness = 0.65`.
-`[repo hyprlock.conf.in; templates/hyprlock.conf]`
+Repo: the matugen template uses `path = {{image}}` (current wallpaper)
+with `brightness = 0.65` and `blur_passes = 3`, `blur_size = 6`.
+`[repo templates/hyprlock.conf]`
 
 ### input-field
 
@@ -254,7 +252,7 @@ Defaults from `src/config/ConfigManager.cpp` at v0.9.8:
 | `position`/`halign`/`valign`/`zindex` | | `0, 0` / center / center / 0 | |
 
 `[source ConfigManager.cpp | 0.9.8-1 | 2026-12-17]`; repo usage
-`[repo hyprlock.conf.in, templates/hyprlock.conf]` (repo overrides
+`[repo templates/hyprlock.conf]` (repo overrides
 size, rounding, outline, dots, all colors, placeholder/fail text,
 `fade_on_empty = false`, position).
 
@@ -314,18 +312,17 @@ Dynamic commands in `text`:
 
 Repo labels use `$TIME`, `$USER`, `$LAYOUT`, and
 `cmd[update:60000] date +"%A, %d %B"`.
-`[repo hyprlock.conf.in, templates/hyprlock.conf]`
+`[repo templates/hyprlock.conf]`
 
 ## Repo usage
 
-- Config pipeline: `modules/idle/.config/hypr/hyprlock.conf.in`
-  renders (install.sh strips `.in`) to `~/.config/hypr/hyprlock.conf`
-  as a pre-matugen fallback (`path = screenshot`, hardcoded palette);
-  the first matugen run regenerates the same path from
-  `modules/matugen/templates/hyprlock.conf` (`[templates.hyprlock]`
-  in `config.toml.in`: input `~/.config/matugen/templates/hyprlock.conf`,
-  output `~/.config/hypr/hyprlock.conf`), swapping in `{{image}}`
-  wallpaper and `{{colors.*}}` palette values. `[repo; lib/install.sh]`
+- Config pipeline: matugen is the single writer of
+  `~/.config/hypr/hyprlock.conf`. The registry entry `[templates.hyprlock]`
+  in `config.toml.in` reads `~/.config/matugen/templates/hyprlock.conf`
+  (`modules/matugen/.config/matugen/templates/hyprlock.conf`) and renders
+  the file with `{{image}}` wallpaper and `{{colors.*}}` palette values.
+  `generate_theme_if_possible` runs at the end of the installer's module
+  step after the default wallpaper is in place. `[repo; lib/theme.sh]`
 - `lock-screen.sh` (`modules/hypr/.local/bin/`) is the only caller
   that matters: `lock` guards against a second locker
   (`pgrep -x hyprlock`), runs `hyprlock` (fallback `swaylock`, then
@@ -340,7 +337,7 @@ Repo labels use `$TIME`, `$USER`, `$LAYOUT`, and
   `lock`). `[repo hyprland.lua:151]`
 - hypridle integration: `general:lock_cmd = lock-screen.sh lock
   --from-idle`, `general:unlock_cmd = lock-screen.sh unlocked` (see
-  `hypridle.md`). `[repo hypridle.conf.in]`
+  `hypridle.md`). `[repo idle-tune.sh render_config]`
 - `greeter.sh` (optional module): runs plain `hyprlock` at session
   start behind marker `$XDG_RUNTIME_DIR/dotfiles-greeter.lock`;
   `autostart.sh run_entries` waits while the marker exists, so bars

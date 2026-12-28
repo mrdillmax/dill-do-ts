@@ -16,9 +16,8 @@ Blocked by: 223 (design token checker).
   theme only.
 - [ ] hyprlock matugen template: clock 72pt weight 500, date 14pt weight
   400; a 2px primary shape line under the input field (the marker rule).
-  First check where the lock screen layout actually lives: the repo also
-  carries modules/idle/.config/hypr/hyprlock.conf.in — style whichever file
-  renders the final hyprlock.conf, not both blindly.
+  `modules/matugen/.config/matugen/templates/hyprlock.conf` is the single
+  source for `~/.config/hypr/hyprlock.conf`.
 - [ ] Remove the kitty and hyprlock templates from the checker exempt list;
   ./tests/run.sh design-tokens green.
 - [ ] Existing tests green (./tests/run.sh theme-templates qt-theme); make

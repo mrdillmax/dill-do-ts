@@ -16,7 +16,8 @@
 # across a login without anything consulting this script at boot.
 #
 # Usage:
-#   idle-tune.sh apply [--profile auto|battery|ac]
+#   idle-tune.sh apply [--profile auto|battery|ac] [--no-backup]
+#   idle-tune.sh render [--profile auto|battery|ac]
 #   idle-tune.sh set --battery-dim 150 --battery-lock 300 ...
 #   idle-tune.sh configure
 #   idle-tune.sh watch
@@ -41,6 +42,7 @@ AC_OFF=660
 AC_SUSPEND=1800
 
 DRY_RUN=0
+NO_BACKUP=0
 COMMAND=""
 PROFILE="auto"
 SET_CHANGED=0
@@ -48,10 +50,11 @@ declare -A CLI_OVERRIDE=()
 
 usage() {
     cat <<'EOF'
-Usage: idle-tune.sh <apply|set|configure|watch|status|enable|disable|toggle|run> [options]
+Usage: idle-tune.sh <apply|render|set|configure|watch|status|enable|disable|toggle|run> [options]
 
 Commands:
   apply       render ~/.config/hypr/hypridle.conf and reload hypridle
+  render      print the rendered config for the selected profile to stdout
   set         change values, save them, then apply
   configure   interactive prompts for all eight values
   watch       apply when AC/battery state changes (checks every 30s)
@@ -63,7 +66,9 @@ Commands:
               (the gated unit starts idle at login; this is not auto-started)
 
 Options:
-  --profile auto|battery|ac   profile for apply (default: auto)
+  --profile auto|battery|ac   profile for apply/render (default: auto)
+  --no-backup                 do not copy the previous config to idle-backup/
+                              (the installer journals it in its snapshot)
   --battery-dim N --battery-lock N --battery-off N --battery-suspend N
   --ac-dim N --ac-lock N --ac-off N --ac-suspend N
   --dry-run                   print what would change
@@ -254,7 +259,7 @@ render_config() {
 backup_config() {
     local file="$1" stamp
 
-    ((DRY_RUN)) && return 0
+    ((DRY_RUN || NO_BACKUP)) && return 0
     [[ -e $file ]] || return 0
     stamp="$(date +%Y-%m-%d_%H%M%S)"
     mkdir -p -- "$BACKUP_DIR"
@@ -549,7 +554,7 @@ watch_power() {
 
 while (($#)); do
     case "$1" in
-        apply|set|configure|watch|status|enable|disable|toggle|run)
+        apply|render|set|configure|watch|status|enable|disable|toggle|run)
             [[ -z $COMMAND ]] || die "only one command is allowed"
             COMMAND="$1"
             ;;
@@ -557,6 +562,7 @@ while (($#)); do
             PROFILE="${2:?missing value for --profile}"
             shift
             ;;
+        --no-backup) NO_BACKUP=1 ;;
         --battery-dim)     BATTERY_DIM="${2:?missing value}"; CLI_OVERRIDE[BATTERY_DIM]=1; SET_CHANGED=1; shift ;;
         --battery-lock)    BATTERY_LOCK="${2:?missing value}"; CLI_OVERRIDE[BATTERY_LOCK]=1; SET_CHANGED=1; shift ;;
         --battery-off)     BATTERY_OFF="${2:?missing value}"; CLI_OVERRIDE[BATTERY_OFF]=1; SET_CHANGED=1; shift ;;
@@ -589,6 +595,12 @@ case "$COMMAND" in
         ;;
     apply)
         apply_config "$PROFILE"
+        ;;
+    render)
+        load_state
+        render_profile="$(resolve_profile "$PROFILE")"
+        validate_profile "${render_profile^^}"
+        render_config "$render_profile" /dev/stdout
         ;;
     set)
         ((SET_CHANGED)) || die "set needs at least one --battery-* or --ac-* value"

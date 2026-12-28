@@ -104,7 +104,14 @@ stow_module_files() {
 
     while IFS= read -r src; do
         rel="${src#"$root"/}"
-        stow_ignored "$rel" && continue
+        if stow_ignored "$rel"; then
+            # Stow creates parent directories for ignored files too (an empty
+            # .config/btop for btop.conf.in, for example), so journal them
+            # before stow runs even though the file itself stays in the repo.
+            snapshot_record_missing_parents "$REAL_HOME/$rel" ||
+                die "cannot record parent directories for $REAL_HOME/$rel"
+            continue
+        fi
         dst="$REAL_HOME/$rel"
         original="-"
 
@@ -530,7 +537,7 @@ ensure_i2c_group() {
 }
 
 install_selected_modules() {
-    local name
+    local name idle_conf idle_tmp
     TERMINAL_APP=""
     TERMINAL_SERVICE=""
     if TERMINAL_APP="$(selected_terminal)"; then
@@ -597,12 +604,31 @@ install_selected_modules() {
         fi
     fi
 
-    # install_module_files wrote the default hypridle template. Re-apply the
-    # saved profile so a custom one survives, and restart hypridle so the
-    # running daemon picks up the new listeners instead of the old file.
+    # idle-tune is the only writer of hypridle.conf. Journal the path in the
+    # snapshot (no extra idle-backup copy) and skip the call when the rendered
+    # profile already matches, so a second install leaves the file untouched.
     if [[ " ${MODULES[*]} " == *" idle "* ]]; then
-        run bash "$DOTFILES_DIR/modules/idle/.local/bin/idle-tune.sh" apply ||
-            warn "could not apply the idle profile; run idle-tune.sh apply later"
+        idle_conf="${XDG_CONFIG_HOME:-$REAL_HOME/.config}/hypr/hypridle.conf"
+        if (( DRY_RUN )); then
+            run bash "$DOTFILES_DIR/modules/idle/.local/bin/idle-tune.sh" apply
+        else
+            idle_tmp="$(mktemp)"
+            if bash "$DOTFILES_DIR/modules/idle/.local/bin/idle-tune.sh" render \
+                >"$idle_tmp" 2>/dev/null &&
+                [[ -f $idle_conf && ! -L $idle_conf ]] &&
+                cmp -s -- "$idle_tmp" "$idle_conf"; then
+                rm -f -- "$idle_tmp"
+            else
+                rm -f -- "$idle_tmp"
+                snapshot_record_missing_parents "$idle_conf" ||
+                    die "cannot record parent directories for $idle_conf"
+                snapshot_journal_path "$idle_conf" file ||
+                    die "cannot record $idle_conf before idle-tune apply"
+                run bash "$DOTFILES_DIR/modules/idle/.local/bin/idle-tune.sh" \
+                    apply --no-backup ||
+                    warn "could not apply the idle profile; run idle-tune.sh apply later"
+            fi
+        fi
     fi
 }
 

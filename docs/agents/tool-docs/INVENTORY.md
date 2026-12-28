@@ -39,9 +39,9 @@ exact source per fact. Versions below are the installed ones
 | Hyprland (+ hyprctl) | 0.57.2-4 | `modules/hypr/.config/hypr/hyprland.lua`; fragments dofile'd from it: `lid.lua`, `nightlight.lua`, `osd.lua`, `recorder.lua`, `emoji.lua`, `greeter.lua`, `control-center.lua.in`; plugin `modules/split-monitor-workspaces/plugin/` | Lua config; `hyprctl eval/repl/getoption` at runtime |
 | waybar | 0.16.0-3 | `modules/waybar/.config/waybar/{config.jsonc,style.css}`; helper scripts `waybar-*.sh` | `config.jsonc` + CSS; autostart passes `-c`/`-s` explicitly |
 | rofi | 2.1.2-1 | `modules/rofi/.config/rofi/{config,launcher,powermenu,control-center}.rasi` | rasi themes; invoked with `-theme`/`-theme-str` |
-| dunst | 1.13.2-3 | no repo file; `dunstrc` rendered from `modules/matugen/templates/dunstrc` | matugen-generated `~/.config/dunst/dunstrc`; `dunstify`/`notify-send`/`dunstctl` |
-| hyprlock | 0.9.8-1 | `modules/idle/.config/hypr/hyprlock.conf.in`; colors from `modules/matugen/templates/hyprlock.conf` | rendered conf |
-| hypridle | 0.1.8-2 | `modules/idle/.config/hypr/hypridle.conf.in`; tuned by `idle-tune.sh`, dimmed by `idle-dim.sh` | rendered conf; started by the repo's gated `hypridle.service` unit; `idle-tune.sh run` is a manual guard |
+| dunst | 1.13.2-3 | no repo file; `dunstrc` rendered from `modules/matugen/.config/matugen/templates/dunstrc` | matugen-generated `~/.config/dunst/dunstrc`; `dunstify`/`notify-send`/`dunstctl` |
+| hyprlock | 0.9.8-1 | `modules/matugen/.config/matugen/templates/hyprlock.conf` | matugen-rendered conf; the single owner of `~/.config/hypr/hyprlock.conf` |
+| hypridle | 0.1.8-2 | `modules/idle/.local/bin/idle-tune.sh` (`render_config`); dimmed by `idle-dim.sh` | idle-tune-rendered conf; started by the repo's gated `hypridle.service` unit; `idle-tune.sh run` is a manual guard |
 | hyprsunset | 0.4.0-3 | `modules/nightlight/.config/hypr/nightlight.lua` + `nightlight.sh` | Lua rule + script |
 | uwsm | 0.27.3-1 | `modules/uwsm/{env.common,env-hyprland.common}` | env files; `uwsm app --` wraps autostart commands |
 | kitty | 0.51.1-1 | `modules/kitty/.config/kitty/kitty.conf` | kitty.conf; colors via matugen template |
@@ -53,7 +53,7 @@ exact source per fact. Versions below are the installed ones
 | btop | 1.4.8-1 | `modules/apps/.config/btop/btop.conf.in` | rendered btop.conf; theme via matugen `btop.theme`; see btop.md |
 | micro | 2.0.15-3 | `modules/apps/.config/micro/{settings.json,bindings.json}` | json config; colors via matugen `micro.micro`; see micro.md |
 | dolphin | 26.12.0-1 | `modules/apps/.config/dolphinrc` | dolphinrc; see dolphin.md |
-| fastfetch | 2.72.0-1 | `modules/apps/.config/fastfetch/config.jsonc.in` | rendered config.jsonc; colors via matugen; see fastfetch.md |
+| fastfetch | 2.72.0-1 | `modules/matugen/.config/matugen/templates/fastfetch.jsonc` | matugen-rendered config.jsonc; see fastfetch.md |
 | mpv | 1:0.42.0-3 | `modules/apps/.config/mpv/mpv.conf` | mpv.conf; colors via matugen `mpv.conf`; see mpv.md |
 | spicetify-cli | not installed on host | `modules/apps/.config/spicetify/{config-xpui.ini.in,Themes/Sleek/user.css}` | rendered xpui.ini; colors via matugen `spicetify.ini`; see spicetify.md |
 | vesktop | 1.7.2-2 | `modules/apps/.config/vesktop/settings/settings.json` | settings.json; colors via matugen `midnight.css`/`system24.css` templates (`vesktop_midnight`, `vesktop_system24`); see vesktop.md |

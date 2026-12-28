@@ -14,7 +14,7 @@ installed version. Installed version wins on disagreement; note it.
       dunstify flags (urgency, app-name, actions), dunstctl
       (history/popup commands), notify-send compatibility.
 - [x] Cover repo usage: dunstrc rendered from
-      `modules/matugen/templates/dunstrc`, callers
+      `modules/matugen/.config/matugen/templates/dunstrc`, callers
       (autostart.sh, notify_msg patterns, rofi/dunst-history.sh).
 - [x] Update INDEX.md.
 

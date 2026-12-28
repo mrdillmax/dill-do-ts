@@ -84,5 +84,57 @@ else
     fail "theme_source_args fallback wrong: ${args}"
 fi
 
+# --- spicetify post_hook failure warning ------------------------------------
+spice_dir="$tmp_home/spicetify-bin"
+mkdir -p "$spice_dir"
+spice_script="$ROOT/modules/matugen/.local/bin/matugen-spicetify.sh"
+if grep -q "post_hook = '~/.local/bin/matugen-spicetify.sh'" \
+    "$ROOT/modules/matugen/.config/matugen/config.toml.in"; then
+    pass "matugen spotify post_hook uses the warning wrapper"
+else
+    fail "matugen spotify post_hook does not reference matugen-spicetify.sh"
+fi
+if [[ -x $spice_script ]]; then
+    pass "matugen-spicetify.sh is executable"
+else
+    fail "matugen-spicetify.sh is not executable"
+fi
+cat >"$spice_dir/spicetify" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"$SPICETIFY_LOG"
+printf 'spicetify: spotify version mismatch\n' >&2
+exit "${SPICETIFY_RC:-0}"
+STUB
+chmod +x "$spice_dir/spicetify"
+export SPICETIFY_LOG="$tmp_home/spicetify.log"
+: >"$SPICETIFY_LOG"
+out="$(PATH="$spice_dir:$PATH" SPICETIFY_RC=1 "$spice_script" 2>&1)"
+rc=$?
+if ((rc == 0)) &&
+    [[ $out == *'warning: spicetify apply failed'* ]] &&
+    [[ $out == *'spicetify backup apply'* ]] &&
+    grep -qx 'apply -n' "$SPICETIFY_LOG"; then
+    pass "failed spicetify post_hook prints the backup apply recovery warning"
+else
+    fail "spicetify failure warning: rc=$rc out=$out calls=$(tr '\n' ';' <"$SPICETIFY_LOG")"
+fi
+: >"$SPICETIFY_LOG"
+out="$(PATH="$spice_dir:$PATH" SPICETIFY_RC=0 "$spice_script" 2>&1)"
+rc=$?
+if ((rc == 0)) && [[ $out != *'warning:'* ]] && grep -qx 'apply -n' "$SPICETIFY_LOG"; then
+    pass "successful spicetify post_hook stays quiet"
+else
+    fail "spicetify success: rc=$rc out=$out calls=$(tr '\n' ';' <"$SPICETIFY_LOG")"
+fi
+mkdir -p "$tmp_home/nobin"
+ln -s "$(command -v bash)" "$tmp_home/nobin/bash"
+out="$(PATH="$tmp_home/nobin" "$spice_script" 2>&1)"
+rc=$?
+if ((rc == 0)) && [[ $out == *'spicetify is not installed'* ]]; then
+    pass "missing spicetify warns instead of failing the matugen run"
+else
+    fail "spicetify missing warning: rc=$rc out=$out"
+fi
+
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"
 ((FAIL == 0))
