@@ -318,6 +318,21 @@ else
     fail "symlink config was written through"
 fi
 
+# render rebuilds both configs from saved state without starting the daemon,
+# and HYPRSNOW_NO_BACKUP keeps the installer hook from writing its own backups.
+rm -rf "$BACKUP_DIR"
+printf '%s\n' '-- stale lua' >"$CONFIG_LUA"
+printf '%s\n' '# stale legacy' >"$CONFIG_LEGACY"
+: >"$LAUNCH_LOG"
+if HYPRSNOW_NO_BACKUP=1 run render >/dev/null 2>&1 &&
+    grep -qx '    fps = 45,' "$CONFIG_LUA" &&
+    grep -qx '    intensity = 10' "$CONFIG_LEGACY" &&
+    [[ ! -e $BACKUP_DIR && ! -s $LAUNCH_LOG ]]; then
+    pass "render rebuilds both configs from saved state without backup or launch"
+else
+    fail "render result: lua=$(grep -m1 'fps =' "$CONFIG_LUA" 2>/dev/null) legacy=$(grep -m1 'intensity =' "$CONFIG_LEGACY" 2>/dev/null) backup=$(find "$BACKUP_DIR" 2>/dev/null | head -3)"
+fi
+
 # A stale 0.1.6 binary still starts but warns to run the crates.io installer.
 mkdir -p "$work/old-bin"
 cat >"$work/old-bin/hyprsnow" <<'STUB'

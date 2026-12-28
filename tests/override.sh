@@ -166,6 +166,28 @@ if [[ $(stat -c %a "$live") == 644 ]] && ! compgen -G "$XDG_CONFIG_HOME/hypr/.in
 else
     fail "published mode/temp wrong: mode=$(stat -c %a "$live")"
 fi
+journal_log="$work/journal.log"
+: >"$journal_log"
+had_journal=0
+if declare -F snapshot_journal_path >/dev/null 2>&1; then
+    orig_journal="$(declare -f snapshot_journal_path)"
+    had_journal=1
+fi
+had_parents=0
+if declare -F snapshot_make_parents >/dev/null 2>&1; then
+    orig_parents="$(declare -f snapshot_make_parents)"
+    had_parents=1
+fi
+snapshot_journal_path() { printf 'journal %s\n' "$*" >>"$journal_log"; }
+snapshot_make_parents() { return 0; }
+override_publish input.lua >/dev/null
+if ((had_journal)); then eval "$orig_journal"; else unset -f snapshot_journal_path; fi
+if ((had_parents)); then eval "$orig_parents"; else unset -f snapshot_make_parents; fi
+if [[ ! -s $journal_log && $(cat "$live") == 'override input' ]]; then
+    pass "publishing an identical regular target skips the journal and rewrite"
+else
+    fail "identical publish still journaled or rewrote: $(cat "$journal_log")"
+fi
 DRY_RUN=1
 printf 'x\n' >"$DILL_DO_TS_DIR/hosts/desktop/input.lua"
 out="$(override_publish input.lua 2>&1)"

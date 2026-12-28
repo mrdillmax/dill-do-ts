@@ -72,5 +72,53 @@ else
     fail "dry-run created a state directory: $(find "$work/state" | head -n 5)"
 fi
 
+# A full dry run with existing owned folders lists every file it would move
+# without rewriting the tree, creating the marker, or touching Hyprland.
+owned_home="$work/home/testuser"
+mkdir -p "$owned_home/.config/hypr/hyprmod" \
+    "$owned_home/.config/waybar" "$owned_home/.config/rofi" \
+    "$owned_home/.config/kitty" "$owned_home/.config/matugen/templates"
+printf 'user hypr gui\n' >"$owned_home/.config/hypr/hyprland-gui.lua"
+printf 'legacy idle\n' >"$owned_home/.config/hypr/hypridle.conf"
+printf 'user unknown\n' >"$owned_home/.config/hypr/custom-unknown.txt"
+printf 'user waybar notes\n' >"$owned_home/.config/waybar/notes.txt"
+ln -s missing-config.conf "$owned_home/.config/rofi/config.conf"
+printf 'user kitty extra\n' >"$owned_home/.config/kitty/extra.conf"
+printf 'user steam\n' >"$owned_home/.config/matugen/templates/steam.css"
+printf 'dead target\n' >"$owned_home/.config/matugen/templates/dead.css"
+ln -s missing-template "$owned_home/.config/matugen/templates/dead.css.tmp"
+rm -f "$owned_home/.config/matugen/templates/dead.css.tmp"
+ln -s missing-template "$owned_home/.config/matugen/templates/dead.css"
+: >"$work/hyprctl.log"
+tree_before="$(find "$owned_home" -printf '%P %y %l\n' | LC_ALL=C sort)"
+
+install_dry_run_exec "$work" "$ROOT" "$work/state2" HOST_NAME=desktop \
+    HYPRLAND_INSTANCE_SIGNATURE=fake >"$work/owned.log" 2>&1
+rc=$?
+owned_out="$(cat "$work/owned.log")"
+tree_after="$(find "$owned_home" -printf '%P %y %l\n' | LC_ALL=C sort)"
+
+if ((rc == 0)) &&
+    [[ $owned_out == *"[dry-run] folder hypr: would adopt $owned_home/.config/hypr ->"* &&
+        $owned_out == *"[dry-run] folder hypr: backup-only custom-unknown.txt ->"* &&
+        $owned_out == *"[dry-run] folder hypr: regenerate hypridle.conf ->"* &&
+        $owned_out == *"[dry-run] folder hypr: copy-back hyprland-gui.lua ->"* &&
+        $owned_out == *"[dry-run] folder waybar: backup-only notes.txt ->"* &&
+        $owned_out == *"[dry-run] folder rofi: backup-only config.conf ->"* &&
+        $owned_out == *"[dry-run] folder kitty: backup-only extra.conf ->"* &&
+        $owned_out == *"[dry-run] folder matugen: copy-back templates/steam.css ->"* &&
+        $owned_out == *"[dry-run] folder matugen: backup-only templates/dead.css ->"* ]]; then
+    pass "dry-run lists every moved folder file with its category and backup path"
+else
+    fail "dry-run owned-folder listing incomplete (rc=$rc): $(grep 'folder ' "$work/owned.log" | head -12 | tr '\n' '; ')"
+fi
+if [[ $tree_before == "$tree_after" && ! -e $work/state2 &&
+    ! -e $owned_home/.local/state/dill-do-ts/owned-folders.tsv ]] &&
+    ! grep -q -e 'eval' -e 'getoption' "$work/hyprctl.log" 2>/dev/null; then
+    pass "dry-run leaves owned folders, marker, state, and Hyprland untouched"
+else
+    fail "dry-run mutated owned folders, marker, state, or Hyprland: $(diff <(printf '%s\n' "$tree_before") <(printf '%s\n' "$tree_after") | head -5)"
+fi
+
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"
 ((FAIL == 0))

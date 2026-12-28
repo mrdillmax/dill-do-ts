@@ -857,5 +857,24 @@ else
 fi
 
 
+# --- a module-filtered restore still reverts the ownership marker -----------
+reset_case
+marker="$REAL_HOME/.local/state/dill-do-ts/owned-folders.tsv"
+mkdir -p "$(dirname -- "$marker")"
+printf 'marker current\n' >"$marker"
+date="2099-01-01_000013"
+begin_run "$date"
+{
+    printf 'op\tpath\ttype\tbackup\n'
+    printf 'created\t%s\tfile\t-\n' "$marker"
+} >"$BACKUP_DIR/manifest.tsv"
+out="$(restore_run "$date" waybar 2>&1)"
+rc=$?
+if ((rc == 0)) && [[ ! -e $marker ]]; then
+    pass "a module-filtered restore still removes the ownership marker"
+else
+    fail "module-filtered marker restore: rc=$rc out=$out marker=$([[ -e $marker ]] && cat "$marker")"
+fi
+
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"
 ((FAIL == 0))

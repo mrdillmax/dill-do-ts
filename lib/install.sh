@@ -536,6 +536,50 @@ ensure_i2c_group() {
     fi
 }
 
+# Rebuild hyprsnow.lua and hyprsnow.conf from the saved snow state. Render to
+# a temporary config home first so a matching install stays untouched; the
+# snapshot journals both targets before snow.sh writes them.
+install_hyprsnow_config() {
+    local snow="$DILL_DO_TS_DIR/modules/hyprsnow/.local/bin/dill-do-ts/snow.sh"
+    local conf_home="${XDG_CONFIG_HOME:-$REAL_HOME/.config}"
+    local live_lua="$conf_home/hypr/hyprsnow.lua"
+    local live_conf="$conf_home/hypr/hyprsnow.conf"
+    local tmp_dir
+
+    if [[ ! -r $snow ]]; then
+        warn "hyprsnow helper is missing; snow configs were not rebuilt"
+        return 0
+    fi
+    if (( DRY_RUN )); then
+        run env HYPRSNOW_NO_BACKUP=1 XDG_CONFIG_HOME="$conf_home" \
+            STATE_DIR="$STATE_DIR" bash "$snow" render
+        return 0
+    fi
+    tmp_dir="$(mktemp -d)" || return 1
+    if HYPRSNOW_NO_BACKUP=1 XDG_CONFIG_HOME="$tmp_dir" STATE_DIR="$STATE_DIR" \
+        bash "$snow" render >/dev/null 2>&1 &&
+        [[ -f $tmp_dir/hypr/hyprsnow.lua && -f $tmp_dir/hypr/hyprsnow.conf ]] &&
+        [[ -f $live_lua && ! -L $live_lua ]] &&
+        [[ -f $live_conf && ! -L $live_conf ]] &&
+        cmp -s -- "$tmp_dir/hypr/hyprsnow.lua" "$live_lua" &&
+        cmp -s -- "$tmp_dir/hypr/hyprsnow.conf" "$live_conf"; then
+        rm -rf -- "$tmp_dir"
+        return 0
+    fi
+    rm -rf -- "$tmp_dir"
+    snapshot_record_missing_parents "$live_lua" ||
+        die "cannot record parent directories for $live_lua"
+    snapshot_journal_path "$live_lua" file ||
+        die "cannot record $live_lua before snow.sh render"
+    snapshot_record_missing_parents "$live_conf" ||
+        die "cannot record parent directories for $live_conf"
+    snapshot_journal_path "$live_conf" file ||
+        die "cannot record $live_conf before snow.sh render"
+    HYPRSNOW_NO_BACKUP=1 XDG_CONFIG_HOME="$conf_home" STATE_DIR="$STATE_DIR" \
+        bash "$snow" render ||
+        warn "could not rebuild hyprsnow configs; run snow.sh render later"
+}
+
 install_selected_modules() {
     local name idle_conf idle_tmp input_src
     TERMINAL_APP=""
@@ -545,6 +589,13 @@ install_selected_modules() {
     else
         TERMINAL_APP=""
         warn "no supported terminal found; KDE TerminalApplication is left empty"
+    fi
+
+    # Whole-folder adoption runs before any module writes into the owned
+    # config folders; partial installs and owned folders fall through to the
+    # normal file-by-file handling.
+    if declare -F owned_folders_prepare >/dev/null 2>&1; then
+        owned_folders_prepare || die "folder adoption failed"
     fi
 
     # Cursor settings must be written before uwsm/theming render their templates.
@@ -573,6 +624,7 @@ install_selected_modules() {
                 fi
                 copy_file "$input_src" "$REAL_HOME/.config/hypr/input.lua" 0644
                 ;;
+            hyprsnow)  install_hyprsnow_config ;;
         esac
     done
 
@@ -634,6 +686,10 @@ install_selected_modules() {
                     warn "could not apply the idle profile; run idle-tune.sh apply later"
             fi
         fi
+    fi
+
+    if declare -F owned_finish_adoption >/dev/null 2>&1; then
+        owned_finish_adoption || die "could not finalize folder ownership"
     fi
 }
 

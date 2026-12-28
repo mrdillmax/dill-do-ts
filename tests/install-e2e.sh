@@ -38,13 +38,31 @@ cat >"$work/bin/getent" <<'STUB'
 #!/usr/bin/env bash
 printf 'testuser:x:1000:1000:testuser:%s:/usr/bin/bash\n' "$HOME"
 STUB
-# hyprctl reports one synthetic monitor for the monitor-profile render.
+# hyprctl reports one synthetic monitor for the monitor-profile render and
+# models the Lua autoreload option for the folder-adoption scenarios.
 cat >"$work/bin/hyprctl" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >>"$FAKE_ROOT/hyprctl.log"
-if [[ ${1:-} == monitors ]]; then
-    printf '[{"name":"SYNTH-1","width":1920,"height":1080,"refreshRate":60.0,"x":0,"y":0,"scale":1.0}]\n'
-fi
+case "${1:-}" in
+    monitors)
+        printf '[{"name":"SYNTH-1","width":1920,"height":1080,"refreshRate":60.0,"x":0,"y":0,"scale":1.0}]\n'
+        ;;
+    getoption)
+        if [[ ${2:-} == misc:disable_autoreload ]]; then
+            state="$(cat "$FAKE_ROOT/hypr-autoreload" 2>/dev/null || printf false)"
+            printf 'bool: %s\nset: false\n' "$state"
+        fi
+        ;;
+    eval)
+        code="${2:-}"
+        if [[ $code == *disable_autoreload*true* && ${HYPRCTL_MODE:-ok} == ok ]]; then
+            printf 'true\n' >"$FAKE_ROOT/hypr-autoreload"
+        elif [[ $code == *disable_autoreload*false* && ${HYPRCTL_MODE:-ok} == ok ]]; then
+            printf 'false\n' >"$FAKE_ROOT/hypr-autoreload"
+        fi
+        printf 'ok\n'
+        ;;
+esac
 exit 0
 STUB
 cat >"$work/bin/systemctl" <<'STUB'
@@ -142,12 +160,59 @@ seed_home() {
     chmod 0700 "$h/.local/share/icons/win11-concept-cursors"
 }
 
+# User choices and backup-only files for the Task 3 folder-adoption cases.
+seed_owned_choices() {
+    local env_root="$1" h="$1/home"
+    mkdir -p "$h/.config/hypr/hyprmod" "$h/.config/matugen/templates" \
+        "$env_root/state/dill-do-ts"
+    printf 'user hypr gui\n' >"$h/.config/hypr/hyprland-gui.lua"
+    chmod 0640 "$h/.config/hypr/hyprland-gui.lua"
+    printf 'projection preset\n' >"$h/.config/hypr/hyprmod/projection_preset"
+    printf '#!/bin/sh\necho switch\n' >"$h/.config/hypr/switch_ws.sh"
+    chmod 0755 "$h/.config/hypr/switch_ws.sh"
+    printf 'user unknown hypr file\n' >"$h/.config/hypr/custom-unknown.txt"
+    printf 'steam user template\n' >"$h/.config/matugen/templates/steam.css"
+    printf 'CLOCKWALL=1\n' >"$h/.config/matugen/templates/clockwall.env"
+    printf 'yazi = true\n' >"$h/.config/matugen/templates/yazi-theme.toml"
+    ln -s missing-target "$h/.config/matugen/templates/dead-template.css"
+    ln -s missing-config.conf "$h/.config/rofi/config.conf"
+    printf 'wallpaper image\n' >"$h/wallpaper-user.jpg"
+    printf '%s\n' "$h/wallpaper-user.jpg" >"$h/.config/hypr/wallpaper.path"
+    {
+        cat "$work/repo/hosts/desktop/monitor-profiles.conf"
+        printf '# user dock choice\n'
+    } >"$h/.config/hypr/monitor-profiles.conf"
+    mkdir -p "$env_root/state/dill-do-ts/overrides"
+    cat >"$env_root/state/dill-do-ts/overrides/input.lua" <<'OVERRIDE'
+-- User input override for owned-folder install
+hl.config({ input = { sensitivity = -0.42 } })
+OVERRIDE
+    cat >"$env_root/state/dill-do-ts/overrides/monitors.conf.sh" <<'OVERRIDE'
+MON_COUNT=1
+MON_NAME=("OVERRIDE-OWNED")
+MON_MODE=("1920x1080@60")
+MON_POSITION=("0x0")
+MON_SCALE=("1")
+MON_WS_FIRST=(1)
+MON_WS_COUNT=(12)
+APP_WS_VESKTOP=6
+APP_WS_OBSIDIAN=7
+OVERRIDE
+    printf 'INTENSITY=7\nCOLOR=#abcdef\n' >"$env_root/state/dill-do-ts/hyprsnow.conf"
+}
+
 cat >"$work/run-menu.sh" <<'RUNNER'
 #!/usr/bin/env bash
 set -uo pipefail
 # shellcheck source=/dev/null
 source "$WORK/repo/install.sh"
-tui_confirm() { printf 'confirm|%s\n' "$*" >>"$FAKE_ROOT/tui.log"; return 0; }
+tui_confirm() {
+    printf 'confirm|%s\n' "$*" >>"$FAKE_ROOT/tui.log"
+    if [[ ${DECLINE_BACKUP_ONLY:-0} == 1 && $* == *"including the backup-only files"* ]]; then
+        return 1
+    fi
+    return 0
+}
 tui_input() {
     printf 'input|%s\n' "$*" >>"$FAKE_ROOT/tui.log"
     printf '%s\n' "${TUI_INPUT_ANSWER:-}"
@@ -169,8 +234,11 @@ run_menu() {
         XDG_CACHE_HOME="$env_root/cache" \
         XDG_DATA_HOME="$env_root/home/.local/share" \
         DILL_DO_TS_BACKUP_DIR="$env_root/backups" \
-        HOST_NAME=desktop GPU_PROFILE=software MODULES_ARG="${RUN_MODULES:-$all_modules}" \
+        HOST_NAME=desktop GPU_PROFILE=software MODULES_ARG="${RUN_MODULES-$all_modules}" \
         ASSUME_YES=1 WAYLAND_DISPLAY=wayland-1 \
+        HYPRLAND_INSTANCE_SIGNATURE="${RUN_HYPR_SIG:-}" \
+        HYPRCTL_MODE="${HYPRCTL_MODE:-ok}" \
+        DECLINE_BACKUP_ONLY="${DECLINE_BACKUP_ONLY:-0}" \
         WORK="$work" ACTION="${ACTION:-modules}" \
         TUI_INPUT_ANSWER="${TUI_INPUT_ANSWER:-}" \
         INTERRUPT_INSTALL="${INTERRUPT_INSTALL:-0}" \
@@ -458,6 +526,321 @@ if ((rc == 0)) &&
     pass "reinstall keeps user overrides winning for input.lua and monitors.conf.sh"
 else
     fail "override reinstall failed (rc=$rc): input=$(head -1 "$env4/home/.config/hypr/input.lua" 2>/dev/null) monitors=$(grep -m1 'name =' "$env4/home/.config/hypr/monitors.lua" 2>/dev/null)"
+fi
+
+
+# --- scenario 5: full no-marker install adopts folders, preserves choices ---
+env5="$work/env5"
+new_env "$env5"
+seed_owned_choices "$env5"
+tree_snapshot "$env5/home" "$env5/before.tree"
+
+RUN_MODULES='' run_menu "$env5" >"$env5/install1.log" 2>&1
+rc=$?
+if ((rc == 0)); then
+    pass "full no-marker install exits 0"
+else
+    fail "full no-marker install exited $rc"
+    tail -30 "$env5/install1.log"
+fi
+date5="$(find "$env5/backups" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | LC_ALL=C sort | head -n1)"
+manifest5="$env5/backups/$date5/manifest.tsv"
+if [[ -r $manifest5 ]] &&
+    awk -F'\t' -v p="$env5/home/.config/hypr" \
+        '$1 == "moved" && $2 == p && $3 == "dir" { found = 1 } END { exit !found }' \
+        "$manifest5"; then
+    pass "full install moves the existing hypr folder as a whole into the snapshot"
+else
+    fail "full install did not journal a moved hypr directory"
+fi
+if grep -qF "backup-only: $env5/home/.config/hypr/custom-unknown.txt -> $env5/backups/$date5/.config/hypr/custom-unknown.txt" "$env5/install1.log" &&
+    grep -qF "backup-only: $env5/home/.config/rofi/config.conf -> $env5/backups/$date5/.config/rofi/config.conf" "$env5/install1.log" &&
+    grep -qF "ASSUME_YES: moving $env5/home/.config/hypr" "$env5/install1.log" &&
+    grep -qF "backup: $env5/backups/$date5/.config/hypr" "$env5/install1.log"; then
+    pass "full install lists backup-only files and prints the backup path under ASSUME_YES"
+else
+    fail "backup-only listing or ASSUME_YES backup path missing: $(grep -E 'backup-only|ASSUME_YES|adopting repo-owned' "$env5/install1.log" | head -8 | tr '\n' '; ')"
+fi
+if grep -qF "confirm|Move $env5/home/.config/hypr to backup, including the backup-only files listed above?" "$env5/tui.log"; then
+    pass "full install asks before moving a folder with backup-only files"
+else
+    fail "no confirmation for backup-only folder move: $(cat "$env5/tui.log" 2>/dev/null | head -10)"
+fi
+marker5="$env5/state/dill-do-ts/owned-folders.tsv"
+if [[ -r $marker5 ]] && awk -F'\t' '
+    $1 ~ /[.]config.(hypr|waybar|rofi|kitty|matugen)$/ && $2 == "owned" { seen[$1] = 1 }
+    END { exit !(length(seen) == 5) }' "$marker5"; then
+    pass "first full install marks every repo-owned folder owned"
+else
+    fail "ownership marker incomplete: $(cat "$marker5" 2>/dev/null)"
+fi
+if [[ $(stat -c %a "$env5/home/.config/hypr/hyprland-gui.lua" 2>/dev/null) == 640 &&
+    $(cat "$env5/home/.config/hypr/hyprland-gui.lua" 2>/dev/null) == 'user hypr gui' &&
+    $(cat "$env5/home/.config/hypr/hyprmod/projection_preset" 2>/dev/null) == 'projection preset' &&
+    $(stat -c %a "$env5/home/.config/hypr/switch_ws.sh" 2>/dev/null) == 755 &&
+    $(cat "$env5/home/.config/matugen/templates/steam.css" 2>/dev/null) == 'steam user template' &&
+    $(cat "$env5/home/.config/matugen/templates/yazi-theme.toml" 2>/dev/null) == 'yazi = true' &&
+    ! -e $env5/home/.config/hypr/custom-unknown.txt &&
+    ! -L $env5/home/.config/rofi/config.conf ]]; then
+    pass "copy-back user files keep content/mode and backup-only files leave the live tree"
+else
+    # shellcheck disable=SC2012 # failure diagnostics only; paths here have no odd names
+    fail "copy-back or backup-only result wrong: $(ls -la "$env5/home/.config/hypr" "$env5/home/.config/matugen/templates" 2>/dev/null | tr '\n' '; ')"
+fi
+if [[ $(cat "$env5/home/.config/hypr/wallpaper.path" 2>/dev/null) == "$env5/home/wallpaper-user.jpg" ]] &&
+    grep -qF '# user dock choice' "$env5/home/.config/hypr/monitor-profiles.conf" &&
+    cmp -s "$env5/home/.config/hypr/input.lua" "$env5/state/dill-do-ts/overrides/input.lua" &&
+    grep -qF 'OVERRIDE-OWNED' "$env5/home/.config/hypr/monitors.conf.sh" &&
+    grep -qx '    intensity = 7,' "$env5/home/.config/hypr/hyprsnow.lua" &&
+    grep -qx '    color = "#abcdef",' "$env5/home/.config/hypr/hyprsnow.lua" &&
+    grep -qF 'matugen generated' "$env5/home/.config/waybar/colors.css"; then
+    pass "full adoption preserves wallpaper, dock layout, overrides, snow state and regenerated outputs"
+else
+    fail "user choice or regenerated output lost after adoption: wp=$(cat "$env5/home/.config/hypr/wallpaper.path" 2>/dev/null) dock=$(grep -c 'user dock choice' "$env5/home/.config/hypr/monitor-profiles.conf" 2>/dev/null) snow=$(grep -m1 'intensity' "$env5/home/.config/hypr/hyprsnow.lua" 2>/dev/null)"
+fi
+
+marker5_hash="$(sha256sum "$marker5" | cut -d' ' -f1)"
+RUN_MODULES='' run_menu "$env5" >"$env5/install2.log" 2>&1
+rc=$?
+second5="$(find "$env5/backups" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | LC_ALL=C sort | tail -n1)"
+manifest5b="$env5/backups/$second5/manifest.tsv"
+if ((rc == 0)) &&
+    [[ $(sha256sum "$marker5" | cut -d' ' -f1) == "$marker5_hash" ]] &&
+    [[ $(cat "$env5/home/.config/hypr/wallpaper.path" 2>/dev/null) == "$env5/home/wallpaper-user.jpg" ]] &&
+    [[ $(cat "$env5/home/.config/hypr/hyprland-gui.lua" 2>/dev/null) == 'user hypr gui' ]] &&
+    grep -qx '    intensity = 7,' "$env5/home/.config/hypr/hyprsnow.lua"; then
+    pass "second full install keeps ownership marker and user choices untouched"
+else
+    fail "second full install changed marker or choices (rc=$rc): $(tail -5 "$env5/install2.log" | tr '\n' '; ')"
+fi
+if ! awk -F'\t' -v base="$env5/home/.config" '
+    $1 == "moved" && ($2 == base "/hypr" || $2 == base "/waybar" || $2 == base "/rofi" ||
+        $2 == base "/kitty" || $2 == base "/matugen") { found = 1 }
+    END { exit !found }' "$manifest5b" 2>/dev/null &&
+    ! grep -qF "backup: $env5/home/.config/hypr ->" "$env5/install2.log" &&
+    ! grep -qF "backup: $env5/home/.config/hypr/monitor-profiles.conf" "$env5/install2.log" &&
+    ! grep -qF "backup-only:" "$env5/install2.log" &&
+    ! grep -qF "backup: $env5/state/dill-do-ts/owned-folders.tsv" "$env5/install2.log"; then
+    pass "second full install does not move own folders or touch the marker"
+else
+    fail "second full install moved folders or touched marker: $(grep -E 'moved.*\.config/(hypr|waybar|rofi|kitty|matugen)|backup-only|owned-folders' "$manifest5b" "$env5/install2.log" 2>/dev/null | head -5 | tr '\n' '; ')"
+fi
+
+RUN_MODULES=waybar run_menu "$env5" >"$env5/partial.log" 2>&1
+rc=$?
+partial5="$(find "$env5/backups" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | LC_ALL=C sort | tail -n1)"
+manifest5c="$env5/backups/$partial5/manifest.tsv"
+if ((rc == 0)) &&
+    [[ $(sha256sum "$marker5" | cut -d' ' -f1) == "$marker5_hash" ]] &&
+    [[ $(cat "$env5/home/.config/hypr/hyprland-gui.lua" 2>/dev/null) == 'user hypr gui' ]] &&
+    [[ -L $env5/home/.config/hypr/hyprland.lua ]] &&
+    ! awk -F'\t' -v p="$env5/home/.config/waybar" \
+        '$1 == "moved" && $2 == p && $3 == "dir" { found = 1 } END { exit !found }' \
+        "$manifest5c" 2>/dev/null; then
+    pass "partial reinstall of waybar does not move a folder or drop other modules' files"
+else
+    fail "partial reinstall changed folders/marker (rc=$rc): $(grep -E 'moved.*\.config/(hypr|waybar)|owned-folders' "$manifest5c" "$env5/partial.log" 2>/dev/null | head -5 | tr '\n' '; ')"
+fi
+
+ACTION=restore-date TUI_INPUT_ANSWER="$date5" run_menu "$env5" \
+    >"$env5/restore.log" 2>&1
+rc=$?
+tree_snapshot "$env5/home" "$env5/after.tree"
+if ((rc == 0)); then
+    pass "restore of adopted full install exits 0"
+else
+    fail "restore of $date5 exited $rc"
+    tail -30 "$env5/restore.log"
+fi
+compare_trees "after restore of adopted $date5" "$env5/before.tree" \
+    "$env5/after.tree" "$env5/after.diff"
+if [[ ! -e $marker5 ]]; then
+    pass "restoring the adoption snapshot removes the ownership marker"
+else
+    fail "ownership marker survived restore: $(cat "$marker5")"
+fi
+
+# --- scenario 6: partial first install never adopts a folder ----------------
+env6="$work/env6"
+new_env "$env6"
+printf 'keep rofi user file\n' >"$env6/home/.config/rofi/keep-me.txt"
+RUN_MODULES=waybar run_menu "$env6" >"$env6/install.log" 2>&1
+rc=$?
+date6="$(find "$env6/backups" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | LC_ALL=C sort | head -n1)"
+if ((rc == 0)) &&
+    [[ ! -e $env6/state/dill-do-ts/owned-folders.tsv ]] &&
+    [[ $(cat "$env6/home/.config/rofi/keep-me.txt" 2>/dev/null) == 'keep rofi user file' ]] &&
+    [[ $(cat "$env6/home/.config/hypr/hyprland.lua" 2>/dev/null) == 'user hyprland' ]] &&
+    [[ $(cat "$env6/home/.config/waybar/extra/notes.txt" 2>/dev/null) == 'waybar user extra' ]] &&
+    ! awk -F'\t' -v p="$env6/home/.config/waybar" \
+        '$1 == "moved" && $2 == p && $3 == "dir" { found = 1 } END { exit !found }' \
+        "$env6/backups/$date6/manifest.tsv" 2>/dev/null; then
+    pass "partial install without a marker never moves a folder or wipes other modules"
+else
+    fail "partial unmarked install adopted or dropped files (rc=$rc): $(cat "$env6/install.log" | grep -E 'folder|backup' | head -8 | tr '\n' '; ')"
+fi
+
+# --- scenario 7: verified Hyprland autoreload disable and restore -----------
+env7="$work/env7"
+new_env "$env7"
+RUN_MODULES='' RUN_HYPR_SIG=test HYPRCTL_MODE=ok run_menu "$env7" \
+    >"$env7/install.log" 2>&1
+rc=$?
+marker7="$env7/state/dill-do-ts/owned-folders.tsv"
+if ((rc == 0)) &&
+    grep -qF 'eval hl.config({ misc = { disable_autoreload = true } })' "$env7/hyprctl.log" &&
+    grep -qF 'eval hl.config({ misc = { disable_autoreload = false } })' "$env7/hyprctl.log" &&
+    [[ $(cat "$env7/hypr-autoreload" 2>/dev/null) == false ]] &&
+    awk -F'\t' -v p="$env7/home/.config/hypr" \
+        '$1 == p && $2 == "owned" && $3 != "-" { found = 1 } END { exit !found }' \
+        "$marker7" 2>/dev/null; then
+    pass "Hyprland autoreload is disabled, verified, and restored around folder adoption"
+else
+    fail "autoreload success path failed (rc=$rc): $(grep -E 'autoreload|hypr' "$env7/hyprctl.log" "$env7/install.log" 2>/dev/null | head -8 | tr '\n' '; ')"
+fi
+
+# --- scenario 8: unverified autoreload falls back to file-by-file -----------
+env8="$work/env8"
+new_env "$env8"
+printf 'keep unknown hypr\n' >"$env8/home/.config/hypr/keep-unknown.txt"
+RUN_MODULES='' RUN_HYPR_SIG=test HYPRCTL_MODE=broken run_menu "$env8" \
+    >"$env8/install.log" 2>&1
+rc=$?
+date8="$(find "$env8/backups" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | LC_ALL=C sort | head -n1)"
+marker8="$env8/state/dill-do-ts/owned-folders.tsv"
+if ((rc == 0)) &&
+    grep -qF "folder not cleaned: $env8/home/.config/hypr (Hyprland autoreload could not be disabled and verified; installing file-by-file)" "$env8/install.log" &&
+    [[ $(cat "$env8/home/.config/hypr/keep-unknown.txt" 2>/dev/null) == 'keep unknown hypr' ]] &&
+    [[ -L $env8/home/.config/hypr/hyprland.lua ]] &&
+    ! awk -F'\t' -v p="$env8/home/.config/hypr" \
+        '$1 == p { found = 1 } END { exit !found }' "$marker8" 2>/dev/null &&
+    ! awk -F'\t' -v p="$env8/home/.config/hypr" \
+        '$1 == "moved" && $2 == p && $3 == "dir" { found = 1 } END { exit !found }' \
+        "$env8/backups/$date8/manifest.tsv" 2>/dev/null &&
+    ! grep -qF 'disable_autoreload = false' "$env8/hyprctl.log"; then
+    pass "unverified autoreload falls back to file-by-file without moving the hypr folder"
+else
+    fail "autoreload fallback failed (rc=$rc): $(grep -E 'folder not cleaned|autoreload|keep-unknown' "$env8/install.log" "$env8/hyprctl.log" 2>/dev/null | head -8 | tr '\n' '; ')"
+fi
+
+# --- scenario 9: declining the backup-only move keeps the folder ------------
+env9="$work/env9"
+new_env "$env9"
+printf 'keep unknown rofi\n' >"$env9/home/.config/rofi/keep-unknown.txt"
+RUN_MODULES='' DECLINE_BACKUP_ONLY=1 run_menu "$env9" >"$env9/install.log" 2>&1
+rc=$?
+date9="$(find "$env9/backups" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | LC_ALL=C sort | head -n1)"
+marker9="$env9/state/dill-do-ts/owned-folders.tsv"
+if ((rc == 0)) &&
+    grep -qF "backup-only: $env9/home/.config/rofi/keep-unknown.txt" "$env9/install.log" &&
+    grep -qF "folder not cleaned: $env9/home/.config/rofi (backup-only move declined)" "$env9/install.log" &&
+    [[ $(cat "$env9/home/.config/rofi/keep-unknown.txt" 2>/dev/null) == 'keep unknown rofi' ]] &&
+    ! awk -F'\t' -v p="$env9/home/.config/rofi" '$1 == p { found = 1 } END { exit !found }' "$marker9" 2>/dev/null &&
+    ! awk -F'\t' -v p="$env9/home/.config/rofi" \
+        '$1 == "moved" && $2 == p && $3 == "dir" { found = 1 } END { exit !found }' \
+        "$env9/backups/$date9/manifest.tsv" 2>/dev/null; then
+    pass "declining the backup-only move keeps the folder and records no ownership"
+else
+    fail "backup-only decline failed (rc=$rc): $(grep -E 'backup-only|folder not cleaned' "$env9/install.log" 2>/dev/null | head -6 | tr '\n' '; ')"
+fi
+
+# --- scenario 10: interrupted adoption resumes without moving again ---------
+env10="$work/env10"
+new_env "$env10"
+seed_owned_choices "$env10"
+INTERRUPT_INSTALL=1 RUN_MODULES='' run_menu "$env10" >"$env10/install1.log" 2>&1
+rc=$?
+marker10="$env10/state/dill-do-ts/owned-folders.tsv"
+if ((rc != 0)) &&
+    awk -F'\t' '$1 ~ /[.]config.hypr$/ && $2 == "adopting" { found = 1 } END { exit !found }' \
+        "$marker10" 2>/dev/null; then
+    pass "interrupted full install leaves the hypr folder marker adopting"
+else
+    fail "interrupted full install left no adopting marker (rc=$rc): $(cat "$marker10" 2>/dev/null | head -6)"
+fi
+first10="$(find "$env10/backups" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | LC_ALL=C sort | head -n1)"
+RUN_MODULES='' run_menu "$env10" >"$env10/install2.log" 2>&1
+rc=$?
+second10="$(find "$env10/backups" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | LC_ALL=C sort | tail -n1)"
+if ((rc == 0)) &&
+    grep -qF "resuming interrupted folder adoption: $env10/home/.config/hypr (backup: $env10/backups/$first10/.config/hypr)" "$env10/install2.log" &&
+    awk -F'\t' -v p="$env10/home/.config/hypr" \
+        '$1 == p && $2 == "owned" && $3 ~ /[.]config.hypr$/ { found = 1 } END { exit !found }' \
+        "$marker10" 2>/dev/null &&
+    [[ $(cat "$env10/home/.config/hypr/hyprland-gui.lua" 2>/dev/null) == 'user hypr gui' ]] &&
+    [[ $(cat "$env10/home/.config/matugen/templates/steam.css" 2>/dev/null) == 'steam user template' ]] &&
+    ! awk -F'\t' -v p="$env10/home/.config/hypr" \
+        '$1 == "moved" && $2 == p && $3 == "dir" { found = 1 } END { exit !found }' \
+        "$env10/backups/$second10/manifest.tsv" 2>/dev/null; then
+    pass "resumed adoption uses the original backup and does not move the folder again"
+else
+    fail "resumed adoption failed (rc=$rc): $(grep -E 'resuming|adopting|owned-folders' "$env10/install2.log" 2>/dev/null | head -8 | tr '\n' '; ')"
+fi
+
+# --- scenario 11: full install missing an owner reports the skipped folder --
+owner_home="$work/owner-missing"
+mkdir -p "$owner_home/home/.config/hypr"
+printf 'keep missing-owner\n' >"$owner_home/home/.config/hypr/keep.txt"
+cat >"$work/run-owner-missing.sh" <<'RUNNER'
+#!/usr/bin/env bash
+set -uo pipefail
+source "$WORK/repo/install.sh"
+REAL_HOME="$OWNER_HOME/home"
+STATE_DIR="$OWNER_HOME/state/dill-do-ts"
+BACKUP_DIR="$OWNER_HOME/backups"
+LOG_FILE=""
+DRY_RUN=0 ASSUME_YES=0 HOST_NAME=desktop GPU_PROFILE=software
+MODULES=(waybar)
+MODULES_ARG=""
+owned_adopt_folder hypr
+printf '\nrc=%s\n' "$?"
+printf 'desktop-lid=%s\n' "$(HOST_NAME=desktop owned_folder_owners hypr | grep -cx lid || true)"
+printf 'laptop-lid=%s\n' "$(HOST_NAME=laptop owned_folder_owners hypr | grep -cx lid || true)"
+RUNNER
+chmod +x "$work/run-owner-missing.sh"
+env -i PATH="$work/bin:/usr/bin:/bin" HOME="$owner_home/home" \
+    TMPDIR="$work/tmp" USER=testuser FAKE_ROOT="$owner_home" \
+    WORK="$work" OWNER_HOME="$owner_home" \
+    bash "$work/run-owner-missing.sh" >"$owner_home/out.log" 2>&1
+if grep -qF "folder not cleaned: $owner_home/home/.config/hypr (owners not selected:" "$owner_home/out.log" &&
+    grep -qF 'control-center' "$owner_home/out.log" &&
+    grep -qF 'desktop-lid=0' "$owner_home/out.log" &&
+    grep -qF 'laptop-lid=1' "$owner_home/out.log" &&
+    [[ $(cat "$owner_home/home/.config/hypr/keep.txt" 2>/dev/null) == 'keep missing-owner' ]] &&
+    [[ ! -e $owner_home/state/dill-do-ts/owned-folders.tsv ]]; then
+    pass "full install with a missing owner says the folder was not cleaned and why"
+else
+    fail "missing-owner report wrong: $(cat "$owner_home/out.log" | tr '\n' '; ')"
+fi
+
+# --- scenario 12: duplicate marker rows from the old key bug use the latest --
+dup_home="$work/dup-marker"
+mkdir -p "$dup_home/home/.config/hypr" "$dup_home/state/dill-do-ts"
+printf 'keep duplicate marker\n' >"$dup_home/home/.config/hypr/keep.txt"
+cat >"$dup_home/state/dill-do-ts/owned-folders.tsv" <<EOF
+$dup_home/home/.config/hypr	adopting	$dup_home/missing-old-backup
+$dup_home/home/.config/hypr	owned	$dup_home/backups/.config/hypr
+EOF
+cat >"$work/run-dup-marker.sh" <<'RUNNER'
+#!/usr/bin/env bash
+set -uo pipefail
+source "$WORK/repo/install.sh"
+REAL_HOME="$DUP_HOME/home"
+STATE_DIR="$DUP_HOME/state/dill-do-ts"
+DRY_RUN=1
+printf 'state=%s\n' "$(owned_marker_state hypr)"
+printf 'backup=%s\n' "$(owned_marker_backup hypr)"
+RUNNER
+chmod +x "$work/run-dup-marker.sh"
+env -i PATH="$work/bin:/usr/bin:/bin" HOME="$dup_home/home" \
+    TMPDIR="$work/tmp" USER=testuser FAKE_ROOT="$dup_home" \
+    WORK="$work" DUP_HOME="$dup_home" \
+    bash "$work/run-dup-marker.sh" >"$dup_home/out.log" 2>&1
+if grep -qx 'state=owned' "$dup_home/out.log" &&
+    grep -qx "backup=$dup_home/backups/.config/hypr" "$dup_home/out.log"; then
+    pass "duplicate marker rows resolve to the newest row"
+else
+    fail "duplicate marker resolution wrong: $(cat "$dup_home/out.log" | tr '\n' '; ')"
 fi
 
 printf '%d passed, %d failed\n' "$PASS" "$FAIL"

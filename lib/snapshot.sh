@@ -463,6 +463,11 @@ snapshot_row_wanted() {
             /etc/*|/usr/local/*) return 1 ;;
         esac
     fi
+    # The ownership marker sits outside the owned folders and describes them
+    # all; revert it whenever a home restore runs, regardless of module filter.
+    if [[ $scope != system && $path == */dill-do-ts/owned-folders.tsv ]]; then
+        return 0
+    fi
     [[ -n $modules_csv ]] || return 0
     IFS=, read -r -a filters <<<"$modules_csv"
     module="$(restore_module_for_target "$path")"

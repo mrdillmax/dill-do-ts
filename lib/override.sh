@@ -230,6 +230,11 @@ override_publish() {
         _override_log "[dry-run] publish $src -> $live"
         return 0
     fi
+    # A regular target that already matches the winning source needs no new
+    # journal row or rewrite; symlinks are still replaced below.
+    if [[ -f $live && ! -L $live ]] && cmp -s -- "$src" "$live"; then
+        return 0
+    fi
     if declare -F snapshot_journal_path >/dev/null 2>&1; then
         if declare -F snapshot_make_parents >/dev/null 2>&1; then
             snapshot_make_parents "$live" || return 1

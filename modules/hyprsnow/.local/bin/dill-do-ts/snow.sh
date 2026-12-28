@@ -36,7 +36,7 @@ hyprsnow_bin() {
 usage() {
     cat <<'EOF'
 Usage: snow.sh <start|stop|restart|status|toggle|enable|disable|
-               months [LIST]|preset NAME|get KEY|set KEY VALUE|autostart>
+               months [LIST]|preset NAME|get KEY|set KEY VALUE|autostart|render>
 
   start       start hyprsnow when enabled and in the snow months
   stop        stop a running hyprsnow now
@@ -50,6 +50,7 @@ Usage: snow.sh <start|stop|restart|status|toggle|enable|disable|
   get KEY     print one setting
   set K V     validate and store one setting (regenerates the configs)
   autostart   Hyprland login hook (starts only in season)
+  render      regenerate both configs from saved state (installer hook)
 
 Settings are edited from the control center: Configuration -> Winter snow.
 State:  ~/.local/state/dill-do-ts/hyprsnow.conf
@@ -244,7 +245,7 @@ write_config_file() {   # src target
     if [[ -r $target && ! -L $target ]] && cmp -s -- "$src" "$target"; then
         return 0
     fi
-    if [[ -e $target && ! -L $target ]]; then
+    if [[ ${HYPRSNOW_NO_BACKUP:-0} != 1 && -e $target && ! -L $target ]]; then
         stamp="$(date +%Y-%m-%d_%H%M%S)"
         mkdir -p -- "$BACKUP_DIR" 2>/dev/null || true
         cp -a -- "$target" "$BACKUP_DIR/$(basename "$target").$stamp" \
@@ -408,6 +409,10 @@ case "$command" in
         should_run || exit 0
         have hyprsnow || exit 0
         start_process
+        ;;
+    render)
+        load_state
+        apply_config
         ;;
     start)
         load_state

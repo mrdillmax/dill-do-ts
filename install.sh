@@ -26,14 +26,14 @@ DILL_DO_TS_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
 export DILL_DO_TS_DIR
 
 DRY_RUN=0
-ASSUME_YES=0
+ASSUME_YES="${ASSUME_YES:-0}"
 VERBOSE=0
 # Internal state read by the lib functions; the CLI sets none of these.
 # DO_SYSTEM and FORCE have no production setter; tests/uninstall.sh pins them.
 DO_SYSTEM=0
 FORCE=0
 REMOVE_PACKAGES=0
-MODULES_ARG=""
+MODULES_ARG="${MODULES_ARG:-}"
 # Argument overrides the lib functions accept; the menu leaves them empty.
 # IFACE_ARG and AUTOLOGIN_USER_ARG are the seams for applying /etc files
 # through the lib functions directly; KERNEL_LEVEL_ARG falls back to the CPU
@@ -57,6 +57,8 @@ source "$DILL_DO_TS_DIR/lib/modules.sh"
 source "$DILL_DO_TS_DIR/lib/override.sh"
 # shellcheck source=lib/dock.sh
 source "$DILL_DO_TS_DIR/lib/dock.sh"
+# shellcheck source=lib/owned.sh
+source "$DILL_DO_TS_DIR/lib/owned.sh"
 # shellcheck source=lib/packages.sh
 source "$DILL_DO_TS_DIR/lib/packages.sh"
 # shellcheck source=lib/system.sh
