@@ -33,10 +33,11 @@ shipped docs were clean), the secrets scan must keep scanning the shipped
       unverified.
 
 ---
-date: 2026-12-23
+date: 2026-12-28
 commit: `3a1f0f9`
 files: `lib/secrets.sh tests/audit-secrets.sh docs/agents/tool-docs/hypr-helpers.md`
 check: 1. make audit: the Secrets section passes with docs/agents/ inside the scan. 2. ./tests/run.sh audit-secrets is green.
+done: make audit Secrets passes with docs/agents scanned and tests/audit-secrets.sh is green.
 notes: Baseline reproduced: docs/agents/tool-docs/hypr-helpers.md:80 'allow_empty_password' set to false matches the password pattern (the negated [^"'] tail spans the trailing prose, so 5-char values still match). Consumers audited: hooks/pre-commit scan_staged_secrets scans only staged (git grep --cached) content - docs/agents/ is git-ignored (.gitignore:56) and cannot ride a normal commit, no change; scripts/sync.sh scan_secret_content scans live config content before a pull writes it - never touches docs/agents/, no change. Only secret_files() in lib/secrets.sh needs the docs/agents/ exclusion.
   Implemented: secret_files() in lib/secrets.sh now prunes $root/docs/agents alongside .git/.superpowers/personal (comment updated). New test tests/audit-secrets.sh (pattern: audit-monitors.sh; runtime-assembled fixture lines so the test source itself cannot trip the scan): docs/agents fixture skipped, shipped docs/system.md pattern still fails, agents fixture absent from the fail list. Green so far: shellcheck clean, make lint ok, make audit rc=0 (Secrets PASS), ./tests/run.sh 79 files 1234 passed 0 failed (audit-secrets.sh discovered). Note: scan_secrets output for a single file omits the filename (GNU grep), so the audit fail list names the matched line content, not the path.
   Mutation check (Check subagent): live-tree recipe green/red/green - scratch docs/agents/scratch-mutation.md with 'allow_empty_password = false' -> audit rc=0 Secrets PASS; same content at docs/scratch-mutation.md -> rc=1 'possible secrets found' with the matched line printed; both deleted -> rc=0. Test mutation: removed the docs/agents prune line from secret_files() -> tests/audit-secrets.sh red ('FAIL agent docs tripped the scan' + 'FAIL docs/agents/ leaked into the fail list'); restored from backup (empty diff, trailing newline ok) -> 3 passed 0 failed. Tree clean afterwards (only lib/secrets.sh modified + tests/audit-secrets.sh new).
