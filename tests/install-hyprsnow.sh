@@ -163,8 +163,11 @@ router_run() {
     local home="$1"
     (
         export DOTFILES_DIR="$work/repo" DRY_RUN=0 ASSUME_YES=1 HOME="$home"
+        export REAL_HOME="$home"
+        # Keep the live user's ~/.local/bin (which may hold a real hyprsnow)
+        # out of the router run so the "not installed" case stays isolated.
         # shellcheck disable=SC2030,SC2031 # subshell PATH for pacman stub
-        export PATH="$work/router-bin:$PATH"
+        export PATH="$work/router-bin:/usr/bin:/bin"
         # shellcheck source=/dev/null
         source "$ROOT/lib/common.sh"
         # shellcheck source=/dev/null
