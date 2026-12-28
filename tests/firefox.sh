@@ -78,9 +78,45 @@ else
     fail "userContent.css must be shipped as userContent.css.in, not linked"
 fi
 
-# 7. Website CSS files are imported directly from the real profile
-# userContent.css; nested @import inside a symlinked website file does not
-# load in Firefox.
+# 7. Website CSS files are rendered templates too: Firefox refuses to follow
+# profile symlinks for local userContent imports when the profile path runs
+# through a symlink/overlay (PSD), so the profile must hold real files.
+imports=()
+while IFS= read -r url; do imports+=("$url"); done < <(
+    sed -n 's/^@import url("\([^"]*\)");$/\1/p' "$chrome_src/userContent.css.in"
+)
+bad_imports=()
+for url in "${imports[@]}"; do
+    case "$url" in
+        '@HOME@/.config/mozilla/firefox/@FIREFOX_PROFILE_DIR@/chrome/'*.css) ;;
+        *) bad_imports+=("$url") ;;
+    esac
+done
+if ((${#imports[@]} > 0)) && ((${#bad_imports[@]} == 0)); then
+    pass "userContent.css.in imports absolute profile paths"
+else
+    fail "non-absolute or missing userContent import: ${bad_imports[*]:-none}"
+fi
+missing_templates=()
+for url in "${imports[@]}"; do
+    case "$url" in
+        *'/chrome/websites/'*.css)
+            rel="${url##*/chrome/}"
+            [[ -f $chrome_src/${rel}.in ]] || missing_templates+=("${rel}.in")
+            ;;
+    esac
+done
+mapfile -t website_templates < <(compgen -G "$chrome_src/websites/*.css.in" || true)
+if ((${#website_templates[@]} > 0)) && ((${#missing_templates[@]} == 0)); then
+    pass "every imported website CSS has a .css.in template"
+else
+    fail "website CSS templates missing: ${missing_templates[*]:-none}"
+fi
+if ! compgen -G "$chrome_src/websites/*.css" >/dev/null; then
+    pass "website CSS files ship as rendered .css.in templates"
+else
+    fail "plain website CSS file found under chrome/websites/"
+fi
 if ! grep -rn '@import' "$chrome_src/websites" >/dev/null 2>&1; then
     pass "website CSS files contain no @import"
 else

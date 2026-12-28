@@ -19,7 +19,7 @@ trap 'rm -rf "$work"' EXIT
 # The classic Stow layout: the module directory itself is the package, so the
 # fixture files sit directly under modules/demo (no home/ level).
 mkdir -p "$work/repo/modules/demo/.config/demo/weird.in" \
-    "$work/repo/modules/demo/.config/firefox/@FIREFOX_PROFILE_DIR@/chrome" \
+    "$work/repo/modules/demo/.config/firefox/@FIREFOX_PROFILE_DIR@/chrome/websites" \
     "$work/repo/modules/demo/.config/obsidian-notes/@OBSIDIAN_VAULT@" \
     "$work/repo/modules/demo/plugin"
 mkdir -p "$work/repo/modules/empty"
@@ -36,7 +36,8 @@ printf 'repo linked\n' >"$work/repo/modules/demo/.config/demo/linked.conf"
 printf 'repo rendered\n@UI_FONT@\n' >"$work/repo/modules/demo/.config/demo/tmpl.conf.in"
 printf 'inner\n' >"$work/repo/modules/demo/.config/demo/weird.in/inner.conf"
 printf 'profile chrome\n' >"$work/repo/modules/demo/.config/firefox/@FIREFOX_PROFILE_DIR@/user.js"
-printf '@import url("colors.css");\n' >"$work/repo/modules/demo/.config/firefox/@FIREFOX_PROFILE_DIR@/chrome/userContent.css.in"
+printf '@import url("@HOME@/.config/firefox/@FIREFOX_PROFILE_DIR@/chrome/colors.css");\n@import url("@HOME@/.config/firefox/@FIREFOX_PROFILE_DIR@/chrome/websites/github.css");\n' >"$work/repo/modules/demo/.config/firefox/@FIREFOX_PROFILE_DIR@/chrome/userContent.css.in"
+printf '/* website css */\n' >"$work/repo/modules/demo/.config/firefox/@FIREFOX_PROFILE_DIR@/chrome/websites/github.css.in"
 printf 'vault note\n' >"$work/repo/modules/demo/.config/obsidian-notes/@OBSIDIAN_VAULT@/note.conf"
 # Repo-only files: module metadata, a uwsm-style env fragment and the plugin
 # variant tree — none of them may ever reach $HOME.
@@ -56,6 +57,11 @@ export MONO_FONT="" MONO_SIZE="" ICON_THEME="" GTK_THEME="" QT_UI_FONT5=""
 export QT_UI_FONT6="" QT_MONO_FONT5="" QT_MONO_FONT6="" TERMINAL_APP=""
 export TERMINAL_SERVICE=""
 mkdir -p "$REAL_HOME/.config/demo" "$REAL_HOME/Obsidian/DemoVault" "$STATE_DIR" "$BACKUP_DIR"
+# Old install linked website CSS into the profile; after the .in rename that
+# target is gone and the stale link must become a rendered real file.
+mkdir -p "$REAL_HOME/.config/firefox/test-profile/chrome/websites"
+ln -s "$work/repo/modules/demo/.config/firefox/@FIREFOX_PROFILE_DIR@/chrome/websites/github.css" \
+    "$REAL_HOME/.config/firefox/test-profile/chrome/websites/github.css"
 printf 'target\tbackup\n' >"$BACKUP_DIR/manifest.tsv"
 # Conflicts stow would abort on: a plain user file and a foreign symlink.
 printf 'user content\n' >"$REAL_HOME/.config/demo/user.conf"
@@ -306,11 +312,18 @@ fi
 # Firefox blocks relative @imports from a symlinked userContent.css whose
 # target lives outside the profile, so the entry point must be a real copy.
 uc="$REAL_HOME/.config/firefox/test-profile/chrome/userContent.css"
+expected_import="@import url(\"$REAL_HOME/.config/firefox/test-profile/chrome/colors.css\");"
 if [[ -f $uc && ! -L $uc ]] &&
-    grep -qxF '@import url("colors.css");' "$uc"; then
+    grep -qxF "$expected_import" "$uc"; then
     pass "the Firefox placeholder entry point is rendered as a real file"
 else
     fail "firefox userContent.css: $(ls -l "$uc" 2>&1)"
+fi
+wc="$REAL_HOME/.config/firefox/test-profile/chrome/websites/github.css"
+if [[ -f $wc && ! -L $wc ]] && grep -qF '/* website css */' "$wc"; then
+    pass "Firefox website CSS is rendered as a real file, replacing a stale link"
+else
+    fail "firefox website CSS: $(ls -l "$wc" 2>&1)"
 fi
 
 if [[ -f $REAL_HOME/.config/obsidian-notes/DemoVault/note.conf &&

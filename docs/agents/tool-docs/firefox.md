@@ -17,7 +17,7 @@ Sources, by trust order when they disagree:
   checking the user profile directory for these stylesheets:
   userContent.css, userChrome.css", read 2026-12-17.
 - **repo**: `lib/firefox.sh` (profile discovery), `modules/apps/.config/mozilla/firefox/`
-  (user.js, chrome/userContent.css.in, chrome/websites/*.css),
+  (user.js, chrome/userContent.css.in, chrome/websites/*.css.in),
   `modules/matugen/.config/matugen/{config.toml.in,templates/firefox-colors.css}`,
   `lib/install.sh` (drops the firefox template block when no profile),
   `tests/firefox.sh`.
@@ -55,22 +55,27 @@ Profile prefs, policies and about:config details stay in Mozilla docs.
 ## chrome CSS layer
 
 - `chrome/userContent.css` is the entry point; it imports all stylesheets
-  directly from `userContent.css.in` (with all `@import`s first):
+  with absolute `@HOME@/.config/mozilla/firefox/@FIREFOX_PROFILE_DIR@/chrome/`
+  URLs from `userContent.css.in` (with all `@import`s first, matching
+  upstream's warning that relative imports can fail):
   `[repo userContent.css.in | 2026-12-28]`
   - `colors.css` — matugen-generated `--md-*` palette variables and
     `--md-scheme`;
-  - `websites/_base.css` — exact-host baseline (`color-scheme`,
-    `accent-color`, scrollbar and selection colors);
-  - `websites/*.css` — per-site restyling. Website files must not contain
-    `@import`: Firefox does not load imports nested inside symlinked files
-    outside the profile.
+  - `websites/_base.css.in` (rendered to `websites/_base.css`) — exact-host
+    baseline (`color-scheme`, `accent-color`, scrollbar and selection colors);
+  - `websites/*.css.in` (rendered to `websites/*.css`) — per-site restyling.
+    Website files must not contain `@import`; the rendered `userContent.css`
+    is the single import entry point.
 - `userContent.css` is rendered to a **real file** in the profile rather than
   symlinked there. Firefox does not load relative `@import`s from a symlinked
   `userContent.css` whose target lies outside the profile (verified headless
   with Firefox 162.0.1-2 on 2026-12-28: direct rules in the symlink applied,
   but imports resolved nowhere and yielded the default page colors). The
-  `websites/*.css` files stay symlinked: an import from the real
-  `userContent.css` into a profile-local symlink does load.
+  `websites/*.css.in` files are rendered the same way: with a PSD profile
+  symlinked into fuse-overlayfs, Firefox's file-import resolver loops over
+  profile-local website symlinks and never opens their targets (strace
+  verified 2026-12-28; the default GitHub palette stayed). Rendered profiles
+  therefore contain no symlinks under `chrome/`.
 - `templates/firefox-colors.css` emits `--md-scheme: dark|light` and,
   for **every** palette color, three custom properties inside `:root`:
   `--md-<name>: <hex>`, `--md-<name>_rgb: <r> <g> <b>`, and
@@ -83,7 +88,7 @@ Profile prefs, policies and about:config details stay in Mozilla docs.
   2026-12-28]`
 - The website files use `@-moz-document domain(...)` blocks mapping
   site variables to `var(--md-*)` palette vars, with `!important` on
-  every user-origin override. `[repo chrome/websites/*.css |
+  every user-origin override. `[repo chrome/websites/*.css.in |
   2026-12-28]`
 - No post_hook on the firefox template — Firefox picks up CSS changes
   on next page load/restart. `[repo matugen config.toml.in | 2026-12-17]`
