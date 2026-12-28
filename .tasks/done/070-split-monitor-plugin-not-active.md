@@ -46,12 +46,13 @@ setup ordering is fine (config loads before monitors are added).
       unverified check.
 
 ---
-date: 2026-12-13
+date: 2026-12-28
 commit: `8999c62`
 files: `modules/hypr/home/.config/hypr/hyprland.lua tests/ws-binds.sh tests/split-monitor.sh tests/lua-binds.sh`
 check: 1. Full Hyprland restart required — log out and back in. hyprctl reload alone is NOT enough (proven 2026-12-13: a session started before the fix did not re-initialize the plugin on reload). After the restart, check the Hyprland log: grep "split-monitor-workspaces" /run/user/$UID/hypr/*/hyprland.log | tail — expect "Initializing...", "Remapping all monitors" and "Mapping workspaces ... to monitor ..." lines. hyprctl plugin list stays empty by design (Lua plugins loaded via require never appear there).
   2. Workspace switching via the 12 split keys targets the expected monitors (the original repro from the task body).
   3. Optional switch-back: rm ~/.config/hypr/plugins/split-monitor-workspaces, then restart again — no plugin lines are logged and the keys keep working (native variant); a full ./install.sh re-creates the symlink.
+done: Verified live after full relogin: plugin log lines present and 12 split keys target expected monitors; plugin is now scheduled for removal in 264.
 notes: Found while closing 062; the user challenged the "plugin loads"
   conclusion (2026-12-07). 062 itself is done (commits 7169443 + 9bc529d
   verified); this task is the follow-up.
