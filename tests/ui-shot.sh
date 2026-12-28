@@ -53,7 +53,7 @@ if ((devices_ok)) && command -v gamescopectl >/dev/null 2>&1; then
     # The stub logs its invocation so the case proves the stub fired.
     printf '#!/bin/sh\necho fired >>%s\nexit 1\n' "$work/dead.log" >"$dead_bin/gamescope"
     chmod +x "$dead_bin/gamescope"
-    out="$(PATH="$dead_bin:$PATH" bash "$UI_SHOT" - -- true 2>"$work/dead.err")"
+    out="$(PATH="$dead_bin:$PATH" "$UI_SHOT" - -- true 2>"$work/dead.err")"
     rc=$?
     if ((rc != 0)) && grep -q '^FAIL ' "$work/dead.err" && [[ $out != *SHOT* ]] \
         && [[ -s $work/dead.log ]]; then
@@ -72,7 +72,7 @@ if ((devices_ok)) && [[ -z $missing ]]; then
     mkdir -p "$lie_bin"
     printf '#!/bin/sh\necho fired >>%s\nexit 0\n' "$work/lie.log" >"$lie_bin/gamescopectl"
     chmod +x "$lie_bin/gamescopectl"
-    out="$(PATH="$lie_bin:$PATH" bash "$UI_SHOT" --settle 1 - -- es2gears_wayland 2>"$work/lie.err")"
+    out="$(PATH="$lie_bin:$PATH" "$UI_SHOT" --settle 1 - -- es2gears_wayland 2>"$work/lie.err")"
     rc=$?
     if ((rc != 0)) && grep -q '^FAIL ' "$work/lie.err" && [[ $out != *SHOT* ]] \
         && [[ -s $work/lie.log ]]; then
@@ -97,7 +97,7 @@ if ((devices_ok)) && [[ -z $missing ]]; then
     font: "monospace 10";
 }
 EOF
-    out="$(bash "$UI_SHOT" --settle 1 "$cfg" -- es2gears_wayland 2>"$work/live.err")"
+    out="$("$UI_SHOT" --settle 1 "$cfg" -- es2gears_wayland 2>"$work/live.err")"
     rc=$?
     shot=""
     if [[ $out =~ SHOT\ (.+) ]]; then
