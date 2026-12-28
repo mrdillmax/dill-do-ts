@@ -46,8 +46,9 @@ branch to `notes:`, commit that move, and fast-forward `master` to it
 before starting work, so a fresh session sees the task and where to
 resume. Commit checkpoints on the task branch after each verified subtask;
 squash temporary checkpoint commits before fast-forwarding `master` so the
-final history passes `make check`. Then remove the worktree
-(`git worktree remove <path>`). If a session starts with a task in
+final history passes `make check`. If `master` moved while the task ran,
+rebase the task branch onto current `master` and re-run the checks before
+fast-forwarding. Then remove the worktree (`git worktree remove <path>`). If a session starts with a task in
 `doing/`, resume its recorded worktree (`git worktree list`) instead of
 starting a second task. Leave the stable live clone (`~/dill-do-ts`) and
 its links out of this loop.
