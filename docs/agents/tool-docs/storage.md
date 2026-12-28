@@ -230,12 +230,12 @@ tool they belong to, e.g. `[udiskie man | 2.8.2-1 | 2026-12-17]`.
   use: 10 brightness, 12 contrast, 18 colour preset, 60 input source, 62
   audio, 87 sharpness, 0x6C/0x6E/0x70 red/green/blue gain. Session cache
   of the display table: `$XDG_RUNTIME_DIR/dill-do-ts-ddc.d/displays` (0700,
-  owner-checked; `available --cached` never runs detection). Saved levels:
+  owner-checked; `DDC_CACHED=1 available` never runs detection). Saved levels:
   `$XDG_STATE_HOME/dill-do-ts/ddc-levels/<code>[-display]`.
   `[repo ddc-display.sh:38-57,104-108,26-36]`
 - Callers of `ddc-display.sh`: `brightness-adjust.sh` → `panel-brightness.sh`
   chain (DDC backend), `osd.lua:18-19` binds XF86MonBrightnessUp/Down →
-  `brightness-adjust.sh up|down --osd` (repeating), waybar
+  `brightness-adjust.sh up|down` (repeating), waybar
   `custom/brightness` on-click/scroll → `brightness-adjust.sh` (the waybar
   readout itself reads `/sys/class/backlight` directly via
   `waybar-brightness.sh` + `udevadm monitor`, no ddcutil), `idle-dim.sh` →

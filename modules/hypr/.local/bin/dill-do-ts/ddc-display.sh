@@ -6,15 +6,16 @@
 # every call fails with a permission error.
 #
 # Usage:
-#   ddc-display.sh available [--cached]   # --cached: answers from the session cache only
-#   ddc-display.sh list                        # "N<TAB>monitor name" per display
-#   ddc-display.sh get <vcp> [--display N]
-#   ddc-display.sh set <vcp> <value> [--display N]
-#   ddc-display.sh adjust <vcp> <delta> [--display N]
-#   ddc-display.sh save <vcp> [--display N]
-#   ddc-display.sh restore <vcp> [--display N]
+#   ddc-display.sh available    # DDC_CACHED=1 answers from the session cache only
+#   ddc-display.sh list         # "N<TAB>monitor name" per display
+#   ddc-display.sh get <vcp>
+#   ddc-display.sh set <vcp> <value>
+#   ddc-display.sh adjust <vcp> <delta>
+#   ddc-display.sh save <vcp>
+#   ddc-display.sh restore <vcp>
 #
-# Without --display every connected monitor is changed. VCP codes: 10
+# DDC_DISPLAY=N targets one display; without it every connected monitor is
+# changed. VCP codes: 10
 # brightness, 12 contrast, 18 colour preset, 60 input source, 62 audio volume,
 # 87 sharpness, 0x6C/0x6E/0x70 red/green/blue gain.
 set -uo pipefail
@@ -76,10 +77,10 @@ displays() {
     display_table | cut -f1
 }
 
-# available [--cached]: --cached answers from the session cache only and never
-# runs detection, so a cold cache cannot stall the caller (the control center
-# hides the Display row and warms the cache in the background instead). When
-# the runtime cache is unusable there is nothing to answer from, so --cached
+# available: DDC_CACHED=1 answers from the session cache only and never runs
+# detection, so a cold cache cannot stall the caller (the control center hides
+# the Display row and warms the cache in the background instead). When the
+# runtime cache is unusable there is nothing to answer from, so DDC_CACHED=1
 # falls back to real detection and keeps today's behaviour.
 available() {
     have ddcutil || return 1
@@ -209,31 +210,17 @@ restore_levels() {
 }
 
 usage() {
-    printf 'usage: %s available|list|get <vcp>|getraw <vcp>|set <vcp> <value>|setraw <vcp> <value>|adjust <vcp> <delta>|save <vcp>|restore <vcp> [--display N]\n' \
+    printf 'usage: %s available|list|get <vcp>|getraw <vcp>|set <vcp> <value>|setraw <vcp> <value>|adjust <vcp> <delta>|save <vcp>|restore <vcp>\n' \
         "$(basename "$0")" >&2
 }
 
 command_name="${1:-}"
 shift || true
 
-TARGET=""
+TARGET="${DDC_DISPLAY:-}"
 CACHED_ONLY=0
-positional=()
-while (($#)); do
-    case "$1" in
-        --display)
-            TARGET="${2:?missing display number}"
-            shift
-            ;;
-        --cached)
-            CACHED_ONLY=1
-            ;;
-        *)
-            positional+=("$1")
-            ;;
-    esac
-    shift
-done
+[[ ${DDC_CACHED:-} == 1 ]] && CACHED_ONLY=1
+positional=("$@")
 
 case "$command_name" in
     available) available ;;

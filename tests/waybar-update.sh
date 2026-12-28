@@ -42,7 +42,7 @@ export PACMAN_LOG YAY_LOG SUDO_LOG KITTY_LOG PKILL_LOG PACMAN_QU YAY_QUA STUB_BE
 
 cat >"$work/bin/dill-do-ts-update-check" <<'STUB'
 #!/bin/sh
-# Answers like dill-do-ts-update-check.sh --refresh --json; the count comes
+# Answers like dill-do-ts-update-check.sh refresh-json; the count comes
 # from $STUB_BEHIND at run time.
 printf '{"status":"behind","behind":%s,"ahead":0,"local":"x","remote":"y","cached":false}\n' "$STUB_BEHIND"
 STUB
@@ -182,7 +182,7 @@ seed_counts 1 "$YAY_QUA"
 STUB_BEHIND=5
 rm -f "$UPDATE_SUMMARY_CACHE"
 clear_logs
-out="$(run_script --refresh)"
+out="$(run_script refresh)"
 if [[ $out == 'pending updates: 2 repo, 1 AUR, 5 dill-do-ts behind' ]]; then
     pass "the refresh reports the summed counts"
 else
@@ -204,7 +204,7 @@ fi
 # Without an AUR helper there is nothing to count.
 mv "$work/bin/yay" "$work/yay.hidden"
 rm -f "$UPDATE_SUMMARY_CACHE"
-run_script --refresh >/dev/null 2>&1
+run_script refresh >/dev/null 2>&1
 cache="$(cat "$UPDATE_SUMMARY_CACHE" 2>/dev/null)"
 if grep -q '^aur=0$' <<<"$cache"; then
     pass "without an AUR helper the AUR count stays 0"
@@ -216,7 +216,7 @@ mv "$work/yay.hidden" "$work/bin/yay"
 # click ---------------------------------------------------------------
 
 rm -f "$KITTY_LOG"
-run_script --click >/dev/null 2>&1
+run_script click >/dev/null 2>&1
 klog="$(cat "$KITTY_LOG" 2>/dev/null)"
 quoted_root="$(printf '%q' "$ROOT")"
 if grep -qF -- '--class dill-do-ts-control-center' <<<"$klog" &&
@@ -225,7 +225,7 @@ if grep -qF -- '--class dill-do-ts-control-center' <<<"$klog" &&
     grep -qF -- "git -C $quoted_root pull --ff-only" <<<"$klog" &&
     grep -qF -- 'hkps://keyserver.ubuntu.com' <<<"$klog" &&
     grep -qF -- '-Syu' <<<"$klog" &&
-    grep -qF -- '--refresh' <<<"$klog"; then
+    grep -qF -- "$SCRIPT refresh" <<<"$klog"; then
     pass "the click opens one terminal that pulls the repo, updates with yay, recounts and waits for a key"
 else
     fail "click command: $klog"
@@ -234,7 +234,7 @@ fi
 # A script outside the repo (a copied file) has no repo root to pull.
 cp "$SCRIPT" "$work/bin/waybar-update-copy"
 rm -f "$KITTY_LOG"
-PATH="$work/bin:$work/core" "$work/bin/waybar-update-copy" --click >/dev/null 2>&1
+PATH="$work/bin:$work/core" "$work/bin/waybar-update-copy" click >/dev/null 2>&1
 klog="$(cat "$KITTY_LOG" 2>/dev/null)"
 if [[ $klog != *'pull --ff-only'* ]] && grep -qF -- '-Syu' <<<"$klog"; then
     pass "a script outside the repo still updates the system on click"
@@ -246,7 +246,7 @@ rm -f "$work/bin/waybar-update-copy"
 # Without an AUR helper the click falls back to sudo pacman.
 mv "$work/bin/yay" "$work/yay.hidden"
 rm -f "$KITTY_LOG"
-run_script --click >/dev/null 2>&1
+run_script click >/dev/null 2>&1
 klog="$(cat "$KITTY_LOG" 2>/dev/null)"
 if grep -qF -- 'sudo pacman -Syu' <<<"$klog"; then
     pass "the click falls back to sudo pacman without an AUR helper"
@@ -259,7 +259,7 @@ mv "$work/yay.hidden" "$work/bin/yay"
 printf '#!/bin/sh\nexit 0\n' >"$work/bin/paru"
 chmod +x "$work/bin/paru"
 rm -f "$KITTY_LOG"
-run_script --click >/dev/null 2>&1
+run_script click >/dev/null 2>&1
 klog="$(cat "$KITTY_LOG" 2>/dev/null)"
 if grep -qF -- 'paru -Syu' <<<"$klog" && [[ $klog != *'sudo pacman'* ]]; then
     pass "the click prefers paru over yay"
@@ -273,7 +273,7 @@ rm -f "$work/bin/paru"
 CONFIG="$ROOT/modules/waybar/.config/waybar/config.jsonc"
 config_json="$(sed -E 's#^[[:space:]]*//.*$##' "$CONFIG")"
 if jq -e '."custom/update".exec | endswith("waybar-update.sh")' >/dev/null <<<"$config_json" &&
-    jq -e '."custom/update"."on-click" | endswith("--click")' >/dev/null <<<"$config_json" &&
+    jq -e '."custom/update"."on-click" | endswith(" click")' >/dev/null <<<"$config_json" &&
     jq -e '."custom/update".signal == 9' >/dev/null <<<"$config_json" &&
     jq -e '."custom/update"."hide-empty-text" == true' >/dev/null <<<"$config_json"; then
     pass "the Waybar module runs the unified script and clicks it"
@@ -379,7 +379,7 @@ fi
 CONF="$ROOT/modules/waybar/module.conf"
 UNIT_DIR="$ROOT/modules/waybar/.config/systemd/user"
 if grep -q 'SERVICES=(waybar-update-refresh.timer)' "$CONF" &&
-    grep -q 'ExecStart=%h/.local/bin/dill-do-ts/waybar-update.sh --refresh' "$UNIT_DIR/waybar-update-refresh.service" &&
+    grep -q 'ExecStart=%h/.local/bin/dill-do-ts/waybar-update.sh refresh' "$UNIT_DIR/waybar-update-refresh.service" &&
     grep -q 'Type=oneshot' "$UNIT_DIR/waybar-update-refresh.service" &&
     grep -q 'OnCalendar=daily' "$UNIT_DIR/waybar-update-refresh.timer" &&
     grep -q 'Persistent=true' "$UNIT_DIR/waybar-update-refresh.timer" &&

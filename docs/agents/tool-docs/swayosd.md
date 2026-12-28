@@ -237,7 +237,7 @@ defaults apply. `[source config/user.rs; repo modules/osd | 0.3.2-2 |
 Some devices deny writes to `/sys/class/backlight/*/brightness`; the
 packaged udev rule `/usr/lib/udev/rules.d/99-swayosd.rules` plus
 `sudo usermod -a -G video $USER` fixes it (readme). The repo's
-brightness OSD goes through `brightness-adjust.sh --osd` (its own
+brightness OSD goes through `brightness-adjust.sh` (its own
 helper), not `swayosd-client --brightness` — see Repo usage.
 `[readme; repo osd.lua]`
 
@@ -259,8 +259,8 @@ helper), not `swayosd-client --brightness` — see Repo usage.
   `XF86AudioRaiseVolume`/`LowerVolume` → `swayosd-client
   --output-volume raise|lower` (repeating), `XF86AudioMute` →
   `--output-volume mute-toggle`, `XF86AudioMicMute` → `--input-volume
-  mute-toggle`, brightness keys → `brightness-adjust.sh up|down
-  --osd` (helper in `modules/hypr/.local/bin/dill-do-ts/`, calls
+  mute-toggle`, brightness keys → `brightness-adjust.sh up|down`
+  (helper in `modules/hypr/.local/bin/dill-do-ts/`, calls
   `swayosd-client --custom-message --custom-icon --custom-progress`,
   the percent converted to a 0.0-1.0 fraction with awk; fixed
   2026-12-18, task 161 — see Disagreements).
@@ -281,8 +281,8 @@ helper), not `swayosd-client --brightness` — see Repo usage.
 
 ## Disagreements and gotchas
 
-- **Repo bug (2026-12-17, fixed 2026-12-18)**: `brightness-adjust.sh
-  --osd` used to pass `--progress`, which swayosd-client 0.3.2 rejects
+- **Repo bug (2026-12-17, fixed 2026-12-18)**: the brightness OSD
+  helper used to pass `--progress`, which swayosd-client 0.3.2 rejects
   (clap exit 2, "unexpected argument '--progress' found"; verified by
   running it); the failure was swallowed, so the brightness OSD never
   displayed. Fixed in task 161: the helper now converts the percent to

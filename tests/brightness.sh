@@ -63,26 +63,30 @@ else
     fail "up from 100%: $(cat "$work/calls" 2>/dev/null)"
 fi
 
-run 35 up --osd
+: >"$work/osd-calls"
+run 35 up
 osd="$(cat "$work/osd-calls" 2>/dev/null)"
 if [[ $osd == *'--custom-progress 0.40'* ]]; then
-    pass "--osd sends --custom-progress as a 0.0-1.0 fraction"
+    pass "the OSD sends --custom-progress as a 0.0-1.0 fraction"
 else
     fail "OSD call without a fraction: $osd"
 fi
 
 if [[ $osd != *'--custom-message'* && $(wc -l <"$work/osd-calls") == 1 ]]; then
-    pass "--osd draws in one action, no message flag"
+    pass "the OSD draws in one action, no message flag"
 else
     fail "OSD drew twice or sent a message: $osd"
 fi
 
-: >"$work/osd-calls"
-run 35 up
-if [[ ! -s $work/osd-calls ]]; then
-    pass "a run without --osd does not call swayosd-client"
+if PATH="$work/bin:$PATH" "$HELPER" up --osd >/dev/null 2>&1; then
+    fail "removed --osd flag was accepted"
 else
-    fail "swayosd-client called without --osd: $(cat "$work/osd-calls")"
+    pass "removed --osd flag is rejected"
+fi
+if PATH="$work/bin:$PATH" "$HELPER" up --step=10 >/dev/null 2>&1; then
+    fail "removed --step flag was accepted"
+else
+    pass "removed --step flag is rejected"
 fi
 
 rm -f "$work/calls"

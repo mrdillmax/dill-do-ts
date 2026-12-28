@@ -32,7 +32,7 @@ print_status() {
         "$icon" "$capacity" "$status" "$capacity" "$status" "$class"
 }
 
-if [[ ${1:-} == --once ]]; then
+if [[ ${1:-} == once ]]; then
     print_status
     exit 0
 fi

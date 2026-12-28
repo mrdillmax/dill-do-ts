@@ -335,8 +335,8 @@ Repo labels use `$TIME`, `$USER`, `$LAYOUT`, and
   `[repo lock-screen.sh]`
 - Keybind: `mainMod + L` runs `lock-screen.sh` (no action argument =
   `lock`). `[repo hyprland.lua:151]`
-- hypridle integration: `general:lock_cmd = lock-screen.sh lock
-  --from-idle`, `general:unlock_cmd = lock-screen.sh unlocked` (see
+- hypridle integration: `general:lock_cmd = lock-screen.sh lock-idle`,
+  `general:unlock_cmd = lock-screen.sh unlocked` (see
   `hypridle.md`). `[repo idle-tune.sh render_config]`
 - `greeter.sh` (optional module): runs plain `hyprlock` at session
   start behind marker `$XDG_RUNTIME_DIR/dill-do-ts-greeter.lock`;

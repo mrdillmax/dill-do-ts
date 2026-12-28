@@ -32,7 +32,7 @@ Verified 2026-12-19 against yay 13.1.0-1 and wiki/Arch_User_Repository
   [repo lib/packages.sh:301-307]
 - `bootstrap.sh` offers to build `yay-bin` from the AUR as the invoking
   user (`git clone --depth=1` + `makepkg -si --noconfirm`, never as root)
-  when neither helper exists; `--no-aur` skips the step.
+  when neither helper exists; the step asks for confirmation.
   [repo bootstrap.sh:166-196; ../tool-docs/misc-tools.md:171-175]
 
 ## Which catalog packages are AUR

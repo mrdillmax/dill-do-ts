@@ -48,29 +48,15 @@ EOF
 chmod +x "$stub/hyprctl"
 
 PATH="$stub:$PATH"
-out="$("$TUNE" --show 2>"$stub/err")"
-rc=$?
-
-if ((rc != 0)); then
-    fail "mouse-tune.sh --show exited $rc: $(tail -n1 "$stub/err")"
+if "$TUNE" --show >/dev/null 2>"$stub/err"; then
+    fail "removed --show flag was accepted"
 else
-    pass "mouse-tune.sh --show runs against a stubbed session"
+    pass "removed --show flag is rejected"
 fi
-
-if grep -qxF 'follow_mouse:    2' <<<"$out"; then
-    pass "follow_mouse reads the value line, not the 'set:' line"
+if "$TUNE" --repo "$stub" >/dev/null 2>"$stub/err"; then
+    fail "removed --repo flag was accepted"
 else
-    fail "follow_mouse shows: $(grep 'follow_mouse:' <<<"$out")"
-fi
-if grep -qxF 'sensitivity:     -0.30' <<<"$out"; then
-    pass "sensitivity keeps its float value"
-else
-    fail "sensitivity shows: $(grep 'sensitivity:' <<<"$out")"
-fi
-if grep -qxF 'accel_profile:   flat' <<<"$out"; then
-    pass "accel_profile keeps its string value"
-else
-    fail "accel_profile shows: $(grep 'accel_profile:' <<<"$out")"
+    pass "removed --repo flag is rejected"
 fi
 
 # --- managed-block save -------------------------------------------------------

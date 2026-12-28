@@ -214,8 +214,8 @@ The sign position differs — **wpctl appends** the sign (`5%+`),
 - **Shipped playerctl CLI calls**: waybar's mpris handlers carry
   `|| playerctl play-pause|previous|next` fallbacks; the only other
   occurrence is a synthetic fixture in `tests/binds.sh` (a temp `osd.lua`
-  bind used to test `--delete`), not a shipped config. `[repo grep,
-  2026-12-27]`
+  bind used to test optional module bind listing), not a shipped config.
+  `[repo grep, 2026-12-27]`
 - **control-center sound page** (`sound_page`): GUI mixer first —
   pavucontrol, then pavucontrol-qt (launched via setsid); fallback
   `wpctl status` or `pactl info` in a held terminal; notification when

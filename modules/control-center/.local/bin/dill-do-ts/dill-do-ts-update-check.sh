@@ -5,7 +5,7 @@
 # public API for the latest commit, caches the answer for six hours, and uses
 # the compare endpoint for an exact count.
 #
-# Usage: dill-do-ts-update-check.sh [--refresh] [--cached] [--json]
+# Usage: dill-do-ts-update-check.sh [status|cached|refresh|json|refresh-json]
 set -uo pipefail
 
 GITHUB_REPO="${GITHUB_REPO:-mrdillmax/dill-do-ts}"
@@ -17,24 +17,32 @@ GIT="${GIT_BIN:-git}"
 REFRESH=0
 CACHED_ONLY=0
 JSON=0
-while (($#)); do
-    case "$1" in
-        --refresh) REFRESH=1 ;;
-        --cached)  CACHED_ONLY=1 ;;
-        --json)    JSON=1 ;;
-        -h|--help)
-            printf 'Usage: %s [--refresh] [--cached] [--json]\n' "$(basename "$0")"
-            printf 'Prints: up to date | N commits behind | N commits ahead | cannot check (offline)\n'
-            printf '--cached answers from a valid cache only (no network); a miss exits 1 silently.\n'
-            exit 0
-            ;;
-        *)
-            printf 'unknown option: %s\n' "$1" >&2
-            exit 2
-            ;;
-    esac
+MODE="status"
+if (($#)); then
+    MODE="$1"
     shift
-done
+fi
+if (($#)); then
+    printf 'unexpected argument: %s\n' "$1" >&2
+    exit 2
+fi
+case "$MODE" in
+    status) ;;
+    cached)       CACHED_ONLY=1 ;;
+    refresh)      REFRESH=1 ;;
+    json)         JSON=1 ;;
+    refresh-json) REFRESH=1; JSON=1 ;;
+    -h|--help)
+        printf 'Usage: %s [status|cached|refresh|json|refresh-json]\n' "$(basename "$0")"
+        printf 'Prints: up to date | N commits behind | N commits ahead | cannot check (offline)\n'
+        printf 'cached answers from a valid cache only (no network); a miss exits 1 silently.\n'
+        exit 0
+        ;;
+    *)
+        printf 'unknown mode: %s\n' "$MODE" >&2
+        exit 2
+        ;;
+esac
 
 SCRIPT_DIR="$(cd "$(dirname "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
 REPO="${DILL_DO_TS_REPO:-$("$GIT" -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null || true)}"
@@ -136,9 +144,8 @@ if ((!REFRESH)) && [[ -n $cache_result && $cache_local == "$local_sha" ]] &&
     exit 0
 fi
 
-# --cached answers from a valid cache only: a miss stays silent and fails so
-# the caller can show "checking…" and refresh in the background. --refresh
-# wins when both are given.
+# cached answers from a valid cache only: a miss stays silent and fails so
+# the caller can show "checking…" and refresh in the background.
 if ((!REFRESH)) && ((CACHED_ONLY)); then
     exit 1
 fi
@@ -204,7 +211,7 @@ else
         404)
             # The compare endpoint 404s when GitHub does not know the local
             # commit: there are local commits that were never pushed. Cache
-            # the verdict like any other result, so a --cached read serves it
+            # the verdict like any other result, so a cached read serves it
             # instead of reporting a miss on every page open.
             status=unpushed
             result="local commits not pushed"

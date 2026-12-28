@@ -16,7 +16,7 @@ print_status() {
     fi
 }
 
-if [[ ${1:-} == --once ]]; then
+if [[ ${1:-} == once ]]; then
     print_status
     exit 0
 fi

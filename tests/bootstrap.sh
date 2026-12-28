@@ -30,15 +30,30 @@ run_bootstrap() {
         bash "$fake/bootstrap.sh" "$@"
 }
 
-# The handoff runs the installer with no arguments: no --all --yes, no
-# passthrough flags.
+# Stub curl so the network check succeeds without real network access.
+mkdir -p "$fake/netbin"
+printf '#!/bin/sh\nexit 0\n' >"$fake/netbin/curl"
+chmod +x "$fake/netbin/curl"
+
+# The handoff runs the installer with no arguments and no passthrough flags.
 rm -f "$fake/installer-args"
-if run_bootstrap --no-packages --no-aur --skip-network --yes >"$fake/run.log" 2>&1 \
+if PATH="$fake/netbin:$PATH" run_bootstrap </dev/null >"$fake/run.log" 2>&1 \
     && [[ $(cat "$fake/installer-args" 2>/dev/null) == 0 ]]; then
     pass "bootstrap hands off to the installer with no flags"
 else
     fail "bootstrap handoff: args=$(cat "$fake/installer-args" 2>/dev/null) log=$(tail -1 "$fake/run.log" 2>/dev/null)"
 fi
+
+# Removed setup flags are rejected by the option parser.
+for removed in --yes -y --no-packages --no-aur --skip-network; do
+    if out="$(run_bootstrap "$removed" 2>&1)"; then
+        fail "bootstrap accepted removed option $removed: $out"
+    elif [[ $out == *"unknown option"* ]]; then
+        pass "bootstrap rejects removed option $removed"
+    else
+        fail "bootstrap $removed failed differently: $out"
+    fi
+done
 
 # Installer flags are no longer forwarded through "--": the option parser
 # rejects them instead of dying inside install.sh.
@@ -87,7 +102,7 @@ printf '#!/bin/sh\nexit 0\n' >"$bin/nmcli"
 chmod +x "$bin/nmcli"
 if out="$(PATH="$bin" BOOTSTRAP_ARCH_RELEASE="$fake/arch-release" \
     BOOTSTRAP_INSTALLER="$fake/installer" \
-    bash "$fake/bootstrap.sh" --dry-run --yes --skip-network --no-aur 2>&1)"; then
+    bash "$fake/bootstrap.sh" --dry-run 2>&1)"; then
     if grep -q 'missing bootstrap packages:.*stow' <<<"$out"; then
         pass "bootstrap reports a missing stow package"
     else

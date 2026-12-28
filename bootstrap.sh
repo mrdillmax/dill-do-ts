@@ -7,9 +7,8 @@
 #
 # Safety model:
 #   * --dry-run prints every command and changes nothing
-#   * packages are installed only after a confirmation (or --yes)
+#   * packages are installed only after a confirmation
 #   * yay-bin is built as the invoking user, never as root
-#   * --no-aur keeps the old behaviour and only warns about a missing helper
 #   * the installer keeps its own backup/confirmation rules
 set -euo pipefail
 
@@ -25,10 +24,6 @@ ARCH_RELEASE="${BOOTSTRAP_ARCH_RELEASE:-/etc/arch-release}"
 INSTALLER="${BOOTSTRAP_INSTALLER:-$ROOT/install.sh}"
 
 DRY_RUN=0
-ASSUME_YES=0
-SKIP_PACKAGES=0
-SKIP_NETWORK=0
-SKIP_AUR=0
 AUR_TMP=""
 
 BASE_PACKAGES=(base-devel git curl jq gum networkmanager stow)
@@ -37,19 +32,15 @@ usage() {
     cat <<'EOF'
 Usage: ./bootstrap.sh [options]
 
-  --yes, -y        confirm the package and AUR steps without asking
   --dry-run        print every command, change nothing
-  --no-packages    skip the package step
-  --no-aur         do not build yay-bin when no AUR helper exists
-  --skip-network   skip the network reachability check
   -h, --help       this help
 
 After the prerequisites bootstrap opens the interactive install.sh menu; the
 installer itself has no further options to pass.
 
-Bootstrap installs base-devel, git, curl, jq, gum, networkmanager and stow. When neither paru nor
-yay exists, it builds yay-bin from the AUR as your user. Use --no-aur to skip
-that step.
+Bootstrap installs base-devel, git, curl, jq, gum, networkmanager and stow. When
+neither paru nor yay exists, it builds yay-bin from the AUR as your user. Both
+steps ask for confirmation before changing the system.
 EOF
 }
 
@@ -64,7 +55,6 @@ if [[ -r $ROOT/lib/tui.sh ]]; then
 else
     tui_confirm() {
         local prompt="$1" default="${2:-no}" reply
-        ((ASSUME_YES)) && return 0
         [[ -t 0 ]] || return 1
         printf '%s [%s]: ' "$prompt" "$([[ $default == yes ]] && echo 'Y/n' || echo 'y/N')"
         read -r reply || true
@@ -74,9 +64,7 @@ else
 fi
 
 confirm() {
-    local prompt="$1"
-    ((ASSUME_YES)) && return 0
-    tui_confirm "$prompt" yes
+    tui_confirm "$1" yes
 }
 
 check_host() {
@@ -89,7 +77,6 @@ check_host() {
 }
 
 check_network() {
-    ((SKIP_NETWORK)) && return 0
     ((DRY_RUN)) && return 0
 
     command -v curl >/dev/null 2>&1 || {
@@ -97,7 +84,7 @@ check_network() {
         return 0
     }
     if ! curl -sSfI --max-time 5 https://archlinux.org >/dev/null 2>&1; then
-        die "cannot reach archlinux.org; check the network or pass --skip-network"
+        die "cannot reach archlinux.org; check the network"
     fi
     ok "network reachable"
 }
@@ -129,11 +116,6 @@ missing_packages() {
 }
 
 install_packages() {
-    ((SKIP_PACKAGES)) && {
-        info "package step skipped (--no-packages)"
-        return 0
-    }
-
     missing_packages
     if ((${#MISSING[@]} == 0)); then
         ok "bootstrap packages already present: ${BASE_PACKAGES[*]}"
@@ -158,11 +140,6 @@ install_packages() {
 }
 
 install_aur_helper() {
-    ((SKIP_PACKAGES)) && return 0
-    if ((SKIP_AUR)); then
-        warn "AUR helper installation disabled (--no-aur)"
-        return 0
-    fi
     if command -v paru >/dev/null 2>&1 || command -v yay >/dev/null 2>&1; then
         ok "AUR helper found"
         return 0
@@ -229,11 +206,7 @@ run_doctor() {
 
 while (($#)); do
     case "$1" in
-        --yes|-y)      ASSUME_YES=1 ;;
-        --dry-run)     DRY_RUN=1 ;;
-        --no-packages) SKIP_PACKAGES=1 ;;
-        --no-aur)      SKIP_AUR=1 ;;
-        --skip-network) SKIP_NETWORK=1 ;;
+        --dry-run) DRY_RUN=1 ;;
         -h|--help) usage; exit 0 ;;
         *) die "unknown option: $1 (see --help)" ;;
     esac

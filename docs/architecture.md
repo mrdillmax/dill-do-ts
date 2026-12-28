@@ -150,7 +150,7 @@ it prints, and `help` is the default goal:
 
 | Target | What it does |
 |--------|--------------|
-| `make lint` | `bash -n` + shellcheck on every shell file, plus a trailing-newline check on all text files |
+| `make lint` | `bash -n` + shellcheck on every shell file, a trailing-newline check on all text files, and the `.tasks/` layout check |
 | `make test` | shell test suite (temporary HOME, live files untouched) |
 | `make check` | lint + test + audit + doctor |
 | `make audit` | read-only repository audit |

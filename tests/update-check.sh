@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Update check: exact counts, six-hour cache, --refresh and offline handling.
+# Update check: exact counts, six-hour cache, refresh mode and offline handling.
 # The API is stubbed; nothing here touches the network or the real repository.
 set -uo pipefail
 
@@ -104,23 +104,23 @@ fi
 
 STUB_MODE="not-modified"
 : >"$CURL_CALLS"
-out="$(run_check --refresh)"
+out="$(run_check refresh)"
 if [[ $out == "3 commits behind" && $(wc -l <"$CURL_CALLS") == 2 ]]; then
-    pass "--refresh bypasses the cache and handles 304"
+    pass "refresh bypasses the cache and handles 304"
 else
-    fail "--refresh failed: $out ($(wc -l <"$CURL_CALLS") calls)"
+    fail "refresh failed: $out ($(wc -l <"$CURL_CALLS") calls)"
 fi
 
-out="$(run_check --json)"
+out="$(run_check json)"
 if grep -qE '"status":"behind"' <<<"$out" && grep -qE '"behind":3' <<<"$out" &&
     grep -qE '"local":"[0-9a-f]{40}"' <<<"$out"; then
-    pass "--json carries status and count"
+    pass "json carries status and count"
 else
-    fail "--json payload is wrong: $out"
+    fail "json payload is wrong: $out"
 fi
 
 rm -f "$UPDATE_CACHE"
-out="$(run_check --json)"
+out="$(run_check json)"
 if [[ $out == *"\"remote\":\"$REMOTE_SHA\""* ]]; then
     pass "the latest commit sha is not confused with its tree or parent"
 else
@@ -174,7 +174,7 @@ else
     fail "unexpected offline output: $out"
 fi
 
-# --cached answers from a valid cache only: no requests, and a miss is
+# cached answers from a valid cache only: no requests, and a miss is
 # silent with a failing exit so the caller can show "checking…" instead.
 STUB_MODE="online"
 STUB_BEHIND=3
@@ -184,43 +184,43 @@ export STUB_MODE STUB_BEHIND STUB_AHEAD REMOTE_SHA
 
 : >"$CURL_CALLS"
 rm -f "$UPDATE_CACHE"
-if run_check --cached >/dev/null 2>&1; then
-    fail "--cached answered with an empty cache"
+if run_check cached >/dev/null 2>&1; then
+    fail "cached answered with an empty cache"
 else
-    pass "--cached misses without a cache file"
+    pass "cached misses without a cache file"
 fi
 if [[ -s $CURL_CALLS ]]; then
-    fail "--cached made a request on a miss: $(cat "$CURL_CALLS")"
+    fail "cached made a request on a miss: $(cat "$CURL_CALLS")"
 else
-    pass "--cached never touches the network on a miss"
+    pass "cached never touches the network on a miss"
 fi
 
 run_check >/dev/null
 : >"$CURL_CALLS"
-out="$(run_check --cached)"
+out="$(run_check cached)"
 if [[ $out == "3 commits behind" && ! -s $CURL_CALLS ]]; then
-    pass "--cached serves a fresh cache without a request"
+    pass "cached serves a fresh cache without a request"
 else
-    fail "--cached cache hit wrong: $out (calls: $(cat "$CURL_CALLS"))"
+    fail "cached cache hit wrong: $out (calls: $(cat "$CURL_CALLS"))"
 fi
 
-# A stale fetch timestamp invalidates the cache for --cached too.
+# A stale fetch timestamp invalidates the cache for cached too.
 sed -i 's/^fetched=.*/fetched=0/' "$UPDATE_CACHE"
 : >"$CURL_CALLS"
-if run_check --cached >/dev/null 2>&1 || [[ -s $CURL_CALLS ]]; then
-    fail "--cached served a stale cache"
+if run_check cached >/dev/null 2>&1 || [[ -s $CURL_CALLS ]]; then
+    fail "cached served a stale cache"
 else
-    pass "--cached refuses a stale cache"
+    pass "cached refuses a stale cache"
 fi
 
 # A new local HEAD invalidates a fresh cache: the verdict belongs to another commit.
 git -C "$DILL_DO_TS_REPO" -c user.email=test@example.test -c user.name=test \
     commit -q --allow-empty -m second
 : >"$CURL_CALLS"
-if run_check --cached >/dev/null 2>&1; then
-    fail "--cached served a cache from a previous HEAD"
+if run_check cached >/dev/null 2>&1; then
+    fail "cached served a cache from a previous HEAD"
 else
-    pass "--cached refuses a cache from a previous HEAD"
+    pass "cached refuses a cache from a previous HEAD"
 fi
 
 # The unpushed verdict is cached like any other result, so the Update row
@@ -233,7 +233,7 @@ if [[ $out != "local commits not pushed" ]]; then
     fail "unpushed verdict changed: $out"
 fi
 : >"$CURL_CALLS"
-out="$(run_check --cached)"
+out="$(run_check cached)"
 if [[ $out == "local commits not pushed" && ! -s $CURL_CALLS ]]; then
     pass "the unpushed verdict is served from the cache"
 else

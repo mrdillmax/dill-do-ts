@@ -33,27 +33,27 @@ fi
 mkdir -p "$work/backlight/panel" "$work/emptylight"
 printf '40\n' >"$work/backlight/panel/brightness"
 printf '100\n' >"$work/backlight/panel/max_brightness"
-out="$(BACKLIGHT_DIR="$work/backlight/panel" "$BIN/waybar-brightness.sh" --once)"
+out="$(BACKLIGHT_DIR="$work/backlight/panel" "$BIN/waybar-brightness.sh" once)"
 if [[ $out == *'40%'* ]]; then
     pass "brightness reports the backlight percentage"
 else
     fail "brightness output: $out"
 fi
-out="$(BACKLIGHT_DIR="$work/emptylight" "$BIN/waybar-brightness.sh" --once)"
+out="$(BACKLIGHT_DIR="$work/emptylight" "$BIN/waybar-brightness.sh" once)"
 if [[ $out == '{"text": ""}' ]]; then
     pass "no backlight produces an empty module"
 else
     fail "empty brightness output: $out"
 fi
 
-out="$(BAT_DIR="$work/bat" "$BIN/waybar-battery.sh" --once)"
+out="$(BAT_DIR="$work/bat" "$BIN/waybar-battery.sh" once)"
 if [[ $out == *'42%'* && $out == *Discharging* ]]; then
     pass "battery reports capacity and state"
 else
     fail "battery output: $out"
 fi
 mkdir -p "$work/empty"
-out="$(BAT_DIR="$work/empty" "$BIN/waybar-battery.sh" --once)"
+out="$(BAT_DIR="$work/empty" "$BIN/waybar-battery.sh" once)"
 if [[ $out == '{"text": ""}' ]]; then
     pass "no battery produces an empty module"
 else
@@ -62,7 +62,7 @@ fi
 
 # Online: nmcli connectivity check returns "full"
 printf '#!/bin/sh\ncase "$*" in\n  *connectivity*check*) echo "full" ;;\n  *device*status*) echo "wifi:connected:HomeNet:wl0" ;;\n  *) ;;\nesac\n' >"$work/bin/nmcli"
-out="$(NMCLI_BIN="$work/bin/nmcli" IP_BIN="$work/bin/ip" "$BIN/waybar-network.sh" --once)"
+out="$(NMCLI_BIN="$work/bin/nmcli" IP_BIN="$work/bin/ip" "$BIN/waybar-network.sh" once)"
 if [[ $out != *HomeNet* && $out == *'"alt":"wifi"'* && $out == *10.0.0.5* ]]; then
     pass "network hides the SSID but keeps the link type and address"
 else
@@ -70,14 +70,14 @@ else
 fi
 # No internet: nmcli connectivity check returns non-full
 printf '#!/bin/sh\ncase "$*" in\n  *connectivity*check*) echo "" ;;\n  *device*status*) echo "wifi:connected:HomeNet:wl0" ;;\n  *) ;;\nesac\n' >"$work/bin/nmcli"
-out="$(NMCLI_BIN="$work/bin/nmcli" IP_BIN="$work/bin/ip" "$BIN/waybar-network.sh" --once)"
+out="$(NMCLI_BIN="$work/bin/nmcli" IP_BIN="$work/bin/ip" "$BIN/waybar-network.sh" once)"
 if [[ $out == *'"class":"no-internet"'* && $out == *'no internet'* ]]; then
     pass "a connected link without internet changes the icon"
 else
     fail "no-internet output: $out"
 fi
 # Offline: nmcli not available
-out="$(NMCLI_BIN=/bin/false "$BIN/waybar-network.sh" --once)"
+out="$(NMCLI_BIN=/bin/false "$BIN/waybar-network.sh" once)"
 if [[ $out == *'"alt":"offline"'* && $out == *'"class":"offline"'* ]]; then
     pass "offline still leaves a clickable link icon"
 else
@@ -140,8 +140,8 @@ else
     fail "the Bluetooth module is missing or not gated"
 fi
 if jq -e '."custom/battery" | has("on-click") | not' >/dev/null <<<"$config_json" &&
-    jq -e '."custom/network"."on-click" | endswith("--wifi")' >/dev/null <<<"$config_json" &&
-    jq -e '."bluetooth"."on-click" | endswith("--bluetooth")' >/dev/null <<<"$config_json"; then
+    jq -e '."custom/network"."on-click" | endswith(" wifi")' >/dev/null <<<"$config_json" &&
+    jq -e '."bluetooth"."on-click" | endswith(" bluetooth")' >/dev/null <<<"$config_json"; then
     pass "battery has no click action and link modules open the Control Center"
 else
     fail "Waybar click actions are wrong"
@@ -283,7 +283,7 @@ esac
 STUB
 chmod +x "$work/bin/pactl"
 printf 'Mute: yes\n' >"$MIC_STATE"
-mic_out="$("$BIN/waybar-mic.sh" --once 2>/dev/null)"
+mic_out="$("$BIN/waybar-mic.sh" once 2>/dev/null)"
 if [[ $mic_out == *'f131'* || $mic_out == *$'\uf131'* ]] && [[ $mic_out == *'"class":"muted"'* ]]; then
     pass "the mic alert shows its icon while the source is muted"
 else
@@ -295,14 +295,14 @@ else
     fail "the muted mic check did not call the pactl stub"
 fi
 printf 'Mute: no\n' >"$MIC_STATE"
-mic_out="$("$BIN/waybar-mic.sh" --once 2>/dev/null)"
+mic_out="$("$BIN/waybar-mic.sh" once 2>/dev/null)"
 if [[ $mic_out == '{"text": ""}'* ]]; then
     pass "the mic alert hides its text while the source is unmuted"
 else
     fail "the mic alert does not hide on an unmuted source: $mic_out"
 fi
 rm "$MIC_STATE" # no audio server: pactl fails, the script must not crash or hang
-mic_out="$("$BIN/waybar-mic.sh" --once 2>/dev/null)"; mic_rc=$?
+mic_out="$("$BIN/waybar-mic.sh" once 2>/dev/null)"; mic_rc=$?
 if ((mic_rc == 0)) && [[ $mic_out == '{"text": ""}'* ]]; then
     pass "the mic alert degrades to hidden without an audio server"
 else

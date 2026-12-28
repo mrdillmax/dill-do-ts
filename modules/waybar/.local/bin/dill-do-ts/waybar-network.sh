@@ -64,7 +64,7 @@ print_status() {
 }
 
 # One-shot mode (used by tests and the Waybar config).
-if [[ ${1:-} == --once ]]; then
+if [[ ${1:-} == once ]]; then
     print_status
     exit 0
 fi

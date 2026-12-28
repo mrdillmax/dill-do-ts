@@ -14,11 +14,11 @@ block() { local name="${1//\//\\/}"; sed -n "/\"$name\": {/,/^  },/p" "$CFG"; }
 
 brightness="$(block 'custom/brightness')"
 n_handlers="$(grep -c 'brightness-adjust.sh' <<<"$brightness")"
-n_osd="$(grep -c -- '--osd' <<<"$brightness")"
-if [[ $n_handlers == 3 && $n_osd == 3 ]]; then
-    pass "all three brightness handlers carry --osd"
+n_plain="$(grep -cE 'brightness-adjust.sh (up|down)"' <<<"$brightness")"
+if [[ $n_handlers == 3 && $n_plain == 3 ]]; then
+    pass "all three brightness handlers call brightness-adjust.sh up/down"
 else
-    fail "brightness handlers without --osd: $brightness"
+    fail "brightness handlers wrong: $brightness"
 fi
 
 output="$(block 'pulseaudio#output')"

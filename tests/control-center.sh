@@ -280,7 +280,7 @@ else
 fi
 
 # shellcheck disable=SC2016 # the stub expands $1 at its own runtime
-printf '#!/bin/sh\ncase "$1" in --refresh) echo "up to date" ;; *) echo "3 commits behind" ;; esac\n' >"$stub/dill-do-ts-update-check.sh"
+printf '#!/bin/sh\ncase "$1" in refresh) echo "up to date" ;; *) echo "3 commits behind" ;; esac\n' >"$stub/dill-do-ts-update-check.sh"
 chmod +x "$stub/dill-do-ts-update-check.sh"
 (
     # pick_icon runs in a command substitution, so the marker lives on disk.
@@ -821,12 +821,12 @@ rm -f "$stub/hyprmod" "$stub/hyprmod-ran" "$stub/menu-hyprmod-specs" "$stub/menu
 wifi_dispatch="$(
     # shellcheck disable=SC2329
     wifi_page() { printf 'wifi'; }
-    control_center_main --wifi
+    control_center_main wifi
 )"
 bluetooth_dispatch="$(
     # shellcheck disable=SC2329
     bluetooth_page() { printf 'bluetooth'; }
-    control_center_main --bluetooth
+    control_center_main bluetooth
 )"
 if [[ $wifi_dispatch == wifi && $bluetooth_dispatch == bluetooth ]]; then
     pass "Waybar can open the Wi-Fi and Bluetooth pages directly"
@@ -850,9 +850,9 @@ chmod +x "$stub/binds-cheatsheet.sh"
     keybinds_page
 )
 if [[ $(cat "$stub/cc-message" 2>/dev/null) == "no broken keybinds" ]]; then
-    pass "keybinds_page shows the --broken output"
+    pass "keybinds_page shows the broken output"
 else
-    fail "keybinds_page --broken output: $(cat "$stub/cc-message" 2>/dev/null)"
+    fail "keybinds_page broken output: $(cat "$stub/cc-message" 2>/dev/null)"
 fi
 
 # The keybinds page is read-only (task 213): the Edit and Delete rows are
@@ -899,7 +899,7 @@ else
     fail "the Configuration page did not open the Keybinds submenu"
 fi
 
-# the View row runs the --rofi viewer
+# the View row runs the rofi viewer
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/cc-args"\n' "$stub" >"$stub/binds-cheatsheet.sh"
 chmod +x "$stub/binds-cheatsheet.sh"
 rm -f "$stub/cc-args" "$stub/cc-picks"
@@ -913,8 +913,8 @@ rm -f "$stub/cc-args" "$stub/cc-picks"
     }
     keybinds_page
 )
-if grep -qxF -- '--rofi' "$stub/cc-args" 2>/dev/null; then
-    pass "keybinds_page View runs --rofi"
+if grep -qxF -- 'rofi' "$stub/cc-args" 2>/dev/null; then
+    pass "keybinds_page View runs rofi"
 else
     fail "keybinds_page View args: $(cat "$stub/cc-args" 2>/dev/null)"
 fi
@@ -1149,7 +1149,7 @@ fi
 # shellcheck disable=SC2016 # the stub expands $1 at its own runtime
 printf '#!/bin/sh
 case "$1" in
-    --cached) echo "5 commits behind" ;;
+    cached) echo "5 commits behind" ;;
     *) printf "full-check\\n" >>"%s/update-warm-full"; exit 1 ;;
 esac
 ' "$stub" >"$stub/dill-do-ts-update-check.sh"
@@ -1175,7 +1175,7 @@ fi
 # shellcheck disable=SC2016 # the stub expands $1 at its own runtime
 printf '#!/bin/sh
 case "$1" in
-    --cached) exit 1 ;;
+    cached) exit 1 ;;
     *) sleep 0.3; echo "2 commits behind" ;;
 esac
 ' >"$stub/dill-do-ts-update-check.sh"
@@ -1206,7 +1206,7 @@ fi
 # page never shells out to install.sh (056: the control center installs
 # nothing — the Installer row opens the menu).
 # shellcheck disable=SC2016 # the stub expands $1 at its own runtime
-printf '#!/bin/sh\ncase "$1" in\n  --cached) echo "5 commits behind" ;;\n  *) exit 1 ;;\nesac\n' >"$stub/dill-do-ts-update-check.sh"
+printf '#!/bin/sh\ncase "$1" in\n  cached) echo "5 commits behind" ;;\n  *) exit 1 ;;\nesac\n' >"$stub/dill-do-ts-update-check.sh"
 chmod +x "$stub/dill-do-ts-update-check.sh"
 # The stubs live in their own bin dir so prepending it cannot shadow git or
 # spicetify for the rest of the file.
@@ -1431,10 +1431,11 @@ fi
 # The Configuration page gates the Display row on the session cache: a warm
 # cache shows the row, a cold cache hides it and warms it in the background
 # without stalling the menu.
+# shellcheck disable=SC2016 # the stub expands $* and ${DDC_CACHED} at run time
 printf '#!/bin/sh
-printf "%%s\\n" "$*" >>"%s/ddc-warm-calls"
-case "$*" in
-    "available --cached") exit 0 ;;
+printf "%%s\\n" "${DDC_CACHED:+cached }$*" >>"%s/ddc-warm-calls"
+case "${DDC_CACHED:-}:$*" in
+    1:available) exit 0 ;;
 esac
 exit 1
 ' "$stub" >"$stub/ddc-display.sh"
@@ -1460,11 +1461,12 @@ else
     fail "warm ddc: rows=$(cat "$stub/cfg-warm-rows" 2>/dev/null) calls=$(cat "$stub/ddc-warm-calls" 2>/dev/null)"
 fi
 
+# shellcheck disable=SC2016 # the stub expands $* and ${DDC_CACHED} at run time
 printf '#!/bin/sh
-printf "%%s\\n" "$*" >>"%s/ddc-cold-calls"
-case "$*" in
-    "available --cached") exit 1 ;;
-    available) sleep 0.2; exit 0 ;;
+printf "%%s\\n" "${DDC_CACHED:+cached }$*" >>"%s/ddc-cold-calls"
+case "${DDC_CACHED:-}:$*" in
+    1:available) exit 1 ;;
+    :available) sleep 0.2; exit 0 ;;
 esac
 exit 1
 ' "$stub" >"$stub/ddc-display.sh"
@@ -1483,7 +1485,7 @@ for _ in {1..50}; do
     [[ -s $stub/cfg-cold-notify ]] && break
     sleep 0.1
 done
-if grep -q 'available --cached' "$stub/ddc-cold-calls" &&
+if grep -qx 'cached available' "$stub/ddc-cold-calls" &&
     ! grep -q '|Display' "$stub/cfg-cold-rows" &&
     grep -q 'External displays ready' "$stub/cfg-cold-notify"; then
     pass "a cold DDC cache hides the Display row and warms it in the background"
@@ -3534,8 +3536,12 @@ else
     fail "display target: rows=$(cat "$stub/disp-target-rows" 2>/dev/null)"
 fi
 
-# The probe of a single display writes that target's file and passes
-# --display through to every get.
+# The probe of a single display writes that target's file and targets that
+# display through DDC_DISPLAY on every get.
+# shellcheck disable=SC2016 # the stub expands $2 and ${DDC_QUICK_LOG} at run time
+printf '#!/bin/sh\nprintf "%%s %%s\\n" "${DDC_DISPLAY:-}" "$*" >>"${DDC_QUICK_LOG}"\ncase "$2" in\n  10) echo 60 ;;\n  12) echo 40 ;;\n  87) echo 50 ;;\n  62) echo 30 ;;\nesac\n' \
+    >"$stub/ddc-display.sh"
+chmod +x "$stub/ddc-display.sh"
 rm -rf "$stub/disp-unit-state"
 rm -f "$stub/disp-unit-calls"
 export DDC_QUICK_LOG="$stub/disp-unit-calls"
@@ -3549,8 +3555,8 @@ export DDC_QUICK_LOG="$stub/disp-unit-calls"
         sleep 0.1
     done
 )
-if grep -qxF 'get 10 --display 2' "$stub/disp-unit-calls" &&
-    grep -qxF 'get 62 --display 2' "$stub/disp-unit-calls" &&
+if grep -qxF '2 get 10' "$stub/disp-unit-calls" &&
+    grep -qxF '2 get 62' "$stub/disp-unit-calls" &&
     [[ $(cat "$stub/disp-unit-state/ddc-values/2" 2>/dev/null) == $'10 60\n12 40\n87 50\n62 30' ]]; then
     pass "display_refresh_bg probes one display and writes its own cache file"
 else

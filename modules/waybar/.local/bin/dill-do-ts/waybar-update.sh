@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Unified update indicator: pacman repos + AUR + dill-do-ts commits behind.
 #
-# The daily timer (waybar-update-refresh.timer, this module) runs --refresh:
-# it recounts every source, writes the cache and pings waybar. The default
-# read below only reads that cache, so waybar starts instantly; --click opens
-# one terminal that pulls the repo and updates the system.
+# The daily timer (waybar-update-refresh.timer, this module) runs the refresh
+# mode: it recounts every source, writes the cache and pings waybar. The
+# default read below only reads that cache, so waybar starts instantly; the
+# click mode opens one terminal that pulls the repo and updates the system.
 #
-# Usage: waybar-update.sh [--refresh|--click]
+# Usage: waybar-update.sh [refresh|click]
 set -uo pipefail
 
 CHECK="${DILL_DO_TS_UPDATE_CHECK:-}"
@@ -31,7 +31,7 @@ fi
 
 # Repo root through the stow symlink chain (modules/AGENTS.md: layout-bound
 # paths): <repo>/modules/waybar/.local/bin/dill-do-ts is five levels up. Empty when the
-# script does not live in the repo (a copied file): --click then only updates
+# script does not live in the repo (a copied file): click mode then only updates
 # the system.
 REPO_ROOT=""
 if [[ -n $SELF_REAL ]]; then
@@ -57,7 +57,7 @@ do_refresh() {
     if command -v yay >/dev/null 2>&1; then
         aur="$(yay -Qua 2>/dev/null | wc -l)"
     fi
-    json="$("$CHECK" --refresh --json 2>/dev/null || true)"
+    json="$("$CHECK" refresh-json 2>/dev/null || true)"
     behind="$(sed -nE 's/.*"behind":([0-9]+).*/\1/p' <<<"$json" | head -n1)"
     [[ $behind =~ ^[0-9]+$ ]] && dill_do_ts="$behind"
 
@@ -91,7 +91,7 @@ do_click() {
     else
         cmd+="sudo pacman -Syu"
     fi
-    cmd+="; $(printf '%q' "$SELF") --refresh"
+    cmd+="; $(printf '%q' "$SELF") refresh"
     # --hold would drop back to the user shell, where an interactive fish
     # covers the output with fastfetch. Hold the window on the update output
     # until a key closes it, as dill-do-ts-control-center's run_terminal does.
@@ -116,7 +116,7 @@ do_read() {
     # now. The refresh pings waybar, so the badge appears on the next read.
     now="$(date +%s)"
     if ((now - fetched > CACHE_MAX_AGE)); then
-        ( "$SELF" --refresh </dev/null >/dev/null 2>&1 ) &
+        ( "$SELF" refresh </dev/null >/dev/null 2>&1 ) &
     fi
 
     total=$((repo + aur + dill_do_ts))
@@ -129,11 +129,11 @@ do_read() {
 }
 
 case "${1:-}" in
-    --refresh) do_refresh ;;
-    --click) do_click ;;
+    refresh) do_refresh ;;
+    click) do_click ;;
     "") do_read ;;
     *)
-        printf 'unknown option: %s\n' "$1" >&2
+        printf 'unknown mode: %s\n' "$1" >&2
         exit 2
         ;;
 esac

@@ -373,9 +373,9 @@ is never committed — templates are the source of truth.
   `~/.config/hypr/wallpaper.path` for Hyprland and the theme scripts.
   `[repo theme-menu.sh]`
 - **Control Center**: the wallpaper/theme/accent pages shell out to
-  `theme-menu.sh --apply`; the accent picker lists candidates with
-  `matugen image <wp> --show-source-colors` and applies
-  `--source-index`. `[repo dill-do-ts-control-center:1142-1151,
+  `theme-menu.sh wallpaper|mode|type|accent`; the accent picker lists
+  candidates with `matugen image <wp> --show-source-colors` and applies
+  the picked index through `theme-menu.sh accent N <wp>`. `[repo dill-do-ts-control-center:1142-1151,
   1324-1348, 1461-1491]`
 - **Wallpaper resolution** (`lib/theme.sh theme_wallpaper_path`):
   `~/.config/hypr/wallpaper.path` first, else the `image =` line of

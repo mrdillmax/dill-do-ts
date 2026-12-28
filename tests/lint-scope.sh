@@ -33,12 +33,14 @@ git -C "$REPO" init -q
 git -C "$REPO" config user.email test@example.test
 git -C "$REPO" config user.name test
 git -C "$REPO" commit -q --allow-empty -m initial
-# The lint target is self-contained (git ls-files + bash -n + shellcheck), so
-# the real Makefile copied into the throwaway repository is the script under
-# test. Fixtures stay untracked: the target scans untracked files too. Every
-# fixture ends with a newline; the target's trailing-newline check covers the
-# *.md fixture.
+# The lint target scans the repo (git ls-files + bash -n + shellcheck) and
+# runs scripts/check-task-files.sh, so the real Makefile and checker copied
+# into the throwaway repository are under test. Fixtures stay untracked: the
+# target scans untracked files too. Every fixture ends with a newline; the
+# target's trailing-newline check covers the *.md fixture.
 cp "$ROOT/Makefile" "$REPO/Makefile"
+mkdir -p "$REPO/scripts"
+cp "$ROOT/scripts/check-task-files.sh" "$REPO/scripts/check-task-files.sh"
 
 out="" rc=0
 run_lint() {

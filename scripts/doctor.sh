@@ -648,7 +648,7 @@ if command -v jq >/dev/null 2>&1; then
         fi
         case "$module" in
             units|update) output="$("$script" 2>/dev/null)" ;;
-            *)            output="$("$script" --once 2>/dev/null)" ;;
+            *)            output="$("$script" once 2>/dev/null)" ;;
         esac
         if [[ -n $output ]] && jq -e . >/dev/null 2>&1 <<<"$output"; then
             case "$module" in

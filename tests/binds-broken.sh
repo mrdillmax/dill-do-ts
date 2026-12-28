@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# binds-cheatsheet --broken against rendered desktop and laptop configs: the
+# binds-cheatsheet broken against rendered desktop and laptop configs: the
 # desktop render (no lid module) must carry no dead references, the laptop
 # render (lid module present) keeps the lid-switch binds and resolves them.
 set -uo pipefail
@@ -82,12 +82,12 @@ for cmd in kitty dolphin rofi qalculate-gtk hyprpicker grimblast hyprctl \
 done
 stub_home_bins "$home"
 
-out="$(HOME="$home" PATH="$work/bin:$sys_path" "$CHEATSHEET" --broken 2>&1)"
+out="$(HOME="$home" PATH="$work/bin:$sys_path" "$CHEATSHEET" broken 2>&1)"
 status=$?
 if ((status == 0)); then
-    pass "desktop render: --broken exits 0"
+    pass "desktop render: broken exits 0"
 else
-    fail "desktop render: --broken exited $status: $out"
+    fail "desktop render: broken exited $status: $out"
 fi
 if [[ $out == *lid-handler* ]]; then
     fail "desktop render still lists lid-handler.sh as broken"
@@ -110,15 +110,15 @@ fi
 # The laptop provides lid-handler.sh, so the bind resolves there.
 stub "$work/laptopbin/lid-handler.sh"
 
-out="$(HOME="$lhome" PATH="$work/bin:$work/laptopbin:$sys_path" "$CHEATSHEET" --broken 2>&1)"
+out="$(HOME="$lhome" PATH="$work/bin:$work/laptopbin:$sys_path" "$CHEATSHEET" broken 2>&1)"
 status=$?
 if ((status == 0)); then
-    pass "laptop render: --broken exits 0"
+    pass "laptop render: broken exits 0"
 else
-    fail "laptop render: --broken exited $status: $out"
+    fail "laptop render: broken exited $status: $out"
 fi
 
-out="$(HOME="$lhome" PATH="$work/bin:$work/laptopbin:$sys_path" "$CHEATSHEET" --plain 2>&1)"
+out="$(HOME="$lhome" PATH="$work/bin:$work/laptopbin:$sys_path" "$CHEATSHEET" 2>&1)"
 if [[ $out == *"switch:on:Lid Switch"* && $out == *"lid-handler.sh closed"* ]]; then
     pass "laptop cheatsheet shows the lid-switch binds"
 else
@@ -126,7 +126,7 @@ else
 fi
 
 # --- duplicate combo across the base and the HyprMod overlay ------------------
-# Task 213: --broken flags a combo bound more than once across the base bind
+# Task 213: broken flags a combo bound more than once across the base bind
 # files and the overlay (hyprland-gui.lua), naming both sources — a repo bind
 # added after an overlay bind double-fires because binds stack. The base binds
 # carry SUPER + C (binds.lua); the fake overlay re-binds the same combo with
@@ -140,29 +140,29 @@ cat >"$dhome/.config/hypr/hyprland-gui.lua" <<'EOF'
 hl.bind("SUPER + C", hl.dsp.exec_cmd("true"))
 EOF
 
-out="$(HOME="$dhome" PATH="$work/bin:$sys_path" "$CHEATSHEET" --broken 2>&1)"
+out="$(HOME="$dhome" PATH="$work/bin:$sys_path" "$CHEATSHEET" broken 2>&1)"
 status=$?
 if ((status == 1)) && [[ $out == *"SUPER + C"*"bound 2 times"*"binds.lua:"*"hyprland-gui.lua:"* ]]; then
-    pass "overlay duplicate combo: --broken names both sources and exits 1"
+    pass "overlay duplicate combo: broken names both sources and exits 1"
 else
     fail "overlay duplicate combo: rc=$status out=$out"
 fi
 
-# The overlay stays out of the other modes: --plain must not list its bind.
-out="$(HOME="$dhome" PATH="$work/bin:$sys_path" "$CHEATSHEET" --plain 2>&1)"
+# The overlay stays out of the default plain mode: it must not list its bind.
+out="$(HOME="$dhome" PATH="$work/bin:$sys_path" "$CHEATSHEET" 2>&1)"
 if [[ $out == *"exec: true"* ]]; then
-    fail "overlay bind leaked into --plain output"
+    fail "overlay bind leaked into plain output"
 else
-    pass "overlay bind stays out of --plain output"
+    pass "overlay bind stays out of plain output"
 fi
 
 # Without an overlay the duplicate check stays quiet (the desktop render above
 # already asserts exit 0; this is the same home minus the overlay file).
 rm "$dhome/.config/hypr/hyprland-gui.lua"
-out="$(HOME="$dhome" PATH="$work/bin:$sys_path" "$CHEATSHEET" --broken 2>&1)"
+out="$(HOME="$dhome" PATH="$work/bin:$sys_path" "$CHEATSHEET" broken 2>&1)"
 status=$?
 if ((status == 0)) && [[ $out != *"bound "* ]]; then
-    pass "no overlay: --broken reports no duplicate"
+    pass "no overlay: broken reports no duplicate"
 else
     fail "no overlay duplicate check: rc=$status out=$out"
 fi

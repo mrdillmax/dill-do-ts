@@ -183,7 +183,7 @@ tool they belong to, e.g. `[jq man | 1.8.2-1 | 2026-12-17]`.
 - `bootstrap.sh`: when neither paru nor yay exists, it offers to build
   **yay-bin** from the AUR as the invoking user (`git clone --depth=1
   https://aur.archlinux.org/yay-bin.git` + `makepkg -si --noconfirm`),
-  never as root; `--no-aur` skips the step.
+  never as root; the step asks for confirmation.
   `[bootstrap.sh:4,43,166-196]`
 - fish aliases (`modules/fish/.config/fish/config.fish:64-83`): `ys`/
   `yss`/`yqs`/`yr` = yay -S/-Ss/-Qs/-Rns; `fu` = `yay -Syu; and yay -Yc`;

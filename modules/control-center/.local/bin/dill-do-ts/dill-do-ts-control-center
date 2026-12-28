@@ -436,13 +436,13 @@ keybinds_page() {
             $'\uf00c|Free key combinations')" || return 0
         case "$choice" in
             "View binds")
-                binds-cheatsheet.sh --rofi
+                binds-cheatsheet.sh rofi
                 ;;
             "Check broken binds")
-                message "$(binds-cheatsheet.sh --broken 2>&1)"
+                message "$(binds-cheatsheet.sh broken 2>&1)"
                 ;;
             "Free key combinations")
-                message "$(binds-cheatsheet.sh --free-keys 2>&1)"
+                message "$(binds-cheatsheet.sh free-keys 2>&1)"
                 ;;
         esac
     done
@@ -483,7 +483,7 @@ docs_page() {
         case "$choice" in
             "Keybinds")
                 if have binds-cheatsheet.sh; then
-                    binds-cheatsheet.sh --rofi
+                    binds-cheatsheet.sh rofi
                 else
                     message "binds-cheatsheet.sh is not installed."
                 fi
@@ -726,8 +726,8 @@ idle_load_state() {
 }
 
 idle_set_value() {
-    local profile="$1" flag="$2" label="$3" value="$4" err
-    if err="$(idle-tune.sh set --profile "$profile" "$flag" "$value" 2>&1)"; then
+    local profile="$1" stage="$2" label="$3" value="$4" err
+    if err="$(idle-tune.sh set "$profile" "$stage" "$value" 2>&1)"; then
         notify "$label: ${value}s"
     else
         err="${err//$'\n'/ }"
@@ -765,42 +765,42 @@ idle_page() {
             "Battery dim:"*)
                 value="$(ask_text "Battery dim (seconds, 0=off)")" || continue
                 [[ $value =~ ^[0-9]+$ ]] || continue
-                idle_set_value battery --battery-dim "Battery dim" "$value"
+                idle_set_value battery dim "Battery dim" "$value"
                 ;;
             "Battery lock:"*)
                 value="$(ask_text "Battery lock (seconds, 0=off)")" || continue
                 [[ $value =~ ^[0-9]+$ ]] || continue
-                idle_set_value battery --battery-lock "Battery lock" "$value"
+                idle_set_value battery lock "Battery lock" "$value"
                 ;;
             "Battery off:"*)
                 value="$(ask_text "Battery screen-off (seconds, 0=off)")" || continue
                 [[ $value =~ ^[0-9]+$ ]] || continue
-                idle_set_value battery --battery-off "Battery off" "$value"
+                idle_set_value battery off "Battery off" "$value"
                 ;;
             "Battery suspend:"*)
                 value="$(ask_text "Battery suspend (seconds, 0=off)")" || continue
                 [[ $value =~ ^[0-9]+$ ]] || continue
-                idle_set_value battery --battery-suspend "Battery suspend" "$value"
+                idle_set_value battery suspend "Battery suspend" "$value"
                 ;;
             "AC dim:"*)
                 value="$(ask_text "AC dim (seconds, 0=off)")" || continue
                 [[ $value =~ ^[0-9]+$ ]] || continue
-                idle_set_value ac --ac-dim "AC dim" "$value"
+                idle_set_value ac dim "AC dim" "$value"
                 ;;
             "AC lock:"*)
                 value="$(ask_text "AC lock (seconds, 0=off)")" || continue
                 [[ $value =~ ^[0-9]+$ ]] || continue
-                idle_set_value ac --ac-lock "AC lock" "$value"
+                idle_set_value ac lock "AC lock" "$value"
                 ;;
             "AC off:"*)
                 value="$(ask_text "AC screen-off (seconds, 0=off)")" || continue
                 [[ $value =~ ^[0-9]+$ ]] || continue
-                idle_set_value ac --ac-off "AC off" "$value"
+                idle_set_value ac off "AC off" "$value"
                 ;;
             "AC suspend:"*)
                 value="$(ask_text "AC suspend (seconds, 0=off)")" || continue
                 [[ $value =~ ^[0-9]+$ ]] || continue
-                idle_set_value ac --ac-suspend "AC suspend" "$value"
+                idle_set_value ac suspend "AC suspend" "$value"
                 ;;
             "") return 0 ;;
         esac
@@ -1295,14 +1295,14 @@ wallpaper_apply() {
     local path="$1" output="${2:-}"
     if require_helper theme-menu.sh; then
         if [[ -n $output ]]; then
-            if theme-menu.sh --wallpaper "$path" --output "$output" --wallpaper-only >/dev/null 2>&1; then
+            if theme-menu.sh wallpaper-only "$path" "$output" >/dev/null 2>&1; then
                 notify "Wallpaper applied to $output: $(basename "$path")"
             else
                 notify "Wallpaper could not be applied to $output"
             fi
             return 0
         fi
-        if theme-menu.sh --wallpaper "$path" --apply >/dev/null 2>&1; then
+        if theme-menu.sh wallpaper "$path" >/dev/null 2>&1; then
             notify "Wallpaper applied: $(basename "$path")"
         else
             notify "Wallpaper could not be applied"
@@ -1475,9 +1475,9 @@ theme_mode_page() {
         $'|Light' \
         $'|Smart')" || return 0
     case "$choice" in
-        Dark) run_and_notify "Dark theme applied" theme-menu.sh --mode dark --apply ;;
-        Light) run_and_notify "Light theme applied" theme-menu.sh --mode light --apply ;;
-        Smart) run_and_notify "Smart theme applied" theme-menu.sh --mode smart --apply ;;
+        Dark) run_and_notify "Dark theme applied" theme-menu.sh mode dark ;;
+        Light) run_and_notify "Light theme applied" theme-menu.sh mode light ;;
+        Smart) run_and_notify "Smart theme applied" theme-menu.sh mode smart ;;
         *) return 0 ;;
     esac
     exit 0
@@ -1499,7 +1499,7 @@ theme_scheme_page() {
         Monochrome) type="scheme-monochrome" ;;
         *) return 0 ;;
     esac
-    run_and_notify "Color scheme applied" theme-menu.sh --type "$type" --apply
+    run_and_notify "Color scheme applied" theme-menu.sh type "$type"
     exit 0
 }
 
@@ -1615,7 +1615,7 @@ theme_accent_page() {
     if ! have matugen || ! require_helper theme-menu.sh; then
         return 0
     fi
-    wallpaper="$(theme-menu.sh --print 2>/dev/null | sed -n 's/^wallpaper=//p' | head -n1)"
+    wallpaper="$(theme-menu.sh print 2>/dev/null | sed -n 's/^wallpaper=//p' | head -n1)"
     if [[ -z $wallpaper || ! -f $wallpaper ]]; then
         message "Choose a wallpaper before picking an accent colour."
         return 0
@@ -1637,12 +1637,12 @@ theme_accent_page() {
     [[ $index =~ ^[0-9]+$ ]] || return 0
     if ((index == 0)); then
         run_and_notify "Accent: automatic" \
-            theme-menu.sh --wallpaper "$wallpaper" --source-index auto --apply
+            theme-menu.sh accent auto "$wallpaper"
     else
         number=$((index - 1))
         ((number < ${#colors[@]})) || return 0
         run_and_notify "Accent: ${colors[$number]}" \
-            theme-menu.sh --wallpaper "$wallpaper" --source-index "$number" --apply
+            theme-menu.sh accent "$number" "$wallpaper"
     fi
     exit 0
 }
@@ -2451,9 +2451,8 @@ display_cache_store() {
 # probe read before the change.
 display_refresh_bg() {
     local picked="${1:-}" file before code current
-    local -a extra=() codes=("${@:2}") values=()
+    local -a codes=("${@:2}") values=()
     local i
-    [[ -n $picked ]] && extra=(--display "$picked")
     file="$(display_cache_file "${picked:-all}")"
     if [[ -n $DDC_VALUES_BG ]] && kill -0 "$DDC_VALUES_BG" 2>/dev/null; then
         return 0
@@ -2463,7 +2462,7 @@ display_refresh_bg() {
     before="$(stat -c %.Y "$file" 2>/dev/null || true)"
     (
         for code in "${codes[@]}"; do
-            current="$(ddc-display.sh get "$code" "${extra[@]}" 2>/dev/null || true)"
+            current="$(DDC_DISPLAY="$picked" ddc-display.sh get "$code" 2>/dev/null || true)"
             values+=("$current")
         done
         # The file changed while the probe ran: a set landed, its values are
@@ -2481,8 +2480,7 @@ display_refresh_bg() {
 
 display_page() {
     local choice value target_label="All monitors"
-    local display name label index code current cache_file
-    local -a target_args=()
+    local display="" name label index code current cache_file
     local percent_codes=(10 12 87 62)
     local percent_names=("Brightness" "Contrast" "Sharpness" "Audio volume")
 
@@ -2517,11 +2515,6 @@ display_page() {
                 [[ -n ${monitor_targets[$picked]+x} ]] || continue
                 display="${monitor_targets[$picked]}"
                 target_label="$picked"
-                if [[ -z $display ]]; then
-                    target_args=()
-                else
-                    target_args=(--display "$display")
-                fi
                 ;;
             Brightness:*|Contrast:*|Sharpness:*|"Audio volume:"*)
                 label="${choice%%:*}"
@@ -2531,7 +2524,7 @@ display_page() {
                 done
                 value="$(ask_text "$label (0-100)")" || continue
                 [[ $value =~ ^[0-9]+$ ]] || continue
-                if ddc-display.sh set "$code" "$value" "${target_args[@]}" >/dev/null 2>&1; then
+                if DDC_DISPLAY="$display" ddc-display.sh set "$code" "$value" >/dev/null 2>&1; then
                     # The set is the new truth: store it right away so the
                     # next render shows it even before the next probe lands.
                     display_cache_store "$(display_cache_file "${display:-all}")" \
@@ -2546,7 +2539,7 @@ display_page() {
                 [[ $choice == "Input source" ]] && code=60
                 value="$(ask_text "$choice value (0-255)")" || continue
                 [[ $value =~ ^[0-9]+$ ]] || continue
-                if ddc-display.sh setraw "$code" "$value" "${target_args[@]}" >/dev/null 2>&1; then
+                if DDC_DISPLAY="$display" ddc-display.sh setraw "$code" "$value" >/dev/null 2>&1; then
                     notify "$choice: $value"
                 else
                     notify "Could not set $choice"
@@ -2558,7 +2551,7 @@ display_page() {
                 [[ -n $custom ]] || continue
                 value="$(ask_text "Value")" || continue
                 [[ $value =~ ^[0-9]+$ ]] || continue
-                if ddc-display.sh setraw "$custom" "$value" "${target_args[@]}" >/dev/null 2>&1; then
+                if DDC_DISPLAY="$display" ddc-display.sh setraw "$custom" "$value" >/dev/null 2>&1; then
                     notify "VCP $custom: $value"
                 else
                     notify "The monitor rejected VCP $custom"
@@ -2861,7 +2854,7 @@ configuration_page() {
             # one background probe per process warms it and notifies once the
             # displays are known; detection stays off the open path unless
             # the runtime cache is unusable.
-            if ddc-display.sh available --cached >/dev/null 2>&1; then
+            if DDC_CACHED=1 ddc-display.sh available >/dev/null 2>&1; then
                 specs+=($'\uf108|Display')
             elif [[ -z $DDC_WARM ]]; then
                 DDC_WARM=1
@@ -3189,7 +3182,7 @@ update_page() {
             # Answer from the cache instantly. A cold or stale cache shows
             # "checking…" while one background check per process refreshes it
             # and notifies with the result; the menu never waits for the API.
-            status="$(dill-do-ts-update-check.sh --cached 2>/dev/null || true)"
+            status="$(dill-do-ts-update-check.sh cached 2>/dev/null || true)"
             if [[ -n $status ]]; then
                 specs+=($'|dill-do-ts: '"$status")
             else
@@ -3216,7 +3209,7 @@ update_page() {
         choice="$(pick_icon "Update" "${specs[@]}")" || return 0
         case "$choice" in
             "dill-do-ts: "*)
-                status="$(dill-do-ts-update-check.sh --refresh 2>/dev/null || true)"
+                status="$(dill-do-ts-update-check.sh refresh 2>/dev/null || true)"
                 [[ -n $status ]] || status="cannot check (offline)"
                 notify "dill-do-ts: $status"
                 continue
@@ -3549,24 +3542,21 @@ control_center_main() {
 case "${1:-}" in
     --help|-h)
         cat <<'EOF'
-Usage: dill-do-ts-control-center [--wifi|--bluetooth]
+Usage: dill-do-ts-control-center [wifi|bluetooth]
 
 Opens the rofi control center: docs, menu, feature toggles, style,
 configuration, configs, install, uninstall and updates.
---wifi and --bluetooth open those pages directly, which is what the Waybar
+wifi and bluetooth open those pages directly, which is what the Waybar
 status modules do.
 
 Esc closes the current page. When scripting, run the module scripts
 directly instead (nightlight.sh, idle-tune.sh, ...).
 EOF
         ;;
-    --list-actions)
-        control_center_pages
-        ;;
-    --wifi|--network)
+    wifi|network)
         wifi_page
         ;;
-    --bluetooth)
+    bluetooth)
         bluetooth_page
         ;;
     "")
@@ -3574,7 +3564,7 @@ EOF
         main_menu
         ;;
     *)
-        die "unknown option: $1 (see --help)"
+        die "unknown command: $1 (see --help)"
         ;;
 esac
 }

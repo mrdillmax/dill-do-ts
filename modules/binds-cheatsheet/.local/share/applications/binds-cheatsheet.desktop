@@ -2,7 +2,7 @@
 Type=Application
 Name=Hyprland Keybinds
 Comment=Searchable keybind cheatsheet
-Exec=binds-cheatsheet.sh --rofi
+Exec=binds-cheatsheet.sh rofi
 Icon=input-keyboard
 Terminal=false
 Categories=Utility;Settings;

@@ -121,9 +121,9 @@
     "return-type": "json",
     "hide-empty-text": true,
     "tooltip": true,
-    "on-click": "~/.local/bin/dill-do-ts/brightness-adjust.sh up --osd",
-    "on-scroll-up": "~/.local/bin/dill-do-ts/brightness-adjust.sh up --osd",
-    "on-scroll-down": "~/.local/bin/dill-do-ts/brightness-adjust.sh down --osd"
+    "on-click": "~/.local/bin/dill-do-ts/brightness-adjust.sh up",
+    "on-scroll-up": "~/.local/bin/dill-do-ts/brightness-adjust.sh up",
+    "on-scroll-down": "~/.local/bin/dill-do-ts/brightness-adjust.sh down"
   },
   "custom/battery": {
     "exec": "~/.local/bin/dill-do-ts/waybar-battery.sh",
@@ -147,7 +147,7 @@
     "return-type": "json",
     "hide-empty-text": true,
     "tooltip": true,
-    "on-click": "~/.local/bin/dill-do-ts/dill-do-ts-control-center --wifi"
+    "on-click": "~/.local/bin/dill-do-ts/dill-do-ts-control-center wifi"
   },
 
   // Bluetooth stays hidden on machines without an adapter.
@@ -161,7 +161,7 @@
     "format-disabled": "\uf294",
     "format-no-controller": "",
     "tooltip-format": "{controller_alias}\n{controller_address}\n{device_alias}",
-    "on-click": "~/.local/bin/dill-do-ts/dill-do-ts-control-center --bluetooth"
+    "on-click": "~/.local/bin/dill-do-ts/dill-do-ts-control-center bluetooth"
   },
 
   // Failed systemd units and repository updates stay hidden until they matter.
@@ -180,7 +180,7 @@
     "signal": 9,
     "hide-empty-text": true,
     "tooltip": true,
-    "on-click": "~/.local/bin/dill-do-ts/waybar-update.sh --click"
+    "on-click": "~/.local/bin/dill-do-ts/waybar-update.sh click"
   },
 
   // Date and clock. The calendar appears in the tooltip.

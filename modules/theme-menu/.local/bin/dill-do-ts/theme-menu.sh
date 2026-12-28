@@ -2,8 +2,10 @@
 # Theme menu: wallpaper, matugen mode and color scheme in one place.
 #
 # Interactive menu order: rofi -> gum -> whiptail -> dialog -> plain bash.
-# Non-interactive flags make the script testable and scriptable:
-#   theme-menu.sh --wallpaper PATH --mode dark --type scheme-tonal-spot --apply
+# Non-interactive subcommands keep it scriptable for the control center:
+#   theme-menu.sh wallpaper PATH | wallpaper-only PATH OUTPUT
+#   theme-menu.sh mode dark | type scheme-tonal-spot | accent auto [PATH]
+#   theme-menu.sh print
 #
 # State is stored outside the repository:
 #   ~/.local/state/dill-do-ts/theme.conf
@@ -30,7 +32,6 @@ VALID_TYPES=(
 
 DRY_RUN=0
 PRINT=0
-LIST_TYPES=0
 DO_APPLY=0
 WALLPAPER_ONLY=0
 ARG_WALLPAPER=""
@@ -47,23 +48,22 @@ declare -A WALLPAPER_BY_OUTPUT=()
 
 usage() {
     cat <<'EOF'
-Usage: theme-menu.sh [options]
+Usage: theme-menu.sh [--dry-run] [command [args]]
 
 Interactive:
-  (no options)             open the menu
+  (no command)                    open the menu
 
-Non-interactive:
-  --wallpaper PATH         record a wallpaper (must exist)
-  --output NAME            apply the wallpaper only to that monitor
-  --mode dark|light|smart  matugen mode
-  --type TYPE              matugen color scheme type
-  --source-index N|auto    accent: 0-4 from the wallpaper's source colours
-  --apply                  regenerate colors and apply the wallpaper
-  --wallpaper-only         apply the wallpaper without regenerating colors
-  --print                  print the current settings and exit
-  --list-types             print the supported matugen scheme types
-  --dry-run                print commands, change nothing
-  -h, --help               this help
+Commands:
+  wallpaper PATH                  record a wallpaper and regenerate colors
+  wallpaper-only PATH OUTPUT      apply the wallpaper only to that monitor
+  mode dark|light|smart           set the matugen mode and regenerate colors
+  type TYPE                       set the matugen color scheme and apply it
+  accent N|auto [WALLPAPER]       set the accent source and apply it
+  print                           print the current settings and exit
+
+Options:
+  --dry-run                       print commands, change nothing
+  -h, --help                      this help
 
 State: ~/.local/state/dill-do-ts/theme.conf
 EOF
@@ -96,27 +96,54 @@ valid_source_index() {
     [[ $1 == auto || $1 =~ ^[0-4]$ ]]
 }
 
+ARGS=()
 while (($#)); do
     case "$1" in
-        --wallpaper)  ARG_WALLPAPER="${2:?missing value for --wallpaper}"; shift ;;
-        --output)     ARG_OUTPUT="${2:?missing value for --output}"; shift ;;
-        --mode)       ARG_MODE="${2:?missing value for --mode}"; shift ;;
-        --type)       ARG_TYPE="${2:?missing value for --type}"; shift ;;
-        --source-index) ARG_SOURCE_INDEX="${2:?missing value for --source-index}"; shift ;;
-        --apply)      DO_APPLY=1 ;;
-        --wallpaper-only) WALLPAPER_ONLY=1 ;;
-        --dry-run)    DRY_RUN=1 ;;
-        --print)      PRINT=1 ;;
-        --list-types) LIST_TYPES=1 ;;
-        -h|--help)    usage; exit 0 ;;
-        *)            die "unknown option: $1 (see --help)" ;;
+        --dry-run) DRY_RUN=1 ;;
+        -h|--help) usage; exit 0 ;;
+        --*)       die "unknown option: $1 (see --help)" ;;
+        *)         ARGS+=("$1") ;;
     esac
     shift
 done
 
-if ((LIST_TYPES)); then
-    printf '%s\n' "${VALID_TYPES[@]}"
-    exit 0
+if ((${#ARGS[@]})); then
+    case "${ARGS[0]}" in
+        print)
+            ((${#ARGS[@]} == 1)) || die "print takes no arguments"
+            PRINT=1
+            ;;
+        wallpaper)
+            ((${#ARGS[@]} == 2)) || die "usage: theme-menu.sh wallpaper PATH"
+            ARG_WALLPAPER="${ARGS[1]}"
+            DO_APPLY=1
+            ;;
+        wallpaper-only)
+            ((${#ARGS[@]} == 3)) || die "usage: theme-menu.sh wallpaper-only PATH OUTPUT"
+            ARG_WALLPAPER="${ARGS[1]}"
+            ARG_OUTPUT="${ARGS[2]}"
+            WALLPAPER_ONLY=1
+            ;;
+        mode)
+            ((${#ARGS[@]} == 2)) || die "usage: theme-menu.sh mode dark|light|smart"
+            ARG_MODE="${ARGS[1]}"
+            DO_APPLY=1
+            ;;
+        type)
+            ((${#ARGS[@]} == 2)) || die "usage: theme-menu.sh type TYPE"
+            ARG_TYPE="${ARGS[1]}"
+            DO_APPLY=1
+            ;;
+        accent)
+            ((${#ARGS[@]} >= 2 && ${#ARGS[@]} <= 3)) || die "usage: theme-menu.sh accent N|auto [WALLPAPER]"
+            ARG_SOURCE_INDEX="${ARGS[1]}"
+            [[ -n ${ARGS[2]:-} ]] && ARG_WALLPAPER="${ARGS[2]}"
+            DO_APPLY=1
+            ;;
+        *)
+            die "unknown command: ${ARGS[0]} (see --help)"
+            ;;
+    esac
 fi
 
 # ---------------------------------------------------------------- state -----
@@ -173,7 +200,7 @@ TYPE="${TYPE:-scheme-tonal-spot}"
 SOURCE_INDEX="${SOURCE_INDEX:-auto}"
 
 valid_mode "$MODE" || die "invalid mode: $MODE (use dark, light or smart)"
-valid_type "$TYPE" || die "invalid scheme type: $TYPE (see --list-types)"
+valid_type "$TYPE" || die "invalid scheme type: $TYPE"
 valid_source_index "$SOURCE_INDEX" || die "invalid source index: $SOURCE_INDEX (use 0-4 or auto)"
 [[ -z $WALLPAPER || -f $WALLPAPER ]] || die "wallpaper not found: $WALLPAPER"
 
@@ -234,7 +261,7 @@ apply_wallpaper() {
     if [[ -n $ARG_OUTPUT ]]; then
         primary="${WALLPAPER_BY_OUTPUT[$ARG_OUTPUT]:-$WALLPAPER}"
     fi
-    [[ -n $primary && -f $primary ]] || die "no wallpaper selected; use --wallpaper PATH"
+    [[ -n $primary && -f $primary ]] || die "no wallpaper selected; choose one in the theme menu"
 
     if ! has awww; then
         warn "awww is not installed; wallpaper not applied"
@@ -288,7 +315,7 @@ apply_colors() {
 
     [[ -r $MATUGEN_CONFIG ]] || die "missing matugen config: $MATUGEN_CONFIG (install the matugen module)"
     has matugen || die "matugen is not installed"
-    [[ -n $WALLPAPER && -f $WALLPAPER ]] || die "no wallpaper selected; use --wallpaper PATH"
+    [[ -n $WALLPAPER && -f $WALLPAPER ]] || die "no wallpaper selected; choose one in the theme menu"
 
     [[ $SOURCE_INDEX != auto ]] && source_args=(--source-color-index "$SOURCE_INDEX")
 

@@ -26,7 +26,7 @@ print_status() {
         "$icon" "$percent" "$percent"
 }
 
-if [[ ${1:-} == --once ]]; then
+if [[ ${1:-} == once ]]; then
     print_status
     exit 0
 fi

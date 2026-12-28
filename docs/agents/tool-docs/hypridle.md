@@ -92,8 +92,8 @@ Defaults from `src/config/ConfigManager.cpp` at v0.1.8:
 `[source Hypridle.cpp switch on INHIBIT | 0.1.8-2 | 2026-12-17]`
 
 Repo: the conf pins `inhibit_sleep = 3` explicitly. Auto-detection
-would fall back to `1` here because `lock_cmd = lock-screen.sh lock
---from-idle` contains no `hyprlock` substring (the locker is named
+would fall back to `1` here because `lock_cmd = lock-screen.sh lock-idle`
+contains no `hyprlock` substring (the locker is named
 inside the wrapper). `[repo idle-tune.sh render_config; source detection code]`
 
 ## Listeners
@@ -173,7 +173,7 @@ The Arch package ships `/usr/lib/systemd/user/hypridle.service`:
   suspend` for enabled stages. State lives in
   `~/.local/state/dill-do-ts/idle.conf` (source of truth). A manual
   `apply` backs the previous rendered config up to `idle-backup/`
-  before writing; the installer passes `--no-backup` because it
+  before writing; the installer sets `IDLE_NO_BACKUP=1` because it
   journals the file in its snapshot instead, and skips `apply` when
   the rendered config already matches. A stale repo symlink at the
   config path is removed first (never write through a stow link).
@@ -184,7 +184,7 @@ The Arch package ships `/usr/lib/systemd/user/hypridle.service`:
      instead of DPMS, so the screen does not turn off before the lock
      stage and flash back on.
   2. 300 s: `loginctl lock-session` — emits the Lock signal;
-     hypridle runs `lock_cmd = lock-screen.sh lock --from-idle`.
+     hypridle runs `lock_cmd = lock-screen.sh lock-idle`.
   3. 330 s: `lock-screen.sh screen-off` with
      `condition_cmd = lock-screen.sh can-dpms-off`, `on-resume =
      lock-screen.sh unlocked`.
@@ -195,8 +195,8 @@ The Arch package ships `/usr/lib/systemd/user/hypridle.service`:
   idle time counted just before a wake-up; `lock-screen.sh` repeats
   the guard internally as well. `[repo idle-tune.sh render_config;
   lock-screen.sh; idle-dim.sh]`
-- `general` in the rendered config: `lock_cmd = lock-screen.sh lock
-  --from-idle`, `unlock_cmd = lock-screen.sh unlocked`,
+- `general` in the rendered config: `lock_cmd = lock-screen.sh lock-idle`,
+  `unlock_cmd = lock-screen.sh unlocked`,
   `before_sleep_cmd = loginctl lock-session`, `after_sleep_cmd =
   lock-screen.sh resume`, `inhibit_sleep = 3`.
   `[repo idle-tune.sh render_config]`

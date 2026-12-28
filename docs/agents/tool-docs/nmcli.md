@@ -249,7 +249,7 @@ on the installed version. `[host nmcli -f bogusfield ... | 1.58.1-3 |
   `-t networking connectivity check` == `full`; streaming mode wakes on
   `nmcli monitor` events plus a 60-second periodic check through a
   FIFO, so ISP outages surface even when the link stays up and nmcli
-  emits no event. `--once` one-shot mode for tests and waybar. `[repo
+  emits no event. `once` one-shot mode for tests and waybar. `[repo
   waybar-network.sh]`
 - **Availability check** (`config_check_cmd`): the control-center Wi-Fi
   page checks `nmcli` exists on the host. `[repo control-center]`

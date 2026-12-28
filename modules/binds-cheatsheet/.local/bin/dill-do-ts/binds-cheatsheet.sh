@@ -6,68 +6,41 @@
 #   ~/.config/hypr/hyprland.lua and its bind section files (binds.lua,
 #   workspaces.lua).
 #
-# Output: plain table (default), markdown, JSON, or a rofi menu.
-# Management: --add, --delete, --duplicates, --broken, --free-keys.
+# Output: plain table (default), rofi menu, broken-bind report or free keys.
 set -uo pipefail
 
 REAL_HOME="${HOME:?HOME is not set}"
 CONFIG="${HYPRLAND_CONFIG:-$REAL_HOME/.config/hypr/hyprland.lua}"
-# --file replaces CONFIG below; the default path stays the --file var fallback.
-main_config="$CONFIG"
-FILE_ARG=""
 
 MODE="plain"
-CHECK_DUPLICATES=0
-CHECK_BROKEN=0
-ADD_KEY=""
-ADD_COMMAND=""
-DEL_KEY=""
 
 usage() {
     cat <<'EOF'
-Usage: binds-cheatsheet.sh [options]
+Usage: binds-cheatsheet.sh [command]
 
-  --plain         aligned table (default)
-  --markdown      markdown table
-  --json          JSON array of {keybind, action, dynamic, broken}
-  --rofi          show the table in rofi (falls back to plain)
-  --rofi-edit     pick a bind and print "<config>:<line>" for an editor
-  --rofi-delete   pick a bind in rofi, confirm, then delete it
-  --add KEY CMD   append a bind using "SUPER + KEY" (e.g. "SHIFT + X")
-  --delete KEY    remove the bind whose keybind matches KEY (as in --plain)
-  --duplicates    print duplicate keybinds and exit 1 when any exist
-  --broken        list exec binds whose command is missing and duplicate
+  (no command)    aligned table
+  rofi            show the table in rofi (falls back to plain)
+  broken          list exec binds whose command is missing and duplicate
                   combos across the config and the HyprMod overlay, exit 1
                   when any exist
-  --free-keys     list unbound SUPER / SUPER + SHIFT key combinations
-  --file PATH     parse another Hyprland Lua config (unresolved vars
-                  fall back to the main config's values)
+  free-keys       list unbound SUPER / SUPER + SHIFT key combinations
   -h, --help      this help
 EOF
 }
 
 die() { printf 'binds-cheatsheet: %s\n' "$*" >&2; exit 1; }
-ok() { printf 'ok %s\n' "$*" >&2; }
 
-while (($#)); do
-    case "$1" in
-        --plain)      MODE="plain" ;;
-        --markdown)   MODE="markdown" ;;
-        --json)       MODE="json" ;;
-        --rofi)       MODE="rofi" ;;
-        --rofi-edit)  MODE="rofi-edit" ;;
-        --rofi-delete) MODE="rofi-delete" ;;
-        --add)        MODE="add"; ADD_KEY="${2:?missing key for --add}"; ADD_COMMAND="${3:?missing command for --add}"; shift 2 ;;
-        --delete)     MODE="delete"; DEL_KEY="${2:?missing keybind for --delete}"; shift 2 ;;
-        --duplicates) CHECK_DUPLICATES=1 ;;
-        --broken)     CHECK_BROKEN=1 ;;
-        --free-keys)  MODE="free" ;;
-        --file)       CONFIG="${2:?missing value for --file}"; FILE_ARG="$CONFIG"; shift ;;
-        -h|--help)    usage; exit 0 ;;
-        *)            die "unknown option: $1 (see --help)" ;;
-    esac
-    shift
-done
+case "${1:-}" in
+    "") ;;
+    rofi)      MODE="rofi" ;;
+    broken)    MODE="broken" ;;
+    free-keys) MODE="free" ;;
+    -h|--help) usage; exit 0 ;;
+    *)         die "unknown command: $1 (see --help)" ;;
+esac
+if (($# > 1)); then
+    die "unexpected argument: $2"
+fi
 
 [[ -r $CONFIG ]] || die "cannot read config: $CONFIG"
 
@@ -78,25 +51,7 @@ trim() {
     printf '%s' "$value"
 }
 
-# Collapse the spacing around "+" and runs of spaces, so --add/--delete match
-# the table form however the user typed the combo.
-normalize_combo() {
-    printf '%s' "$1" | sed 's/[[:space:]]*+[[:space:]]*/ + /g; s/[[:space:]][[:space:]]*/ /g'
-}
-
-json_escape() {
-    local value="$1"
-    value="${value//\\/\\\\}"
-    value="${value//\"/\\\"}"
-    value="${value//$'\n'/\\n}"
-    value="${value//$'\t'/\\t}"
-    printf '%s' "$value"
-}
-
-# Variables from the [VAR] section, e.g. local terminal = "kitty". Section
-# files (binds.lua, workspaces.lua) take their values from the main config's
-# context table, so a --file scan on one of them resolves the names from the
-# default main config too.
+# Variables from the [VAR] section, e.g. local terminal = "kitty".
 declare -A VARS=()
 
 parse_vars() {
@@ -110,13 +65,6 @@ parse_vars() {
     done <"$file"
 }
 
-if [[ -n $FILE_ARG ]]; then
-    # Parse the default main config first so the --file target's own
-    # definitions win; skip it when the target is that very file.
-    if [[ $main_config != "$FILE_ARG" ]] && [[ -r $main_config ]]; then
-        parse_vars "$main_config"
-    fi
-fi
 parse_vars "$CONFIG"
 
 # Split at the first top-level comma, ignoring commas inside quotes/brackets.
@@ -312,42 +260,30 @@ collect_binds() {
 }
 
 # The repo's bind section files live next to the main config and carry the
-# binds. The first section file that exists and carries binds owns them:
-# --add writes into it instead of the main config. A section file is
-# a "return function" chunk, so a file without binds must not become the
-# target: appending after its end would not compile.
+# binds.
 BIND_SECTIONS=(binds workspaces)
 
-# Scan order in default mode: section files first (the main binds), then the
-# main config (orchestration, no binds of its own), then the optional module
-# files, which ship their own bind files next to the main config. --file
-# narrows the scan and the write target to one.
-BIND_FILE="$CONFIG"
+# Scan order: section files first (the main binds), then the main config
+# (orchestration, no binds of its own), then the optional module files,
+# which ship their own bind files next to the main config.
 scan_files=()
-if [[ -n $FILE_ARG ]]; then
-    scan_files=("$CONFIG")
-else
-    for section in "${BIND_SECTIONS[@]}"; do
-        section_file="${CONFIG%/*}/$section.lua"
-        [[ -r $section_file ]] || continue
-        scan_files+=("$section_file")
-        if [[ $BIND_FILE == "$CONFIG" ]] && grep -q 'hl\.bind(' "$section_file"; then
-            BIND_FILE="$section_file"
-        fi
-    done
-    scan_files+=("$CONFIG")
-    for extra in osd recorder emoji nightlight lid; do
-        extra_file="${CONFIG%/*}/$extra.lua"
-        [[ -r $extra_file ]] && scan_files+=("$extra_file")
-    done
-    # --broken also scans the HyprMod overlay (docs/adr/0010): binds stack,
-    # so a repo bind added after an overlay bind fires on top of it, and the
-    # duplicate report below needs both sources. Other modes keep the repo
-    # view only.
-    if ((CHECK_BROKEN)); then
-        overlay_file="${CONFIG%/*}/hyprland-gui.lua"
-        [[ -r $overlay_file ]] && scan_files+=("$overlay_file")
-    fi
+for section in "${BIND_SECTIONS[@]}"; do
+    section_file="${CONFIG%/*}/$section.lua"
+    [[ -r $section_file ]] || continue
+    scan_files+=("$section_file")
+done
+scan_files+=("$CONFIG")
+for extra in osd recorder emoji nightlight lid; do
+    extra_file="${CONFIG%/*}/$extra.lua"
+    [[ -r $extra_file ]] && scan_files+=("$extra_file")
+done
+# Broken mode also scans the HyprMod overlay (docs/adr/0010): binds stack,
+# so a repo bind added after an overlay bind fires on top of it, and the
+# duplicate report below needs both sources. Other modes keep the repo
+# view only.
+if [[ $MODE == broken ]]; then
+    overlay_file="${CONFIG%/*}/hyprland-gui.lua"
+    [[ -r $overlay_file ]] && scan_files+=("$overlay_file")
 fi
 
 for scan_file in "${scan_files[@]}"; do
@@ -400,211 +336,9 @@ compute_broken() {
 
 compute_broken
 
-# The line --add inserts after: the last hl.bind line, moved past the
-# loop's closing end when that bind sits inside a for/while/repeat block
-# (a bind there would run once per loop iteration). Block nesting comes
-# from a Lua keyword stack — openers do/if/function/repeat, closers
-# end/until — with "--" comments and quoted strings stripped so only code
-# counts. The scan is line-based: a block comment spanning several lines
-# or a string containing "--" would skew the count.
-add_anchor_line() {
-    local file="$1" last_bind="$2" line n=0 kw hits
-    local -a stack=()
-    local loops=0
-
-    while IFS= read -r line || [[ -n $line ]]; do
-        ((n += 1))
-        hits="$(sed "s/\"[^\"]*\"//g; s/'[^']*'//g" <<<"${line%%--*}" |
-            grep -oE '\b(do|if|function|repeat|end|until)\b')"
-        while read -r kw; do
-            case "$kw" in
-                do|repeat)   stack+=(loop); loops=$((loops + 1)) ;;
-                if|function) stack+=(block) ;;
-                end|until)
-                    if ((${#stack[@]})); then
-                        [[ ${stack[${#stack[@]} - 1]} == loop ]] && loops=$((loops - 1))
-                        unset 'stack[${#stack[@]} - 1]'
-                    fi
-                    ;;
-            esac
-        done <<<"$hits"
-        if ((n == last_bind)); then
-            if ((loops == 0)); then
-                printf '%s\n' "$last_bind"
-                return 0
-            fi
-        elif ((n > last_bind)) && ((loops == 0)); then
-            printf '%s\n' "$n"
-            return 0
-        fi
-    done <"$file"
-    printf '%s\n' "$n"
-}
-
-add_bind() {
-    local suffix command candidate escaped line_no i
-
-    suffix="$(trim "$1")"
-    command="$(trim "$2")"
-    [[ -n $suffix ]] || die "missing key after SUPER"
-    [[ $suffix =~ ^[A-Za-z0-9_+.[:space:]-]+$ ]] || die "invalid key: $suffix (use letters, digits, +, ., _ or -)"
-    [[ -n $command && $command != *$'\n'* ]] || die "the command must be a single non-empty line"
-
-    candidate="SUPER + $suffix"
-    candidate="$(normalize_combo "$candidate")"
-    for i in "${!KEYS[@]}"; do
-        if [[ ${KEYS[$i]} == "$candidate" ]]; then
-            die "keybind already exists: $candidate -> ${ACTIONS[$i]}"
-        fi
-    done
-
-    escaped="${command//\\/\\\\}"
-    escaped="${escaped//\"/\\\"}"
-
-    # Insert after the last existing bind so the new line stays in the binds
-    # section instead of landing below the window rules at the end of the
-    # file; a bind generated inside a loop must not gain a sibling in the
-    # loop body (add_anchor_line moves the anchor past the loop). Match the
-    # anchor's indentation: section files keep their binds inside the
-    # returned function.
-    local last_bind last_indent tmp anchor
-    last_bind="$(grep -n 'hl\.bind(' "$BIND_FILE" | tail -n1)"
-    last_bind="${last_bind%%:*}"
-    tmp="$(mktemp)"
-
-    if [[ -n $last_bind ]]; then
-        anchor="$(add_anchor_line "$BIND_FILE" "$last_bind")"
-        last_indent="$(sed -n "${anchor}p" "$BIND_FILE")"
-        last_indent="${last_indent%%[![:space:]]*}"
-        {
-            head -n "$anchor" "$BIND_FILE"
-            printf -- '%s-- Added by binds-cheatsheet on %s\n' "$last_indent" "$(date +%F)"
-            printf '%shl.bind(mainMod .. " + %s", hl.dsp.exec_cmd("%s"))\n\n' "$last_indent" "$suffix" "$escaped"
-            tail -n "+$((anchor + 1))" "$BIND_FILE"
-        } >"$tmp"
-        line_no=$((anchor + 2))
-    else
-        {
-            cat "$BIND_FILE"
-            [[ -s $BIND_FILE && -n "$(tail -c1 "$BIND_FILE")" ]] && printf '\n'
-            printf -- '-- Added by binds-cheatsheet on %s\n' "$(date +%F)"
-            printf 'hl.bind(mainMod .. " + %s", hl.dsp.exec_cmd("%s"))\n' "$suffix" "$escaped"
-        } >"$tmp"
-        line_no="$(wc -l <"$tmp")"
-    fi
-
-    # Write through the destination so a stow-linked file (the install links
-    # the repo files into $HOME) stays a symlink instead of being replaced.
-    cat -- "$tmp" >"$BIND_FILE"
-    rm -f -- "$tmp"
-
-    ok "added $candidate"
-    printf '%s:%s\n' "$BIND_FILE" "$line_no"
-}
-
-add_bind_prompt() {
-    local suffix command
-    local theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/launcher.rasi"
-
-    if command -v rofi >/dev/null 2>&1 && [[ -n ${WAYLAND_DISPLAY:-}${DISPLAY:-} ]]; then
-        suffix="$(printf '\n' | rofi -theme "$theme" -dmenu -p "" -l 0 \
-            -no-fixed-num-lines \
-            -theme-str 'entry { placeholder: "Key after SUPER (e.g. SHIFT + X)"; }')" || return 1
-        command="$(printf '\n' | rofi -theme "$theme" -dmenu -p "" -l 0 \
-            -no-fixed-num-lines \
-            -theme-str 'entry { placeholder: "Command"; }')" || return 1
-    elif [[ -t 0 ]]; then
-        printf 'Key after SUPER (e.g. SHIFT + X): '
-        read -r suffix || return 1
-        printf 'Command: '
-        read -r command || return 1
-    else
-        return 1
-    fi
-    add_bind "$suffix" "$command"
-}
-
-if [[ $MODE == add ]]; then
-    add_bind "$ADD_KEY" "$ADD_COMMAND"
-    exit $?
-fi
-
-# ---------------------------------------------------------------- delete -----
-
-delete_bind() {
-    local want="$1" i matches=0 matched=-1
-    local source line del_from tmp
-
-    want="$(trim "$want")"
-    want="$(normalize_combo "$want")"
-    [[ -n $want ]] || die "missing keybind for --delete"
-
-    for i in "${!KEYS[@]}"; do
-        [[ ${KEYS[$i]} == "$want" ]] || continue
-        if ((DYNAMIC[i])); then
-            die "refusing to delete dynamic bind: $want"
-        fi
-        matches=$((matches + 1))
-        matched=$i
-    done
-    ((matches > 0)) || die "no keybind matches: $want (see --plain)"
-    ((matches == 1)) || die "ambiguous: $matches binds match $want; resolve with --duplicates first"
-
-    source="${SOURCES[$matched]}"
-    line="${LINES[$matched]}"
-    # Drop the "-- Added by binds-cheatsheet" comment together with the bind
-    # when the bind was added by this script. The comment carries the bind's
-    # indentation, so match it past leading whitespace.
-    del_from="$line"
-    if ((line > 1)) && grep -q '^[[:space:]]*-- Added by binds-cheatsheet' <<< "$(sed -n "$((line - 1))p" "$source")"; then
-        del_from=$((line - 1))
-    fi
-
-    tmp="$(mktemp)"
-    sed "${del_from},${line}d" "$source" >"$tmp"
-    cat -- "$tmp" >"$source"
-    rm -f -- "$tmp"
-
-    ok "deleted $want from $source (was line $line)"
-}
-
-if [[ $MODE == delete ]]; then
-    delete_bind "$DEL_KEY"
-    exit $?
-fi
-
-# ------------------------------------------------------------- duplicates ----
-
-find_duplicates() {
-    local i found=0
-    local -A seen=()
-
-    for i in "${!KEYS[@]}"; do
-        ((DYNAMIC[i])) && continue
-        if [[ -n ${seen[${KEYS[$i]}]:-} ]]; then
-            printf '%s\n' "${KEYS[$i]}"
-            found=1
-        fi
-        seen["${KEYS[$i]}"]=1
-    done
-
-    return "$found"
-}
-
-if ((CHECK_DUPLICATES)); then
-    duplicates="$(find_duplicates)"
-    if [[ -z $duplicates ]]; then
-        printf 'No duplicate keybinds.\n'
-        exit 0
-    fi
-    printf 'Duplicate keybinds:\n'
-    printf '  %s\n' "$duplicates" | sort -u
-    exit 1
-fi
-
 # ---------------------------------------------------------------- broken -----
 
-if ((CHECK_BROKEN)); then
+if [[ $MODE == broken ]]; then
     found=0
     for i in "${!KEYS[@]}"; do
         ((BROKEN[i])) || continue
@@ -616,9 +350,9 @@ if ((CHECK_BROKEN)); then
 
     # Duplicate combos across the scanned files (base sections, main config,
     # module files and, in this mode, the overlay): binds stack in Hyprland,
-    # so a combo bound twice fires twice. Name every source, sorted like
-    # --duplicates. Dynamic binds carry the <dynamic> placeholder and never
-    # collide meaningfully, so they are skipped like --duplicates does.
+    # so a combo bound twice fires twice. Name every source, sorted. Dynamic
+    # binds carry the <dynamic> placeholder and never collide meaningfully, so
+    # they are skipped.
     declare -A dup_sources=()
     for i in "${!KEYS[@]}"; do
         ((DYNAMIC[i])) && continue
@@ -697,32 +431,6 @@ print_plain() {
     done
 }
 
-print_markdown() {
-    local i action marker
-    printf '| Keybind | Action |\n'
-    printf '|---------|--------|\n'
-    for i in "${!KEYS[@]}"; do
-        action="${ACTIONS[$i]//|/\\|}"
-        marker="$([[ ${BROKEN[$i]} == 1 ]] && printf ' ⚠' || printf '')"
-        # shellcheck disable=SC2016
-        printf '| `%s` | %s%s |\n' "${KEYS[$i]}" "$action" "$marker"
-    done
-}
-
-print_json() {
-    local i
-    printf '['
-    for i in "${!KEYS[@]}"; do
-        ((i)) && printf ','
-        printf '{"keybind":"%s","action":"%s","dynamic":%s,"broken":%s}' \
-            "$(json_escape "${KEYS[$i]}")" \
-            "$(json_escape "${ACTIONS[$i]}")" \
-            "$([[ ${DYNAMIC[$i]} == 1 ]] && echo true || echo false)" \
-            "$([[ ${BROKEN[$i]} == 1 ]] && echo true || echo false)"
-    done
-    printf ']\n'
-}
-
 rofi_icon_for_key() {
     [[ "${1:-}" == SUPER* ]] && printf '' || printf ''
 }
@@ -745,77 +453,9 @@ print_rofi() {
     fi
 }
 
-print_rofi_edit() {
-    local i icon index bind_index
-    local -a rows=("<span font='JetBrainsMono Nerd Font 13'></span>  Add keybind")
-
-    for i in "${!KEYS[@]}"; do
-        icon="$(rofi_icon_for_key "${KEYS[$i]}")"
-        rows+=("<span font='JetBrainsMono Nerd Font 13'>${icon}</span>  $(printf '%-28s %s' "${KEYS[$i]}" "${ACTIONS[$i]}")")
-    done
-
-    if ! command -v rofi >/dev/null 2>&1 || [[ -z ${WAYLAND_DISPLAY:-}${DISPLAY:-} ]]; then
-        return 1
-    fi
-    index="$(printf '%s\n' "${rows[@]}" | rofi \
-        -theme "${XDG_CONFIG_HOME:-$HOME/.config}/rofi/launcher.rasi" \
-        -dmenu -p "" -no-fixed-num-lines -markup-rows -format i \
-        -theme-str 'window { width: 820px; } entry { placeholder: "Keybinds — pick one to edit"; }')" || return 1
-    [[ $index =~ ^[0-9]+$ ]] || return 1
-    if ((index == 0)); then
-        add_bind_prompt || return 1
-        return 0
-    fi
-    bind_index=$((index - 1))
-    ((bind_index < ${#KEYS[@]})) || return 1
-    printf '%s:%s\n' "${SOURCES[$bind_index]}" "${LINES[$bind_index]}"
-}
-
-print_rofi_delete() {
-    local i icon index bind_index choice
-    local theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/launcher.rasi"
-    local -a rows=() idx=()
-
-    # Dynamic binds cannot be deleted (delete_bind refuses them), so they
-    # stay out of the picker instead of failing after the confirmation.
-    for i in "${!KEYS[@]}"; do
-        if ((DYNAMIC[i])); then
-            continue
-        fi
-        icon="$(rofi_icon_for_key "${KEYS[$i]}")"
-        idx+=("$i")
-        rows+=("<span font='JetBrainsMono Nerd Font 13'>${icon}</span>  $(printf '%-28s %s' "${KEYS[$i]}" "${ACTIONS[$i]}")")
-    done
-    if ((${#rows[@]} == 0)); then
-        die "no deletable keybinds"
-    fi
-
-    if ! command -v rofi >/dev/null 2>&1 || [[ -z ${WAYLAND_DISPLAY:-}${DISPLAY:-} ]]; then
-        return 1
-    fi
-    index="$(printf '%s\n' "${rows[@]}" | rofi \
-        -theme "$theme" \
-        -dmenu -p "" -no-custom -no-fixed-num-lines -markup-rows -format i \
-        -theme-str 'window { width: 820px; } entry { placeholder: "Keybinds — pick one to delete"; }')" || return 1
-    [[ $index =~ ^[0-9]+$ ]] || return 1
-    ((index < ${#rows[@]})) || return 1
-    bind_index="${idx[$index]}"
-
-    choice="$(printf 'Yes\nNo\n' | rofi \
-        -theme "$theme" \
-        -dmenu -p "" -no-custom \
-        -theme-str "entry { placeholder: \"Delete ${KEYS[$bind_index]}?\"; }")" || return 1
-    [[ $choice == Yes ]] || return 1
-
-    delete_bind "${KEYS[$bind_index]}"
-}
-
 case "$MODE" in
-    plain)     print_plain ;;
-    markdown)  print_markdown ;;
-    json)      print_json ;;
-    rofi)      print_rofi ;;
-    rofi-edit) print_rofi_edit ;;
-    rofi-delete) print_rofi_delete ;;
-    free)      print_free ;;
+    plain)  print_plain ;;
+    rofi)   print_rofi ;;
+    free)   print_free ;;
+    broken) ;;
 esac

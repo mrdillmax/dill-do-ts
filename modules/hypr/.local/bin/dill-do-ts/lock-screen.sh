@@ -5,8 +5,9 @@
 # wrapper matters because hyprlock does not turn the panel back on when it
 # exits: a DPMS-off listener can leave the screen black after unlocking.
 #
-# Usage: lock-screen.sh [lock|resume|unlocked|screen-off|suspend] [--from-idle]
+# Usage: lock-screen.sh [lock|lock-idle|resume|unlocked|screen-off|suspend|can-dpms-off|can-suspend]
 #   lock       start the locker and restore DPMS/brightness when it exits
+#   lock-idle  lock from hypridle without falling back to loginctl
 #   resume     post-suspend fix-up: DPMS on, restore brightness, reset idle
 #   unlocked   post-unlock fix-up only
 #   screen-off power the panel off unless a resume just happened
@@ -18,7 +19,7 @@ FROM_IDLE=0
 for arg in "$@"; do
     case "$arg" in
         lock|resume|unlocked|screen-off|suspend|can-dpms-off|can-suspend) ACTION="$arg" ;;
-        --from-idle) FROM_IDLE=1 ;;
+        lock-idle) ACTION="lock"; FROM_IDLE=1 ;;
     esac
 done
 

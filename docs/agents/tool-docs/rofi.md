@@ -344,7 +344,7 @@ Callers and their rofi invocations `[repo | 2026-12-17]`:
 | `dill-do-ts-control-center` | `rofi_pick`: width computed from the longest row (`max*9+140`, clamped 440–760px; 640 with icons), `-dmenu -i -p "" -no-custom -no-fixed-num-lines`, `-theme-str` sets window width, disables `prompt`, sets `entry` placeholder and `listview` lines; `rofi_index` adds `-markup-rows -format i` (returns the row index); `rofi_loading_start` shows a background placeholder while a scan runs; theme `control-center.rasi` when readable |
 | `dill-do-ts-monitor-layout.sh` | best-effort keep-question via rofi with `control-center.rasi` when readable |
 | `record.sh` | monitor picker `rofi -dmenu -i -p "Monitor" -no-fixed-num-lines -format i` |
-| `binds-cheatsheet.sh` | `--rofi` table menu, `--rofi-edit` (prints `<config>:<line>`), `--rofi-delete` (pick, confirm, delete); theme `launcher.rasi` |
+| `binds-cheatsheet.sh` | `rofi` subcommand table menu; theme `launcher.rasi` |
 | `control-center.lua.in` | binds `dill-do-ts-control-center` — the control center itself is a rofi dmenu app |
 
 Repo flag patterns `[repo]`:
@@ -367,8 +367,8 @@ Tests that touch rofi `[repo]`:
 - `tests/control-center-rofi.sh` keeps `rofi_pick`/`rofi_index`/
   `message` real and stubs only the `rofi` binary, which logs every
   invocation (args + stdin rows); its cancel mode exits 1 like Esc.
-- `tests/binds.sh` stubs `rofi` to drive `binds-cheatsheet.sh
-  --rofi-delete` (pick → confirm → delete).
+- `tests/binds.sh` stubs `rofi` to drive `binds-cheatsheet.sh rofi`
+  and check the rendered markup rows.
 
 ## Gotchas and disagreements
 

@@ -78,7 +78,7 @@ printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/notify"\n' "$work" >"$work/bin/dun
 # dunstify — a live notification during the test run. Answer from a stubbed
 # warm cache; the background refresh path is covered in tests/control-center.sh.
 # shellcheck disable=SC2016 # the stub expands $* and $1 at its own runtime
-printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/update-check.calls"\n[ "$1" = --cached ] && echo "up to date"\n' "$work" >"$work/bin/dill-do-ts-update-check.sh"
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/update-check.calls"\n[ "$1" = cached ] && echo "up to date"\n' "$work" >"$work/bin/dill-do-ts-update-check.sh"
 chmod +x "$work/bin/"*
 PATH="$work/bin:$PATH"
 export PATH
@@ -149,7 +149,7 @@ fi
 
 # The Update row must consume the stubbed check, never the host's: a stub
 # regression would silently re-open the live GitHub check and dunstify popup.
-if grep -qx -- '--cached' "$work/update-check.calls" 2>/dev/null; then
+if grep -qx -- 'cached' "$work/update-check.calls" 2>/dev/null; then
     pass "the Update row answers from the stubbed check"
 else
     fail "the Update row did not use the stubbed check: $(cat "$work/update-check.calls" 2>/dev/null)"

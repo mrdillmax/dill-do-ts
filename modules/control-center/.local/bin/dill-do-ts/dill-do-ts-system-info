@@ -2,24 +2,21 @@
 # Print system and hardware information as plain rows, one per line.
 # Each row uses the "Label · value" protocol consumed by the control center.
 #
-# Usage: dill-do-ts-system-info [--versions]
-#   --versions  print only OS, kernel and desktop-tool versions
+# Usage: dill-do-ts-system-info [--help]
 #
 # Rofi markup stays in the control center; this script only collects data.
 set -uo pipefail
 
 MEMINFO="${DILL_DO_TS_SYSTEM_INFO_MEMINFO:-/proc/meminfo}"
-VERSIONS_ONLY=0
 
 case "${1:-}" in
-    --versions) VERSIONS_ONLY=1 ;;
     -h|--help)
-        printf 'Usage: %s [--versions]\n' "$(basename "$0")"
+        printf 'Usage: %s\n' "$(basename "$0")"
         exit 0
         ;;
     "") ;;
     *)
-        printf 'unknown option: %s\n' "$1" >&2
+        printf 'unexpected argument: %s\n' "$1" >&2
         exit 2
         ;;
 esac
@@ -157,6 +154,4 @@ print_hardware() {
 }
 
 print_versions
-if ((VERSIONS_ONLY == 0)); then
-    print_hardware
-fi
+print_hardware

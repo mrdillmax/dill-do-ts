@@ -681,8 +681,8 @@ install_selected_modules() {
                     die "cannot record parent directories for $idle_conf"
                 snapshot_journal_path "$idle_conf" file ||
                     die "cannot record $idle_conf before idle-tune apply"
-                run bash "$DILL_DO_TS_DIR/modules/idle/.local/bin/dill-do-ts/idle-tune.sh" \
-                    apply --no-backup ||
+                run env IDLE_NO_BACKUP=1 bash "$DILL_DO_TS_DIR/modules/idle/.local/bin/dill-do-ts/idle-tune.sh" \
+                    apply ||
                     warn "could not apply the idle profile; run idle-tune.sh apply later"
             fi
         fi

@@ -29,7 +29,7 @@ A dedicated pacman-key wiki page was not located/fetched 2026-12-19;
   --keyserver hkps://pgp.surf.nl")`, passed to yay only; paru is invoked
   plain. The import happens once; later installs reuse the gpg keyring.
   [repo lib/common.sh:76; lib/packages.sh:301-307]
-- `bootstrap.sh` builds `yay-bin` from the AUR as the invoking user
+- `bootstrap.sh` offers to build `yay-bin` from the AUR as the invoking user
   (`git clone` + `makepkg -si`, never as root) when neither paru nor yay
-  exists — the first GPG imports happen there; `--no-aur` skips the step.
+  exists — the first GPG imports happen there; the step asks for confirmation.
   [repo bootstrap.sh:166-196; ../tool-docs/misc-tools.md:171-175]

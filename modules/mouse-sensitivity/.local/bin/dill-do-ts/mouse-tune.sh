@@ -16,18 +16,15 @@ set -euo pipefail
 export LC_NUMERIC=C
 
 DILL_DO_TS_DIR="${DILL_DO_TS_DIR:-}"
-HOST_OVERRIDE=""
-SHOW_ONLY=0
+HOST_OVERRIDE="${DILL_DO_TS_HOST:-}"
 
 usage() {
     cat <<'EOF'
-Usage: mouse-tune.sh [options]
+Usage: mouse-tune.sh
 
-Options:
-  --repo DIR        dill-do-ts repository (default: autodetect)
-  --host desktop|laptop
-  --show            print current values and exit (read-only)
-  -h, --help        this help
+DILL_DO_TS_DIR chooses the repository (default: autodetect).
+DILL_DO_TS_HOST forces desktop or laptop (default: autodetect).
+-h, --help        this help
 
 Keys in the live slider:
   Left/Right or -/+   change the value
@@ -44,16 +41,11 @@ the block asks whether to keep it or replace the file.
 EOF
 }
 
-while (($#)); do
-    case "$1" in
-        --repo)   DILL_DO_TS_DIR="${2:?missing value for --repo}"; shift ;;
-        --host)   HOST_OVERRIDE="${2:?missing value for --host}"; shift ;;
-        --show)   SHOW_ONLY=1 ;;
-        -h|--help) usage; exit 0 ;;
-        *) echo "mouse-tune: unknown option: $1" >&2; exit 2 ;;
-    esac
-    shift
-done
+case "${1:-}" in
+    -h|--help) usage; exit 0 ;;
+    "") ;;
+    *) echo "mouse-tune: unexpected argument: $1" >&2; exit 2 ;;
+esac
 
 if [[ -t 1 ]]; then
     C_RESET=$'\033[0m' C_BOLD=$'\033[1m' C_DIM=$'\033[2m'
@@ -822,26 +814,8 @@ declare -A DEV_SCROLL=()
 # untouched save keeps the hl.device blocks the managed block already holds.
 seed_device_overrides
 
-if ((SHOW_ONLY)); then
-    printf 'host:            %s\n' "$HOST"
-    printf 'sensitivity:     %s\n' "$SENS"
-    printf 'accel_profile:   %s\n' "${ACCEL:-<default>}"
-    printf 'force_no_accel:  %s\n' "$FNA"
-    printf 'scroll_factor:   %s\n' "$SCROLL"
-    printf 'follow_mouse:    %s\n' "$FM"
-    printf 'touchpad:        %s\n' "$([[ $SHOW_TOUCHPAD == 1 ]] && echo present || echo absent)"
-    if ((SHOW_TOUCHPAD)); then
-        printf '  natural_scroll:       %s\n' "$TP_NAT"
-        printf '  tap_to_click:         %s\n' "$TP_TAP"
-        printf '  disable_while_typing: %s\n' "$TP_DWT"
-    fi
-    printf 'pointer devices:\n'
-    pointer_devices | sed 's/^/  /'
-    exit 0
-fi
-
 if [[ ! -t 0 ]]; then
-    die "this tuner needs an interactive terminal (try --show for a read-only report)"
+    die "this tuner needs an interactive terminal"
 fi
 
 printf '%sMouse and touchpad tuner%s\n' "$C_BOLD" "$C_RESET"

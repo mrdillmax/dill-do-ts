@@ -9,19 +9,15 @@ set -uo pipefail
 ACTION="${1:-}"
 shift || true
 STEP=5
-OSD=0
-for arg in "$@"; do
-    case "$arg" in
-        --osd) OSD=1 ;;
-        --step=*) STEP="${arg#--step=}" ;;
-    esac
-done
 
 case "$ACTION" in
     up|down) ;;
-    *) printf 'usage: %s up|down [--step=N] [--osd]\n' "$(basename "$0")" >&2; exit 2 ;;
+    *) printf 'usage: %s up|down\n' "$(basename "$0")" >&2; exit 2 ;;
 esac
-[[ $STEP =~ ^[0-9]+$ ]] && ((STEP > 0)) || STEP=5
+if (($#)); then
+    printf 'usage: %s up|down\n' "$(basename "$0")" >&2
+    exit 2
+fi
 
 PANEL_FALLBACK="$(cd -- "${BASH_SOURCE[0]%/*}" && pwd)/panel-brightness.sh"
 PANEL=""
@@ -42,7 +38,7 @@ fi
 
 "$PANEL" set "$next" >/dev/null 2>&1 || exit 1
 
-if ((OSD)) && command -v swayosd-client >/dev/null 2>&1; then
+if command -v swayosd-client >/dev/null 2>&1; then
     # One action per draw: message+progress in one call push two D-Bus
     # actions and the server redraws the window twice (task 208).
     # --custom-progress takes a 0.0-1.0 fraction, not a percent.

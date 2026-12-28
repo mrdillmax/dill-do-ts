@@ -13,7 +13,7 @@ DILL_DO_TS_DIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 help:
 	@printf '%s\n' \
 	  'Developer targets:' \
-	  '  make lint     bash -n + shellcheck + text trailing newlines' \
+	  '  make lint     bash -n + shellcheck + trailing newlines + task files' \
 	  '  make test     shell test suite (temporary HOME, live files untouched)' \
 	  '  make check    lint + test + audit + doctor' \
 	  '  make audit    read-only repository audit' \
@@ -54,6 +54,7 @@ lint:
 	  printf 'lint: missing trailing newline:\n%s\n' "$$bad" >&2; \
 	  exit 1; \
 	fi
+	@scripts/check-task-files.sh
 	@printf 'lint: ok\n'
 
 test:
