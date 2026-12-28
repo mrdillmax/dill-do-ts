@@ -24,9 +24,10 @@ Notes: depends on task 100 (loader helper). Task 152 must already scan
        hyprland.lua must call workspaces.lua after binds.lua.
 
 ---
-date: 2026-12-18
+date: 2026-12-28
 commit: `471526c`
 files: `modules/hypr/.config/hypr/workspaces.lua modules/hypr/.config/hypr/hyprland.lua modules/binds-cheatsheet/.local/bin/binds-cheatsheet.sh tests/binds.sh tests/configs.sh tests/style.sh tests/ws-binds.sh`
 check: After ./install.sh: switch workspaces with SUPER+1..0, minus, equal (and SHIFT to move a window) with and without the split-monitor-workspaces plugin symlink; run binds-cheatsheet.sh --plain and --add and confirm the workspace binds still appear.
+done: Verified live: workspace keys switch and move windows with and without the plugin symlink; cheatsheet --plain/--add list the workspace binds.
 notes: depends on 100 and 152.
   Implemented: workspaces.lua is a section file (return function(ctx), ctx = mainMod + monitors); hyprland.lua calls load_section("workspaces", ...) after binds. Cheatsheet: BIND_SECTIONS=(binds workspaces). tests/configs.sh section list + tests/style.sh CONFIGS gained workspaces.lua. tests/ws-binds.sh rewritten to dofile workspaces.lua and call it with a stub ctx (all five cases kept). tests/binds.sh: work4 now expects ownership to pass from an empty binds.lua to workspaces.lua instead of falling back to hyprland.lua (hyprland.lua carries no binds anymore). Mutation check: require "plugins.nonexistent" -> ws-binds 3 FAIL (plugin cases); fallback count 12->6 -> ws-binds 3 FAIL (empty/malformed cases); restored from copy, diff clean, 12 passed. make lint green; ./tests/run.sh green (77 files, 1183 passed, 0 failed).
