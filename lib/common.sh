@@ -156,7 +156,7 @@ backup_path() {
 # place. One link is enough: everything below the new directory is real.
 detach_symlinked_parents() {
     local target="$1"
-    local rel rest path="$REAL_HOME" part
+    local rel rest path="$REAL_HOME" part resolved repo_root
     local -a parts=()
 
     [[ $target == "$REAL_HOME"/* ]] || return 0
@@ -165,10 +165,25 @@ detach_symlinked_parents() {
     rest="${rel%/*}"
     IFS=/ read -r -a parts <<<"$rest"
 
+    repo_root="$(cd -P -- "$DOTFILES_DIR" 2>/dev/null && pwd -P)" || repo_root=""
+
     for part in "${parts[@]}"; do
         [[ -n $part ]] || continue
         path="$path/$part"
         [[ -L $path ]] || continue
+
+        # Shared XDG locations are owned by the user and other applications;
+        # follow them instead of replacing the link with an empty directory.
+        case "$path" in
+            "$REAL_HOME/.config"|"$REAL_HOME/.local"|"$REAL_HOME/.local/share"|"$REAL_HOME/.local/bin")
+                resolved="$(readlink -f -- "$path" 2>/dev/null || true)"
+                if [[ -n $repo_root ]] &&
+                    [[ $resolved == "$repo_root" || $resolved == "$repo_root"/* ]]; then
+                    die "symlinked $path resolves into the repository ($resolved); refusing to write through it"
+                fi
+                continue
+                ;;
+        esac
 
         warn "replacing symlinked directory: $path"
         backup_path "$path"

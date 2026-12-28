@@ -128,5 +128,73 @@ else
     fail "cursor backup failure: rc=$rc theme=$(cat "$work/cursor-home/.local/share/icons/demo2/index.theme" 2>&1) out=$out"
 fi
 
+# --- protected XDG ancestors are followed, never detached -------------------
+follow_check() {
+    local rel="$1" target_rel="$2" home="$work/follow-home" ext="$work/follow-ext"
+    local path
+    rm -rf "$home" "$ext"
+    mkdir -p "$home" "$ext"
+    case "$rel" in
+        .config) mkdir -p "$home"; ln -s "$ext" "$home/.config" ;;
+        .local) ln -s "$ext" "$home/.local" ;;
+        .local/share) mkdir -p "$home/.local"; ln -s "$ext" "$home/.local/share" ;;
+        .local/bin) mkdir -p "$home/.local"; ln -s "$ext" "$home/.local/bin" ;;
+    esac
+    printf 'external\n' >"$ext/keep.conf"
+    path="$home/$rel/$target_rel"
+    out="$( ( export DOTFILES_DIR="$work/repo" REAL_HOME="$home" HOME="$home" \
+        BACKUP_DIR="$work/follow-backup" STATE_DIR="$work/follow-state" \
+        STATE_FILE="$work/follow-state/managed.tsv" DRY_RUN=0 ASSUME_YES=1 VERBOSE=0
+        # shellcheck source=/dev/null
+        source "$ROOT/lib/common.sh"
+        detach_symlinked_parents "$path" ) 2>&1 )"
+    rc=$?
+    if ((rc == 0)) && [[ -L $home/$rel ]] &&
+        [[ "$(readlink "$home/$rel")" == "$ext" ]] &&
+        [[ "$(cat "$ext/keep.conf")" == external ]]; then
+        pass "symlinked ~/$rel is followed, not detached"
+    else
+        fail "follow ~/$rel: rc=$rc link=$(ls -ld "$home/$rel" 2>&1) out=$out"
+    fi
+}
+follow_check .config keep.conf
+follow_check .local share/keep.conf
+follow_check .local/share keep.conf
+follow_check .local/bin keep.conf
+
+# --- a protected ancestor that resolves into the repo aborts -----------------
+abort_check() {
+    local rel="$1" target_rel="$2" home="$work/abort-home" repo="$work/repo"
+    local path
+    rm -rf "$home"
+    mkdir -p "$home"
+    rm -rf "$repo/.config" "$repo/.local"
+    case "$rel" in
+        .config) ln -s "$repo" "$home/.config" ;;
+        .local) ln -s "$repo" "$home/.local" ;;
+        .local/share) mkdir -p "$home/.local"; ln -s "$repo" "$home/.local/share" ;;
+        .local/bin) mkdir -p "$home/.local"; ln -s "$repo" "$home/.local/bin" ;;
+    esac
+    path="$home/$rel/$target_rel"
+    out="$( ( export DOTFILES_DIR="$repo" REAL_HOME="$home" HOME="$home" \
+        BACKUP_DIR="$work/abort-backup" STATE_DIR="$work/abort-state" \
+        STATE_FILE="$work/abort-state/managed.tsv" DRY_RUN=0 ASSUME_YES=1 VERBOSE=0
+        # shellcheck source=/dev/null
+        source "$ROOT/lib/common.sh"
+        detach_symlinked_parents "$path" ) 2>&1 )"
+    rc=$?
+    if ((rc != 0)) && grep -q 'resolves into the repository' <<<"$out" &&
+        [[ -L $home/$rel ]] && [[ "$(readlink "$home/$rel")" == "$repo" ]] &&
+        [[ ! -e $repo/$target_rel ]]; then
+        pass "symlinked ~/$rel resolving into the repo aborts"
+    else
+        fail "abort ~/$rel: rc=$rc link=$(ls -ld "$home/$rel" 2>&1) target=$(ls -ld "$repo/$target_rel" 2>&1) out=$out"
+    fi
+}
+abort_check .config keep.conf
+abort_check .local share/keep.conf
+abort_check .local/share keep.conf
+abort_check .local/bin keep.conf
+
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"
 ((FAIL == 0))
