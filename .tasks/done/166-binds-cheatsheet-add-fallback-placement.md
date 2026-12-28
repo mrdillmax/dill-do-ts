@@ -18,11 +18,12 @@ Notes: from the task 152 code review, 2026-12-18; the work4 fixture (empty
        binds.lua + the repo hyprland.lua) reproduces the placement.
 
 ---
-date: 2026-12-18
+date: 2026-12-28
 commit: `43c0ecb`
 files: `modules/binds-cheatsheet/.local/bin/binds-cheatsheet.sh tests/binds.sh`
 check: 1. Pick a free combo from 'binds-cheatsheet.sh --free-keys' (SUPER + SHIFT + list), then run 'binds-cheatsheet.sh --add "SHIFT + <key>" "notify-send binds-test"': the output must be ~/.config/hypr/binds.lua:<line>, and the hl.bind at that line must sit after the last existing bind at the same indentation, outside any loop.
   2. 'binds-cheatsheet.sh --delete "SUPER + SHIFT + <key>"' removes the bind and its Added-by comment again.
+done: Verified live: --add writes the bind after the last same-indent bind outside loops and --delete removes the bind and its comment.
 notes: from task 152 review 2026-12-18.
   Rule decided: --add never inserts into a loop body. Scan the target file with a line-based Lua block counter (openers do/if/function/repeat, closers end/until, -- comments stripped); when the last hl.bind sits inside a for/while/repeat block, move the anchor past the loop's closing end. Section-file ownership (work4 target) stays; the work4 case gains a placement assertion. The task body's 'falls back to hyprland.lua' predates 471526c: today the empty-binds.lua fallback targets workspaces.lua, whose last binds are loop-generated (lines 70-71) — same bug, same fix.
   Implemented: add_anchor_line() in binds-cheatsheet.sh scans the target with a Lua keyword stack (openers do/if/function/repeat, closers end/until; -- comments and quoted strings stripped) and moves the insertion anchor past the loop's closing end when the last hl.bind sits inside a loop; indent comes from the anchor line. work4 case now asserts placement (bind after the loop's closing end, function-body indent, only the function's end follows). Baseline: tests/binds.sh 46 passed / 0 failed; mutation check: replacing the loops==0 guard at the last-bind line with 'true' (old behaviour) turns the 3 new assertions red, restored file green again (diff + trailing newline verified). make check: lint ok, test ok, doctor ok; audit secrets FAIL is pre-existing in this sandbox (docs/agents/tool-docs/hypr-helpers.md:80, git-ignored) — reproduces with my changes stashed.
