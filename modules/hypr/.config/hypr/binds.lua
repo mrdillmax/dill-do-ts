@@ -21,6 +21,7 @@ return function(ctx)
     hl.bind(mainMod .. " + C", hl.dsp.exec_cmd(calc))
     hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal))
     hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
+    hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("dolphin"))
     hl.bind(mainMod .. " + SHIFT + Escape", hl.dsp.exec_cmd(procsmng))
 
     hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(dmenu))
