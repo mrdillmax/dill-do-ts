@@ -16,8 +16,8 @@ Sources, by trust order when they disagree:
   `modules/osd/.config/systemd/user/swayosd-server.service`,
   `lib/services.sh`, `lib/install.sh`, `lib/uninstall.sh`,
   `lib/system.sh`, `lib/dns.sh`, `lib/firewall.sh`,
-  `modules/control-center/.local/bin/dotfiles-control-center`,
-  `modules/waybar/.local/bin/waybar-units.sh`,
+  `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center`,
+  `modules/waybar/.local/bin/dill-do-ts/waybar-units.sh`,
   `modules/fish/.config/fish/config.fish`,
   `tests/services.sh`, `tests/unit-cleanup.sh`, `tests/audit-units.sh`.
 
@@ -112,7 +112,7 @@ reload, `start` does not. `[man systemd.unit(5), systemctl(1) reload
 - Specifiers: `%h` = home directory of the user running the service
   manager instance (the system manager resolves it to `/root`). The
   repo's `battery-alert.service` uses
-  `ExecStart=%h/.local/bin/battery-alert.sh daemon`.
+  `ExecStart=%h/.local/bin/dill-do-ts/battery-alert.sh daemon`.
   `[man systemd.unit(5) specifiers; repo battery-alert.service |
   262.2-1 | 2026-12-17]`
 
@@ -256,7 +256,7 @@ module's `module.conf` `SERVICES=()`; none sets `Type=` (→ simple).
 
 | Unit | Module | Key settings |
 |---|---|---|
-| `battery-alert.service` | battery | `ExecStart=%h/.local/bin/battery-alert.sh daemon`, `Restart=on-failure`, `WantedBy=default.target` |
+| `battery-alert.service` | battery | `ExecStart=%h/.local/bin/dill-do-ts/battery-alert.sh daemon`, `Restart=on-failure`, `WantedBy=default.target` |
 | `udiskie.service` | udisks | `ExecStart=/usr/bin/udiskie --automount --notify --tray`, `Restart=on-failure`, `WantedBy=default.target` |
 | `swayosd-server.service` | osd | `ExecStart=/usr/bin/swayosd-server`, `Restart=on-failure`, `RestartSec=3`, `After=`/`PartOf=`/`WantedBy=graphical-session.target`, `StartLimitIntervalSec=0` |
 
@@ -293,17 +293,17 @@ uwsm.md).
 - `service_set <unit> 0|1` → `systemctl --user enable/disable --now`;
   `service_toggle` uses `is-enabled` as the state (the enabled state
   *is* the state — no second file to drift).
-  `[repo dotfiles-control-center:969-995]`
+  `[repo dill-do-ts-control-center:969-995]`
 - `osd_toggle` flips both halves: the `ENABLED=0` bind-guard state
   file (`feature_flip osd`) and `swayosd-server.service`, then
-  `hyprctl reload`. `[repo dotfiles-control-center:1030-1047]`
+  `hyprctl reload`. `[repo dill-do-ts-control-center:1030-1047]`
 - Service rows render only when `unit_exists` (same
   `list-unit-files` check as the installer).
-  `[repo dotfiles-control-center:952-958]`
+  `[repo dill-do-ts-control-center:952-958]`
 
 ### Other systemctl/journalctl usage
 
-- Failed-unit indicator: `modules/waybar/.local/bin/waybar-units.sh`
+- Failed-unit indicator: `modules/waybar/.local/bin/dill-do-ts/waybar-units.sh`
   polls `systemctl --failed --no-legend --plain` and
   `systemctl --user --failed ...`, emits a waybar custom-module JSON
   row; waybar `on-click` posts the same list as a dunst notification
@@ -325,7 +325,7 @@ uwsm.md).
 - Journal maintenance: `sudo journalctl --vacuum-time=2d` in the fish
   autologin path (`modules/fish/.config/fish/config.fish:80`) and in
   the control-center pacman-cache cleanup command
-  (`dotfiles-control-center:2866`) — system journal, needs root.
+  (`dill-do-ts-control-center:2866`) — system journal, needs root.
 - Audit: `tests/audit-units.sh` verifies unit files of installed
   modules only (`systemd-analyze verify` with a stub); a unit whose
   ExecStart script belongs to a hardware-skipped module must not fail

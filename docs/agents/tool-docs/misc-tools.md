@@ -21,12 +21,12 @@ Sources, by trust order when they disagree:
 - **repo**: `lib/install.sh`, `lib/firewall.sh`, `lib/system.sh`,
   `lib/common.sh`, `lib/packages.sh`, `lib/kernel.sh`, `lib/cursor.sh`,
   `lib/monitors.sh`, `bootstrap.sh`,
-  `modules/ram-cache/.local/bin/ramcache`,
-  `modules/rofi/.local/bin/dunst-history.sh`,
-  `modules/lid/.local/bin/lid-handler.sh`,
-  `modules/monitor-profiles/.local/bin/monitor-profiles.sh`,
-  `modules/mouse-sensitivity/.local/bin/mouse-tune.sh`,
-  `modules/control-center/.local/bin/dotfiles-control-center`,
+  `modules/ram-cache/.local/bin/dill-do-ts/ramcache`,
+  `modules/rofi/.local/bin/dill-do-ts/dunst-history.sh`,
+  `modules/lid/.local/bin/dill-do-ts/lid-handler.sh`,
+  `modules/monitor-profiles/.local/bin/dill-do-ts/monitor-profiles.sh`,
+  `modules/mouse-sensitivity/.local/bin/dill-do-ts/mouse-tune.sh`,
+  `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center`,
   `modules/fish/.config/fish/config.fish`, psd.md (ramcache).
 
 Stamp format: `[version | date | source]`, see `INDEX.md`. Stamps name the
@@ -61,7 +61,7 @@ tool they belong to, e.g. `[jq man | 1.8.2-1 | 2026-12-17]`.
     over `monitors -j` / `select(.disabled == true)`;
   - `mouse-tune.sh:590-596`: `hyprctl devices -j | jq -e`/`-r` touchpad
     detection;
-  - `dotfiles-control-center:1161-1162`: `jq -r '.[].name'`;
+  - `dill-do-ts-control-center:1161-1162`: `jq -r '.[].name'`;
   - `dunst-history.sh:22-34`: guards with `command -v jq`, validates the
     `dunstctl history` JSON with `jq -e .`, then extracts with `jq -r`
     (the history structure is documented in dunst.md).
@@ -159,7 +159,7 @@ tool they belong to, e.g. `[jq man | 1.8.2-1 | 2026-12-17]`.
   a directory another package needs). Workaround per man: `.placeholder`
   file. `[stow man BUGS]`
 - Repo: `lib/install.sh` `stow_module_files` runs one stow per module:
-  `stow --no-folding "${ignore_args[@]}" -d "$DOTFILES_DIR/modules" -t
+  `stow --no-folding "${ignore_args[@]}" -d "$DILL_DO_TS_DIR/modules" -t
   "$REAL_HOME" "$name"`; dry-run never calls stow (the prepass output is
   the plan); real runs die without stow ("sudo pacman -S stow or
   re-run ./bootstrap.sh"). `bootstrap.sh` installs stow as a bootstrap

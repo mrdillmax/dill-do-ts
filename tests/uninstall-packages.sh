@@ -20,14 +20,14 @@ printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/pacman.log"\nexit 0\n' "$work" >"$
 printf '#!/bin/sh\nexec "$@"\n' >"$work/bin/sudo"
 chmod +x "$work/bin/pacman" "$work/bin/sudo"
 PATH="$work/bin:$PATH"
-DOTFILES_DIR="$work/repo"
+DILL_DO_TS_DIR="$work/repo"
 REAL_HOME="$work/home"
 STATE_DIR="$work/state"
 STATE_FILE="$STATE_DIR/managed.tsv"
 BACKUP_DIR="$work/backup"
 mkdir -p "$REAL_HOME" "$STATE_DIR" "$BACKUP_DIR"
 SUDO_BIN="$work/bin/sudo"
-export PATH DOTFILES_DIR REAL_HOME STATE_DIR STATE_FILE BACKUP_DIR SUDO_BIN
+export PATH DILL_DO_TS_DIR REAL_HOME STATE_DIR STATE_FILE BACKUP_DIR SUDO_BIN
 
 # shellcheck source=/dev/null
 source "$ROOT/lib/common.sh"

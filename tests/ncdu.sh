@@ -4,7 +4,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-WRAPPER="$ROOT/modules/apps/.local/bin/ncdu"
+WRAPPER="$ROOT/modules/apps/.local/bin/dill-do-ts/ncdu"
 TPL="$ROOT/modules/matugen/.config/matugen/templates/ncdu-palette.env"
 CONFIG="$ROOT/modules/apps/.config/ncdu/config"
 PASS=0

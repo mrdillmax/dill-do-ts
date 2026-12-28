@@ -1,9 +1,9 @@
 # Arch Linux install guide
 
 This guide takes you from a blank disk to the desktop this repository
-provides: first Arch Linux, then the dotfiles, installed through the
-installer's menu. It assumes a UEFI system with GRUB; the dotfiles themselves
-are bootloader-neutral.
+provides: first Arch Linux, then dill-do-ts, installed through the
+installer's menu. It assumes a UEFI system with GRUB; the dill-do-ts files are
+bootloader-neutral.
 
 For how the installer adapts to your machine (GPU and host profiles) and how to
 keep the system updated and recoverable, see [concepts.md](concepts.md).
@@ -53,8 +53,8 @@ sudo pacman -Syu --needed git base-devel
 Clone the repository and start the bootstrap script:
 
 ```bash
-git clone https://github.com/<user>/dotfiles ~/Projects/dotfiles
-cd ~/Projects/dotfiles
+git clone https://github.com/<user>/dill-do-ts ~/Projects/dill-do-ts
+cd ~/Projects/dill-do-ts
 ./bootstrap.sh
 ```
 
@@ -78,7 +78,7 @@ per-file confirmation.
    (270+ packages in 20 categories). Before this step, the setup enables the
    [multilib] repository if it isn't enabled yet; it holds the 32-bit packages
    that games and some apps need.
-2. **Configuration files** — link the dotfiles into your home directory and
+2. **Configuration files** — link dill-do-ts into your home directory and
    enable the user services they need.
 3. **System configuration** — system-wide files under /etc: DNS (Pi-hole +
    unbound), zram, services, firewall, and the GRUB/mkinitcpio boot files for
@@ -89,7 +89,7 @@ per-file confirmation.
    from level v2 up) and regenerate the initramfs and GRUB. Nothing is
    removed; the running kernel stays as a fallback.
 
-The installer backs up every file it replaces under `~/.dotfiles-backup/`
+The installer backs up every file it replaces under `~/.dill-do-ts-backup/`
 before it changes.
 
 ## 4. Start the desktop

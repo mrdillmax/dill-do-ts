@@ -81,7 +81,7 @@ for package in swayosd brightnessctl; do
 done
 
 nightlight="$ROOT/modules/nightlight"
-if [[ -x $nightlight/.local/bin/nightlight.sh ]] &&
+if [[ -x $nightlight/.local/bin/dill-do-ts/nightlight.sh ]] &&
     grep -qx 'OPTIONAL=1' "$nightlight/module.conf"; then
     pass "nightlight helper and optional marker are present"
 else
@@ -117,7 +117,7 @@ else
 fi
 
 recorder="$ROOT/modules/recorder"
-if [[ -x $recorder/.local/bin/record.sh ]] &&
+if [[ -x $recorder/.local/bin/dill-do-ts/record.sh ]] &&
     grep -qx 'OPTIONAL=1' "$recorder/module.conf"; then
     pass "recorder helper and optional marker are present"
 else

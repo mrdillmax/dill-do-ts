@@ -8,7 +8,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CC="$ROOT/modules/control-center/.local/bin/dotfiles-control-center"
+CC="$ROOT/modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center"
 PASS=0
 FAIL=0
 
@@ -73,12 +73,12 @@ ROFI
 printf '#!/bin/sh\nprintf "ethernet\\nloopback\\n"\n' >"$work/bin/nmcli"
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/notify"\n' "$work" >"$work/bin/notify-send"
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/notify"\n' "$work" >"$work/bin/dunstify"
-# The Update row must never reach the host's dotfiles-update-check.sh: a cold
+# The Update row must never reach the host's dill-do-ts-update-check.sh: a cold
 # cache there spawns a background GitHub check, and notify() prefers the host's
 # dunstify — a live notification during the test run. Answer from a stubbed
 # warm cache; the background refresh path is covered in tests/control-center.sh.
 # shellcheck disable=SC2016 # the stub expands $* and $1 at its own runtime
-printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/update-check.calls"\n[ "$1" = --cached ] && echo "up to date"\n' "$work" >"$work/bin/dotfiles-update-check.sh"
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/update-check.calls"\n[ "$1" = --cached ] && echo "up to date"\n' "$work" >"$work/bin/dill-do-ts-update-check.sh"
 chmod +x "$work/bin/"*
 PATH="$work/bin:$PATH"
 export PATH

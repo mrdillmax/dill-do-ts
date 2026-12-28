@@ -46,11 +46,11 @@ CONFIGS=(
     modules/matugen/.config/matugen/templates/fastfetch.jsonc
     modules/theming/.config/gtk-3.0/gtk.css
     modules/theming/.config/gtk-4.0/gtk.css.in
-    system/grub/99-dotfiles.cfg
-    system/mkinitcpio/99-dotfiles.conf
+    system/grub/99-dill-do-ts.cfg
+    system/mkinitcpio/99-dill-do-ts.conf
     system/unbound/pi-hole.conf
-    system/pihole/dotfiles-dnsmasq.conf
-    system/zram/99-dotfiles.conf
+    system/pihole/dill-do-ts-dnsmasq.conf
+    system/zram/99-dill-do-ts.conf
 )
 
 # --- generated module table -----------------------------------------------
@@ -174,7 +174,7 @@ done < <(git -C "$ROOT" ls-files --cached --others --exclude-standard -- '*.uk.m
 
 # --- script names ---------------------------------------------------------
 kebab='^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+)?$'
-for dir in "$ROOT"/modules/*/.local/bin/dotfiles "$ROOT/scripts"; do
+for dir in "$ROOT"/modules/*/.local/bin/dill-do-ts "$ROOT/scripts"; do
     [[ -d $dir ]] || continue
     while IFS= read -r file; do
         base="$(basename "$file")"

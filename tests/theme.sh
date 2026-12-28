@@ -9,7 +9,7 @@ FAIL=0
 pass() { PASS=$((PASS + 1)); printf 'PASS %s\n' "$*"; }
 fail() { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$*"; }
 
-export DOTFILES_DIR="$ROOT"
+export DILL_DO_TS_DIR="$ROOT"
 # shellcheck source=/dev/null
 source "$ROOT/lib/common.sh"
 # shellcheck source=/dev/null
@@ -18,7 +18,7 @@ source "$ROOT/lib/theme.sh"
 tmp_home="$(mktemp -d)"
 tmp_state="$(mktemp -d)"
 trap 'rm -rf "$tmp_home" "$tmp_state"' EXIT
-mkdir -p "$tmp_state/dotfiles"
+mkdir -p "$tmp_state/dill-do-ts"
 
 # --- F001: theme_source_index must honour XDG_STATE_HOME ---
 # Set XDG_STATE_HOME to a *different* path than REAL_HOME/.local/state.
@@ -26,7 +26,7 @@ mkdir -p "$tmp_state/dotfiles"
 # if it uses hardcoded REAL_HOME it reads nothing.
 export XDG_STATE_HOME="$tmp_state"
 export REAL_HOME="$tmp_home"
-printf 'source_index=2\n' >"$tmp_state/dotfiles/theme.conf"
+printf 'source_index=2\n' >"$tmp_state/dill-do-ts/theme.conf"
 
 result="$(theme_source_index)"
 if [[ $result == "2" ]]; then
@@ -38,8 +38,8 @@ fi
 # Without XDG_STATE_HOME, the fallback should still work via REAL_HOME.
 unset XDG_STATE_HOME
 # Write to the REAL_HOME fallback path.
-mkdir -p "$tmp_home/.local/state/dotfiles"
-printf 'source_index=3\n' >"$tmp_home/.local/state/dotfiles/theme.conf"
+mkdir -p "$tmp_home/.local/state/dill-do-ts"
+printf 'source_index=3\n' >"$tmp_home/.local/state/dill-do-ts/theme.conf"
 result="$(theme_source_index)"
 if [[ $result == "3" ]]; then
     pass "theme_source_index falls back to REAL_HOME/.local/state"
@@ -48,7 +48,7 @@ else
 fi
 
 # Invalid value should return nothing.
-printf 'source_index=9\n' >"$tmp_home/.local/state/dotfiles/theme.conf"
+printf 'source_index=9\n' >"$tmp_home/.local/state/dill-do-ts/theme.conf"
 result="$(theme_source_index)"
 if [[ -z $result ]]; then
     pass "rejects invalid source_index"
@@ -57,7 +57,7 @@ else
 fi
 
 # Missing file returns nothing.
-rm -f "$tmp_home/.local/state/dotfiles/theme.conf"
+rm -f "$tmp_home/.local/state/dill-do-ts/theme.conf"
 result="$(theme_source_index)"
 if [[ -z $result ]]; then
     pass "returns nothing when file is missing"
@@ -67,7 +67,7 @@ fi
 
 # --- theme_source_args passes valid index to matugen ---
 export XDG_STATE_HOME="$tmp_state"
-printf 'source_index=1\n' >"$tmp_state/dotfiles/theme.conf"
+printf 'source_index=1\n' >"$tmp_state/dill-do-ts/theme.conf"
 args="$(theme_source_args)"
 if [[ $args == *"--source-color-index"*"1"* ]]; then
     pass "theme_source_args includes --source-color-index 1"
@@ -76,7 +76,7 @@ else
 fi
 
 # No index -> prefer saturation (default "auto" path).
-rm -f "$tmp_state/dotfiles/theme.conf"
+rm -f "$tmp_state/dill-do-ts/theme.conf"
 args="$(theme_source_args)"
 if [[ $args == *"--prefer"*"saturation"* ]]; then
     pass "theme_source_args falls back to --prefer saturation"
@@ -87,8 +87,8 @@ fi
 # --- spicetify post_hook failure warning ------------------------------------
 spice_dir="$tmp_home/spicetify-bin"
 mkdir -p "$spice_dir"
-spice_script="$ROOT/modules/matugen/.local/bin/matugen-spicetify.sh"
-if grep -q "post_hook = '~/.local/bin/matugen-spicetify.sh'" \
+spice_script="$ROOT/modules/matugen/.local/bin/dill-do-ts/matugen-spicetify.sh"
+if grep -q "post_hook = '~/.local/bin/dill-do-ts/matugen-spicetify.sh'" \
     "$ROOT/modules/matugen/.config/matugen/config.toml.in"; then
     pass "matugen spotify post_hook uses the warning wrapper"
 else

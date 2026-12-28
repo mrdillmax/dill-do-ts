@@ -5,7 +5,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SCRIPT="$ROOT/modules/binds-cheatsheet/.local/bin/binds-cheatsheet.sh"
+SCRIPT="$ROOT/modules/binds-cheatsheet/.local/bin/dill-do-ts/binds-cheatsheet.sh"
 HYPR_SOURCE="$ROOT/modules/hypr/.config/hypr/hyprland.lua"
 BINDS_SOURCE="$ROOT/modules/hypr/.config/hypr/binds.lua"
 WORKSPACES_SOURCE="$ROOT/modules/hypr/.config/hypr/workspaces.lua"

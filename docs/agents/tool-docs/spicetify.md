@@ -67,7 +67,7 @@ Key set from `src/utils/config.go` at pinned tag 2.46.7:
   restarting Spotify ("Do not restart Spotify after running
   command(s)"). `[upstream spicetify.go | 2.46.7 | 2026-12-17]`
 - The matugen `spotify` template's post_hook runs
-  `~/.local/bin/matugen-spicetify.sh`, which calls `spicetify apply -n`
+  `~/.local/bin/dill-do-ts/matugen-spicetify.sh`, which calls `spicetify apply -n`
   to regenerate `color.ini` without killing a running Spotify. When
   `apply` fails (for example after Spotify was reinstalled or updated),
   the wrapper prints a warning telling the user to run

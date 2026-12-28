@@ -20,10 +20,10 @@ Sources, by trust order when they disagree:
 - **upstream readme**: hyprwm/hyprpolkitagent, hyprwm/hyprshutdown,
   coffebar/hyprland-per-window-layout, fetched 2026-12-18; kopia facts from
   `pacman -Qi/-Ql` + kopia.io docs.
-- **repo**: `modules/autostart/.local/bin/autostart.sh` (DEFAULTS +
-  migrate_entries), `modules/theme-menu/.local/bin/theme-menu.sh`,
-  `modules/rofi/.local/bin/powermenu.sh`,
-  `modules/control-center/.local/bin/dotfiles-control-center`,
+- **repo**: `modules/autostart/.local/bin/dill-do-ts/autostart.sh` (DEFAULTS +
+  migrate_entries), `modules/theme-menu/.local/bin/dill-do-ts/theme-menu.sh`,
+  `modules/rofi/.local/bin/dill-do-ts/powermenu.sh`,
+  `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center`,
   `modules/uwsm/env.common`, `lib/desktop.sh`,
   `modules/hypr/.config/hypr/hyprland.lua`, commit `5b8cf48`.
 
@@ -135,10 +135,10 @@ tool they belong to, e.g. `[awww help img | 0.12.1-1 | 2026-12-18]`.
   load it, while `command -v` still reported the broken binary as available.
   `[sandbox probe | 2026-12-17 | .tasks/unverified/149-invoked-cli-tools-reference.md]`
 - Control Center now runs
-  `modules/control-center/.local/bin/dotfiles-system-info` and renders its
+  `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-system-info` and renders its
   plain rows with `show_info`. The helper collects versions, CPU, GPU,
   memory and root-disk data, and marks each unavailable query separately.
-  `[repo dotfiles-system-info; repo dotfiles-control-center]`
+  `[repo dill-do-ts-system-info; repo dill-do-ts-control-center]`
 - To remove a host installation, run `sudo pacman -Rns hyprsysteminfo`.
   Repository changes do not uninstall packages already present on a machine.
 

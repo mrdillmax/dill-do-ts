@@ -31,11 +31,11 @@ Sources, by trust order when they disagree:
 - **repo**: `modules/matugen/.config/matugen/templates/dunstrc`,
   `modules/matugen/.config/matugen/config.toml.in`,
   `modules/dunst/module.conf`, `packages/catalog.tsv`,
-  `modules/autostart/.local/bin/autostart.sh`,
-  `modules/rofi/.local/bin/dunst-history.sh`,
+  `modules/autostart/.local/bin/dill-do-ts/autostart.sh`,
+  `modules/rofi/.local/bin/dill-do-ts/dunst-history.sh`,
   `modules/waybar/.config/waybar/config.jsonc`,
-  `modules/control-center/.local/bin/dotfiles-control-center`,
-  `modules/control-center/.local/bin/dotfiles-monitor-layout.sh`,
+  `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center`,
+  `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-monitor-layout.sh`,
   `modules/hypr/.config/hypr/hyprland.lua`,
   `scripts/audit.sh`, `lib/secrets.sh`, `tests/control-center.sh`.
 
@@ -530,7 +530,7 @@ object carries these keys; busctl wraps every value as
 `[source dbus.c NotificationListHistory | 1.13.2 | 2026-12-17;
 upstream contrib/notification-history.sh; repo dunst-history.sh]`
 
-Repo example (modules/rofi/.local/bin/dunst-history.sh):
+Repo example (modules/rofi/.local/bin/dill-do-ts/dunst-history.sh):
 
 ```sh
 dunstctl history | jq -r '
@@ -563,7 +563,7 @@ dunstctl history | jq -r '
   not set it (0). `[man dunst(5); repo templates/dunstrc]`
 - The repo toggles pause from waybar (`custom/dunst` on-click) and
   the control center, refreshing waybar with SIGRTMIN+8 afterwards.
-  `[repo waybar config.jsonc; dotfiles-control-center]`
+  `[repo waybar config.jsonc; dill-do-ts-control-center]`
 
 ## Wayland notes
 
@@ -626,14 +626,14 @@ dunstctl history | jq -r '
 | Caller | Command |
 |---|---|
 | `autostart.sh` `notify_msg` | `dunstify -a "Autostart"` |
-| `dotfiles-control-center` | `dunstify -a "Control Center"` |
-| `dotfiles-monitor-layout.sh` | `dunstify -a "Monitor layout"` |
+| `dill-do-ts-control-center` | `dunstify -a "Control Center"` |
+| `dill-do-ts-monitor-layout.sh` | `dunstify -a "Monitor layout"` |
 | `battery-alert.sh` | `notify-send -a "Battery"` (no dunstify branch); passes `-u critical` through for critical battery |
 | `greeter.sh` | `notify-send -a "Session lock"` |
 | `lock-screen.sh` | `notify-send -a "Lock screen"` (when no lock helper is installed) |
 | `nightlight.sh` | `notify-send -a "Night light"` |
 | `record.sh` | `notify-send -a "Recorder"` |
-| `waybar-update.sh` | `notify-send -a "dotfiles"` |
+| `waybar-update.sh` | `notify-send -a "dill-do-ts"` |
 | `monitor-profiles.sh` | `notify-send -a monitor-profiles -i video-display "Monitor profile"` |
 
 `[repo grep 2026-12-17]`
@@ -648,7 +648,7 @@ dunstctl history | jq -r '
   `notifications_label` (`is-paused` -> `set-paused false/true` +
   waybar refresh), matugen `post_hook` (`dunstctl reload`), rofi
   `dunst-history.sh`. `[repo waybar config.jsonc;
-  dotfiles-control-center; config.toml.in]`
+  dill-do-ts-control-center; config.toml.in]`
 - `dunst-history.sh` (bound to `mainMod + H`): `dunstctl history` ->
   `jq` over `.data[0][]` (`appname`/`summary`/`body`) -> rofi
   `-dmenu` -> `wl-copy`. Guards: missing dunstctl/jq, invalid JSON

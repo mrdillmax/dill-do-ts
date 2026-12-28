@@ -18,7 +18,7 @@ Sources, by trust order when they disagree:
   git package ships the script itself), read 2026-12-17.
 - **repo**: `modules/hypr/.config/hypr/hyprland.lua` (screenshot
   binds), `modules/hypr/module.conf` (PACKAGES),
-  `modules/recorder/.local/bin/record.sh` (slurp in region mode),
+  `modules/recorder/.local/bin/dill-do-ts/record.sh` (slurp in region mode),
   `tests/binds-broken.sh` (grimblast stub).
 
 Stamp format: `[version | date | source]`, see `INDEX.md`. Stamps name

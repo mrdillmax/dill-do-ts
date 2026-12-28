@@ -3,7 +3,7 @@
 #
 # Disables animations, blur, shadows, rounding, and opacity.
 # The values that were active before the first enable are captured with
-# `hyprctl getoption` and kept in ~/.local/state/dotfiles/gamemode.conf.
+# `hyprctl getoption` and kept in ~/.local/state/dill-do-ts/gamemode.conf.
 # Enabling again never overwrites them, so `off` always restores the real
 # pre-gamemode values.
 # The toggle decides against the live options, not just the state file
@@ -15,7 +15,7 @@
 set -uo pipefail
 
 REAL_HOME="${HOME:?HOME is not set}"
-STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dotfiles"
+STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dill-do-ts"
 STATE_FILE="$STATE_DIR/gamemode.conf"
 
 OPTIONS=(

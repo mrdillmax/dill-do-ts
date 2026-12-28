@@ -3,7 +3,7 @@
 Description=Battery warnings and power profile
 
 [Service]
-ExecStart=%h/.local/bin/battery-alert.sh daemon
+ExecStart=%h/.local/bin/dill-do-ts/battery-alert.sh daemon
 Restart=on-failure
 
 [Install]

@@ -7,7 +7,7 @@
 set -uo pipefail
 
 PERCENT="${IDLE_DIM_PERCENT:-15}"
-STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dill-do-ts"
 MARKER="$STATE_DIR/idle-dim"
 
 SELF_DIR="$(cd -- "${BASH_SOURCE[0]%/*}" && pwd)"
@@ -15,7 +15,7 @@ find_panel() {
     local candidate
     for candidate in \
         "$SELF_DIR/panel-brightness.sh" \
-         "$SELF_DIR/../../../hypr/.local/bin/panel-brightness.sh"; do
+         "$SELF_DIR/../../../../hypr/.local/bin/dill-do-ts/panel-brightness.sh"; do
         [[ -x $candidate ]] && { printf '%s' "$candidate"; return 0; }
     done
     candidate="$(command -v panel-brightness.sh 2>/dev/null)" && [[ -n $candidate ]] &&

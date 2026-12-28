@@ -4,8 +4,8 @@
 # Everything here is idempotent: the Pi-hole options are set through the
 # official CLI, adlists are inserted only when missing, and the unbound drop-in
 # is validated before it replaces a working file.
-[[ -n ${_DOTFILES_DNS_CONFIG:-} ]] && return 0
-_DOTFILES_DNS_CONFIG=1
+[[ -n ${_DILL_DO_TS_DNS_CONFIG:-} ]] && return 0
+_DILL_DO_TS_DNS_CONFIG=1
 
 # Use the installer's `run` when it exists (so --dry-run stays safe), otherwise
 # call the command directly so the helpers stay testable on their own.
@@ -90,7 +90,7 @@ dns_adlists_sync() {
     while IFS= read -r url; do
         [[ -z $url || $url == \#* ]] && continue
         url="${url//\'/\'\'}"
-        sql+="INSERT INTO adlist (address, enabled, comment) SELECT '$url', 1, 'dotfiles' WHERE NOT EXISTS (SELECT 1 FROM adlist WHERE address = '$url');"$'\n'
+        sql+="INSERT INTO adlist (address, enabled, comment) SELECT '$url', 1, 'dill-do-ts' WHERE NOT EXISTS (SELECT 1 FROM adlist WHERE address = '$url');"$'\n'
     done <"$file"
     [[ -n $sql ]] || return 0
     sql+='SELECT total_changes();'
@@ -162,7 +162,7 @@ dns_unbound_ensure_include() {
 
     tmp="$(mktemp)"
     {
-        printf '# Added by dotfiles: load the Pi-hole drop-ins.\n'
+        printf '# Added by dill-do-ts: load the Pi-hole drop-ins.\n'
         printf '%s\n' "$line"
         cat -- "$main"
     } >"$tmp"

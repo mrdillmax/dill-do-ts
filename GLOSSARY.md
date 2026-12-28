@@ -1,6 +1,6 @@
-# Dotfiles
+# Dill-do-ts
 
-Personal Arch Linux + Hyprland dotfiles; domain terms resolved here as they
+Personal Arch Linux + Hyprland dill-do-ts repository; domain terms resolved here as they
 come up (repo layout — task 185; HDD power — task 192 spec; idle on/off —
 task 196 spec; user overlay — task 210 spec; file override — task 215 spec;
 design system — task 222 spec).
@@ -18,7 +18,7 @@ One of the four timeout-driven actions the idle daemon takes as inactivity
 grows: dim, lock, screen-off, suspend. _Avoid_: idle step, listener
 
 **State-file marker**:
-A file under the dotfiles state directory whose presence alone carries state —
+A file under the dill-do-ts state directory whose presence alone carries state —
 here `idle-disabled`: present = idle disabled, absent = enabled. The unit gate
 and every reader consult the same file, so they cannot disagree.
 _Avoid_: flag file, toggle file

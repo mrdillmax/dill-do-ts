@@ -7,8 +7,8 @@
 # file, scripts/audit.sh, hooks/pre-commit and the sudoers drop-ins (their
 # syntax would match the patterns); secret_files lists the working-tree
 # scan's additional exclusions.
-[[ -n ${_DOTFILES_SECRETS:-} ]] && return 0
-_DOTFILES_SECRETS=1
+[[ -n ${_DILL_DO_TS_SECRETS:-} ]] && return 0
+_DILL_DO_TS_SECRETS=1
 
 # Patterns that should never appear in a committed file.
 SECRET_PATTERNS=(
@@ -29,7 +29,7 @@ SECRET_PATTERNS=(
 )
 
 secret_files() {
-    local root="${1:-$DOTFILES_DIR}"
+    local root="${1:-$DILL_DO_TS_DIR}"
 
     # Excluded: scanner infrastructure (lib/secrets.sh defines the patterns,
     # scripts/audit.sh and hooks/pre-commit consume them; the exclusion keeps
@@ -56,7 +56,7 @@ secret_files() {
 
 # Prints "file:line:match" for every suspicious line.
 scan_secrets() {
-    local root="${1:-$DOTFILES_DIR}"
+    local root="${1:-$DILL_DO_TS_DIR}"
     local file pattern found=0
 
     while IFS= read -r file; do
@@ -91,7 +91,7 @@ scan_secret_content() {
 
 # Files that must be excluded from the repository entirely.
 check_forbidden_paths() {
-    local root="${1:-$DOTFILES_DIR}"
+    local root="${1:-$DILL_DO_TS_DIR}"
     local rel found=0
 
     for rel in \
@@ -174,7 +174,7 @@ is_generated_output_path() {
 # Scan only the staged (index) content. Prints "file:line:match" and returns
 # nonzero when something matched, mirroring scan_secrets().
 scan_staged_secrets() {
-    local root="${1:-$DOTFILES_DIR}"
+    local root="${1:-$DILL_DO_TS_DIR}"
     local pattern out found=0
 
     for pattern in "${SECRET_PATTERNS[@]}"; do

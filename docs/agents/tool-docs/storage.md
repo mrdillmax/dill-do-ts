@@ -20,11 +20,11 @@ Sources, by trust order when they disagree:
   `raw.githubusercontent.com/Hummer12007/brightnessctl/master/brightnessctl.1`
   (header date 2024-11-18), fetched 2026-12-18.
 - **repo**: `modules/udisks/{module.conf,.config/systemd/user/udiskie.service}`,
-  `modules/hypr/.local/bin/{ddc-display.sh,panel-brightness.sh,brightness-adjust.sh}`,
+  `modules/hypr/.local/bin/dill-do-ts/{ddc-display.sh,panel-brightness.sh,brightness-adjust.sh}`,
   `lib/install.sh` (`ensure_i2c_group`), `modules/osd/.config/hypr/osd.lua`,
   `modules/waybar/.config/waybar/config.jsonc` + `waybar-brightness.sh`,
-  `modules/idle/.local/bin/idle-dim.sh`,
-  `modules/control-center/.local/bin/dotfiles-control-center` (Display page).
+  `modules/idle/.local/bin/dill-do-ts/idle-dim.sh`,
+  `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center` (Display page).
 
 Stamp format: `[version | date | source]`, see `INDEX.md`. Stamps name the
 tool they belong to, e.g. `[udiskie man | 2.8.2-1 | 2026-12-17]`.
@@ -184,7 +184,7 @@ tool they belong to, e.g. `[udiskie man | 2.8.2-1 | 2026-12-17]`.
   with `%`), sets with `set N%`, dims with `-s set N%` (save+set in one
   call), restores with `-r` **plus an explicit `set`** — the saved slot can
   be overwritten by other processes, so the script keeps its own marker
-  (`$XDG_STATE_HOME/dotfiles/panel-brightness-internal`).
+  (`$XDG_STATE_HOME/dill-do-ts/panel-brightness-internal`).
   `[repo panel-brightness.sh:24-32,59,73-98; upstream man -m/-s/-r]`
 - `modules/idle/module.conf` PACKAGES still lists brightnessctl (installed
   on laptops); on this host it is absent and every call site guards with
@@ -205,8 +205,8 @@ tool they belong to, e.g. `[udiskie man | 2.8.2-1 | 2026-12-17]`.
 - `-y` forces an immediate standby; `-C` reports the power mode: unknown,
   active/idle, standby or sleeping. `[hdparm man | 9.65-3 | 2026-12-23]`
 - Repo: task 193 ships `system/hdd-power/` — a udev rule hands every
-  rotational disk to `/usr/local/sbin/dotfiles-hdd-power`, which applies
-  `-B 254 -S <S>` from `/etc/dotfiles/hdd-power.conf` (per-disk records keyed
+  rotational disk to `/usr/local/sbin/dill-do-ts-hdd-power`, which applies
+  `-B 254 -S <S>` from `/etc/dill-do-ts/hdd-power.conf` (per-disk records keyed
   by `/dev/disk/by-id` plus a `default` record); sudo allows only the helper
   and the validation lives in the helper
   (`docs/adr/0001-hdd-power-privilege-boundary.md`).
@@ -219,7 +219,7 @@ tool they belong to, e.g. `[udiskie man | 2.8.2-1 | 2026-12-17]`.
   `ExecStart=/usr/bin/udiskie --automount --notify --tray`,
   `Restart=on-failure`, `WantedBy=default.target`. Control-center toggles
   it as "Automounting" via `service_toggle`
-  (`dotfiles-control-center:1110,1131`); `tests/optional-modules.sh` pins
+  (`dill-do-ts-control-center:1110,1131`); `tests/optional-modules.sh` pins
   the ExecStart flags.
 - **ddcutil**: `ddc-display.sh` wraps it for the whole desktop —
   `detect --brief` (one `Monitor:` line per display; the normal report
@@ -229,9 +229,9 @@ tool they belong to, e.g. `[udiskie man | 2.8.2-1 | 2026-12-17]`.
   raw scaling against the VCP max; enumerated codes stay raw. VCP codes in
   use: 10 brightness, 12 contrast, 18 colour preset, 60 input source, 62
   audio, 87 sharpness, 0x6C/0x6E/0x70 red/green/blue gain. Session cache
-  of the display table: `$XDG_RUNTIME_DIR/dotfiles-ddc.d/displays` (0700,
+  of the display table: `$XDG_RUNTIME_DIR/dill-do-ts-ddc.d/displays` (0700,
   owner-checked; `available --cached` never runs detection). Saved levels:
-  `$XDG_STATE_HOME/dotfiles/ddc-levels/<code>[-display]`.
+  `$XDG_STATE_HOME/dill-do-ts/ddc-levels/<code>[-display]`.
   `[repo ddc-display.sh:38-57,104-108,26-36]`
 - Callers of `ddc-display.sh`: `brightness-adjust.sh` → `panel-brightness.sh`
   chain (DDC backend), `osd.lua:18-19` binds XF86MonBrightnessUp/Down →
@@ -242,7 +242,7 @@ tool they belong to, e.g. `[udiskie man | 2.8.2-1 | 2026-12-17]`.
   `panel-brightness.sh dim/restore`, control-center Display page (per-target
   `ddc-values` cache, one background probe per render; row hidden on cold
   cache, warmed in background). `[repo osd.lua; waybar config.jsonc:109-116;
-  idle-dim.sh:17; dotfiles-control-center:2191-2206,2587-2599]`
+  idle-dim.sh:17; dill-do-ts-control-center:2191-2206,2587-2599]`
 - **brightnessctl**: only `panel-brightness.sh` (guarded) — see above.
 - **udisksctl**: none (manual use).
 - **hdparm**: only the task 193 chain above; no module script calls it.

@@ -93,7 +93,7 @@ chmod +x "$work/bin"/*
 export PATH="$work/bin:$PATH"
 export PACMAN_LOG="$work/pacman.log" SUDO_LOG="$work/sudo.log"
 export YAY_LOG="$work/yay.log" BOOT_LOG="$work/boot.log"
-export DOTFILES_DIR="$ROOT"
+export DILL_DO_TS_DIR="$ROOT"
 
 clear_logs() {
     : >"$PACMAN_LOG"
@@ -129,7 +129,7 @@ fi
 # Args: DRY_RUN [KERNEL_LEVEL_ARG].
 run_auto() {
     bash -c '
-        source "$DOTFILES_DIR/install.sh"
+        source "$DILL_DO_TS_DIR/install.sh"
         DRY_RUN="${1:-0}"
         KERNEL_LEVEL_ARG="${2:-}"
         detect_cpu_level() { printf "v3\n"; }

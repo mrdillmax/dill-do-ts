@@ -3,9 +3,9 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CC="$ROOT/modules/control-center/.local/bin/dotfiles-control-center"
-SYSINFO="$ROOT/modules/control-center/.local/bin/dotfiles-system-info"
-POWERMENU="$ROOT/modules/rofi/.local/bin/powermenu.sh"
+CC="$ROOT/modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center"
+SYSINFO="$ROOT/modules/control-center/.local/bin/dill-do-ts/dill-do-ts-system-info"
+POWERMENU="$ROOT/modules/rofi/.local/bin/dill-do-ts/powermenu.sh"
 PASS=0
 FAIL=0
 pass() { PASS=$((PASS + 1)); printf 'PASS %s\n' "$*"; }
@@ -110,7 +110,7 @@ MemAvailable:    524288 kB
 EOF
 full_output="$(
     PATH="$work/bin:$PATH" \
-    DOTFILES_SYSTEM_INFO_MEMINFO="$work/meminfo" \
+    DILL_DO_TS_SYSTEM_INFO_MEMINFO="$work/meminfo" \
     "$SYSINFO" 2>"$work/sysinfo.err"
 )"
 sysinfo_rc=$?
@@ -136,7 +136,7 @@ for tool in bash uname awk; do
 done
 minimal_output="$(
     PATH="$work/minimal" \
-    DOTFILES_SYSTEM_INFO_MEMINFO="$work/meminfo" \
+    DILL_DO_TS_SYSTEM_INFO_MEMINFO="$work/meminfo" \
     "$SYSINFO" 2>"$work/sysinfo-minimal.err"
 )"
 sysinfo_minimal_rc=$?
@@ -152,8 +152,8 @@ fi
 
 # The menu owns presentation only: it runs the helper, escapes its plain
 # rows for Pango and hands them to show_info.
-printf '#!/bin/sh\nprintf "CPU · A & B <C>\\n"\n' >"$work/bin/dotfiles-system-info"
-chmod +x "$work/bin/dotfiles-system-info"
+printf '#!/bin/sh\nprintf "CPU · A & B <C>\\n"\n' >"$work/bin/dill-do-ts-system-info"
+chmod +x "$work/bin/dill-do-ts-system-info"
 rm -f "$work/picked-docs" "$work/terminal.cmd" "$work/system-info-rows"
 (
     # shellcheck source=/dev/null

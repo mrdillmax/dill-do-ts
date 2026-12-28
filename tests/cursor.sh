@@ -31,9 +31,9 @@ chmod +x "$work/bin/hyprctl"
 cat >"$work/run-cursor.sh" <<'RUNNER'
 #!/usr/bin/env bash
 # shellcheck source=/dev/null
-source "$DOTFILES_DIR/lib/common.sh"
+source "$DILL_DO_TS_DIR/lib/common.sh"
 # shellcheck source=/dev/null
-source "$DOTFILES_DIR/lib/cursor.sh"
+source "$DILL_DO_TS_DIR/lib/cursor.sh"
 tui_confirm() { printf 'confirm|%s\n' "$*" >>"$FAKE_ROOT/tui.log"; return 0; }
 cursor_apply_live demo 24
 RUNNER
@@ -44,7 +44,7 @@ run_cursor() {
     env -i \
         PATH="$work/bin:/usr/bin:/bin" \
         HOME="$work/home" REAL_HOME="$work/home" \
-        DOTFILES_DIR="$ROOT" BACKUP_DIR="$work/backup" \
+        DILL_DO_TS_DIR="$ROOT" BACKUP_DIR="$work/backup" \
         STATE_DIR="$work/state" FAKE_ROOT="$work" \
         HYPRLAND_INSTANCE_SIGNATURE=test WAYLAND_DISPLAY=wayland-1 \
         DRY_RUN=0 ASSUME_YES=0 VERBOSE=0 \

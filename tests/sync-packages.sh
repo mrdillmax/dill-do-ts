@@ -13,9 +13,9 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/bin" "$work/scripts" "$work/packages" "$work/home"
 
-# sync.sh derives DOTFILES_DIR from its own path, so stage a minimal tree
+# sync.sh derives DILL_DO_TS_DIR from its own path, so stage a minimal tree
 # around a fixture catalog: the real lib files, a copied sync.sh, and the
-# fixture packages/catalog.tsv. DOTFILES_SYNC_HOME keeps the live home out
+# fixture packages/catalog.tsv. DILL_DO_TS_SYNC_HOME keeps the live home out
 # of the comparison.
 cp "$ROOT/scripts/sync.sh" "$work/scripts/sync.sh"
 ln -s "$ROOT/lib" "$work/lib"
@@ -39,7 +39,7 @@ out=""
 rc=0
 run_sync() {
     out="$(env HOST_NAME="$1" GPU_PROFILE="$2" \
-        DOTFILES_SYNC_HOME="$work/home" PATH="$work/bin:$PATH" \
+        DILL_DO_TS_SYNC_HOME="$work/home" PATH="$work/bin:$PATH" \
         bash "$work/scripts/sync.sh" packages 2>&1)"
     rc=$?
 }

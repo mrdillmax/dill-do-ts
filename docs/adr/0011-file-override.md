@@ -6,7 +6,7 @@ hosts/<host>/ files through stow symlinks or over live copies; ./install.sh
 clobbers the live copies and the dirty tree blocks git pull. ADR 0010's user
 overlay covers Hyprland options key by key only. Decided: a **File override**
 layer — a flat `overrides/` directory under the state directory
-(${XDG_STATE_HOME:-~/.local/state}/dotfiles) replaces whole hosts/<host>/
+(${XDG_STATE_HOME:-~/.local/state}/dill-do-ts) replaces whole hosts/<host>/
 files; every consumer resolves through one helper (`override_source`,
 `override_write`, `override_seed`, `override_publish`) at read time; writers
 seed then write (the original `override_edit NAME` path-returning helper was
@@ -49,6 +49,6 @@ publish is atomic and never writes through a stow symlink.
   adopted; hosts files are copy_file'd to live at install.
 - lib/dock.sh copies hosts/<host>/monitor-profiles.conf over the live file;
   mouse-tune.sh target_file() writes hosts/<host>/input.lua through the stow
-  symlink; dotfiles-monitor-layout.sh restore_previous writes the repo file.
+  symlink; dill-do-ts-monitor-layout.sh restore_previous writes the repo file.
 - External consultation verdict (relayed 2026-12-27): read-time resolver,
   flat layout, write redirection, migration rules.

@@ -21,9 +21,9 @@ Sources, by trust order when they disagree:
   `/usr/share/hypr/hyprlock.conf` sample and `/etc/pam.d/hyprlock`).
 - **repo**: `modules/matugen/.config/matugen/templates/hyprlock.conf`,
   `modules/matugen/.config/matugen/config.toml.in`,
-  `modules/hypr/.local/bin/lock-screen.sh`,
-  `modules/greeter/.local/bin/greeter.sh`,
-  `modules/autostart/.local/bin/autostart.sh`,
+  `modules/hypr/.local/bin/dill-do-ts/lock-screen.sh`,
+  `modules/greeter/.local/bin/dill-do-ts/greeter.sh`,
+  `modules/autostart/.local/bin/dill-do-ts/autostart.sh`,
   `modules/hypr/.config/hypr/hyprland.lua`.
 
 No man page: the Arch `hyprlock` package ships none (`man hyprlock`
@@ -323,7 +323,7 @@ Repo labels use `$TIME`, `$USER`, `$LAYOUT`, and
   the file with `{{image}}` wallpaper and `{{colors.*}}` palette values.
   `generate_theme_if_possible` runs at the end of the installer's module
   step after the default wallpaper is in place. `[repo; lib/theme.sh]`
-- `lock-screen.sh` (`modules/hypr/.local/bin/`) is the only caller
+- `lock-screen.sh` (`modules/hypr/.local/bin/dill-do-ts/`) is the only caller
   that matters: `lock` guards against a second locker
   (`pgrep -x hyprlock`), runs `hyprlock` (fallback `swaylock`, then
   `loginctl lock-session` only outside hypridle — the Lock signal
@@ -339,7 +339,7 @@ Repo labels use `$TIME`, `$USER`, `$LAYOUT`, and
   --from-idle`, `general:unlock_cmd = lock-screen.sh unlocked` (see
   `hypridle.md`). `[repo idle-tune.sh render_config]`
 - `greeter.sh` (optional module): runs plain `hyprlock` at session
-  start behind marker `$XDG_RUNTIME_DIR/dotfiles-greeter.lock`;
+  start behind marker `$XDG_RUNTIME_DIR/dill-do-ts-greeter.lock`;
   `autostart.sh run_entries` waits while the marker exists, so bars
   and apps stay down until unlock. A hyprlock failure notifies
   critical: the session is accessible without a password.

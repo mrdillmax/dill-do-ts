@@ -20,10 +20,10 @@ Sources, by trust order when they disagree:
   (`.hyprsunset.sock`), checked 2026-12-17.
 - **host**: `/usr/lib/systemd/user/hyprsunset.service` (ships with
   the package).
-- **repo**: `modules/nightlight/.local/bin/nightlight.sh`,
+- **repo**: `modules/nightlight/.local/bin/dill-do-ts/nightlight.sh`,
   `modules/nightlight/.config/hypr/nightlight.lua`,
   `modules/hypr/.config/hypr/hyprland.lua`,
-  `modules/control-center/.local/bin/dotfiles-control-center`,
+  `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center`,
   `modules/nightlight/module.conf`.
 
 No man page for hyprsunset itself (only hyprctl/Hyprland/hyprpicker
@@ -144,10 +144,10 @@ modules/nightlight/module.conf]`
 
 ## Repo usage
 
-`nightlight.sh` (`modules/nightlight/.local/bin/`) owns the daemon
+`nightlight.sh` (`modules/nightlight/.local/bin/dill-do-ts/`) owns the daemon
 and all state; hyprctl is the only control channel.
 
-- State file `~/.local/state/dotfiles/nightlight.conf` (0600):
+- State file `~/.local/state/dill-do-ts/nightlight.conf` (0600):
   `enabled` (0/1), `temperature` (default 4000, overridable via
   `NIGHT_TEMP`), `schedule` (`off`/`times`/`sun`), `on_time`/
   `off_time` (HH:MM, defaults 18:00/07:00), `latitude`/`longitude`
@@ -160,7 +160,7 @@ and all state; hyprctl is the only control channel.
   schedule / on-time / off-time / location / temperature), `tick`,
   `watch`. `[repo nightlight.sh --help]`
 - `on`/`apply`: start the daemon if needed — `setsid hyprsunset`
-  (nohup fallback), log `~/.local/state/dotfiles/hyprsunset.log`,
+  (nohup fallback), log `~/.local/state/dill-do-ts/hyprsunset.log`,
   wait up to ~1.5 s for the process — then
   `hyprctl hyprsunset temperature <N>`, retried up to 20 x 0.1 s
   (the socket appears a moment after the process; a too-early command
@@ -186,7 +186,7 @@ and all state; hyprctl is the only control channel.
 - Control Center: the night light page uses `nightlight.sh get
   enabled`, `toggle`, `get temperature`, `temp N`, `get schedule`,
   `get on-time`/`off-time`. `[repo
-  dotfiles-control-center nightlight_*]`
+  dill-do-ts-control-center nightlight_*]`
 - Package: `hyprsunset` is listed in `packages/catalog.tsv`
   (category Hyprland, role `pkg`, `default=no`); the module is
   `OPTIONAL=1`. `[repo catalog.tsv; module.conf]`

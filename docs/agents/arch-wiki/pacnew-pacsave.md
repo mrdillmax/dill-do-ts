@@ -30,7 +30,7 @@ fetched 2026-12-19 (rate limit); mechanism below comes from wiki/Pacman
 ## Repo touchpoints
 
 - The backup manifest skips `*.pacnew` and `*.pacsave` (together with
-  secrets and dotfiles-adjacent noise), so restore never resurrects them.
+  secrets and dill-do-ts-adjacent noise), so restore never resurrects them.
   [repo lib/secrets.sh (is_forbidden_path)]
 - `.gitignore` excludes `*.pacnew`, `*.pacsave` from the repo tree.
   [repo .gitignore (*.pacnew, *.pacsave)]

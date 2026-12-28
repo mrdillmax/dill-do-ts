@@ -15,7 +15,7 @@ fail() { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$*"; }
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/bin" "$work/home/.config/waybar" "$work/repo" \
-    "$work/state/dotfiles"
+    "$work/state/dill-do-ts"
 
 # Fixed clock and file times: the config changed 10 minutes before NOW.
 NOW=1900000000
@@ -48,7 +48,7 @@ printf 'repo content\n' >"$work/repo/file.conf"
 digest="$(sha256sum "$work/repo/file.conf" | cut -d' ' -f1)"
 install -m 0644 "$work/repo/file.conf" "$work/home/managed.conf"
 printf 'copy\t%s\t%s\t%s\t-\n' "$work/home/managed.conf" \
-    "$work/repo/file.conf" "$digest" >"$work/state/dotfiles/managed.tsv"
+    "$work/repo/file.conf" "$digest" >"$work/state/dill-do-ts/managed.tsv"
 
 run_doctor() {
     local elapsed="$1" tag="$2"

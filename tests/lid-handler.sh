@@ -9,7 +9,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-HELPER="$ROOT/modules/lid/.local/bin/lid-handler.sh"
+HELPER="$ROOT/modules/lid/.local/bin/dill-do-ts/lid-handler.sh"
 PASS=0
 FAIL=0
 pass() { PASS=$((PASS + 1)); printf 'PASS %s\n' "$*"; }
@@ -55,7 +55,7 @@ export HYPRLAND_INSTANCE_SIGNATURE="test-instance"
 export HYPRCTL_LOG="$work/calls"
 export SYSTEMCTL_LOG="$work/systemctl-calls"
 
-STATE_FILE="$XDG_STATE_HOME/dotfiles/lid.conf"
+STATE_FILE="$XDG_STATE_HOME/dill-do-ts/lid.conf"
 
 # Monitor fixtures in the real Hyprland 0.57.2 monitors -j shape (subset of
 # fields, real types: refreshRate and scale are floats, disabled a bool).

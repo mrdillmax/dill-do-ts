@@ -17,7 +17,7 @@ Sources, by trust order when they disagree:
   A wiki fact that matters must be re-checked against the installed man
   page or source.
 - **repo**: `modules/waybar/`,
-  `modules/autostart/.local/bin/autostart.sh`, `lib/theme.sh`,
+  `modules/autostart/.local/bin/dill-do-ts/autostart.sh`, `lib/theme.sh`,
   `lib/install.sh`, `modules/matugen/.config/matugen/config.toml.in`
   (what this repo actually configures).
 - **138**: verified facts from task 138 notes
@@ -44,7 +44,7 @@ Stamp format: `[version | date | source]`, see `INDEX.md`.
   `[man waybar(5)]`
 - Repo: the main bar starts via
   `uwsm app -- waybar -c ~/.config/waybar/config.jsonc -s ~/.config/waybar/style.css`
-  (`modules/autostart/.local/bin/autostart.sh`); the paths are passed
+  (`modules/autostart/.local/bin/dill-do-ts/autostart.sh`); the paths are passed
   explicitly so a leftover legacy `~/.config/waybar/config` can never win.
   `[repo]`
 - Repo reload paths: after matugen regenerates `colors.css` both
@@ -74,10 +74,10 @@ Stamp format: `[version | date | source]`, see `INDEX.md`.
   with `dunstctl set-paused toggle`, then `pkill -RTMIN+8 waybar`),
   `9` = `custom/update` (`waybar-update.sh --refresh`, run daily by
   `waybar-update-refresh.timer` or in the background once the cache is older
-  than the 6h refresh interval, recounts pacman + AUR + dotfiles into a cache
+  than the 6h refresh interval, recounts pacman + AUR + dill-do-ts into a cache
   and pings `pkill -RTMIN+9 waybar`; `--click` opens one kitty that pulls the
   repo, updates the system, recounts and waits for a key before closing).
-  `[repo config.jsonc; modules/waybar/.local/bin/waybar-update.sh]`
+  `[repo config.jsonc; modules/waybar/.local/bin/dill-do-ts/waybar-update.sh]`
 
 ## Config file layout (this repo)
 
@@ -331,7 +331,7 @@ Other per-bar facts:
   means a later, richer line overwrote it — emit the line carrying the
   most variables **first**. The exec script runs with
   `WAYBAR_OUTPUT_NAME` set to the bar's output. `[man]`
-- Repo helpers (`modules/waybar/.local/bin/`):
+- Repo helpers (`modules/waybar/.local/bin/dill-do-ts/`):
   - Event-driven, continuous, no `interval`: `waybar-battery.sh`
     (`udevadm monitor --subsystem-match=power_supply`),
     `waybar-brightness.sh` (udev backlight events),
@@ -345,7 +345,7 @@ Other per-bar facts:
     `dunstctl is-paused`), `custom/units` (`interval: 30`,
     `systemctl --failed` system+user), `custom/update` (`interval:
     21600`, `signal: 9`, cached GitHub check via
-    `dotfiles-update-check.sh`). `[repo]`
+    `dill-do-ts-update-check.sh`). `[repo]`
 
 ## Built-in modules used by the repo (verified keys)
 

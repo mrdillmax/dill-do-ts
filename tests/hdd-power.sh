@@ -4,7 +4,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-HELPER="$ROOT/system/hdd-power/bin/dotfiles-hdd-power"
+HELPER="$ROOT/system/hdd-power/bin/dill-do-ts-hdd-power"
 PASS=0
 FAIL=0
 
@@ -16,13 +16,13 @@ trap 'rm -rf "$work"' EXIT
 
 # Fake root tree: sda rotational with a by-id link, sdb not rotational.
 mkdir -p "$work/root/sys/block/sda/queue" "$work/root/sys/block/sdb/queue" \
-    "$work/root/dev/disk/by-id" "$work/root/etc/dotfiles" "$work/bin"
+    "$work/root/dev/disk/by-id" "$work/root/etc/dill-do-ts" "$work/bin"
 printf '1\n' >"$work/root/sys/block/sda/queue/rotational"
 printf '0\n' >"$work/root/sys/block/sdb/queue/rotational"
 : >"$work/root/dev/sda"
 : >"$work/root/dev/sdb"
 ln -s "$work/root/dev/sda" "$work/root/dev/disk/by-id/ata_TEST_123"
-cp "$ROOT/system/hdd-power/conf/hdd-power.conf" "$work/root/etc/dotfiles/hdd-power.conf"
+cp "$ROOT/system/hdd-power/conf/hdd-power.conf" "$work/root/etc/dill-do-ts/hdd-power.conf"
 
 # hdparm stub answering in the real tool's format: -C prints "<dev>: standby".
 cat >"$work/bin/hdparm" <<'STUB'
@@ -64,7 +64,7 @@ else
 fi
 : >"$log"
 
-printf 'default 1 242\nata_TEST_123 0 120\n' >"$work/root/etc/dotfiles/hdd-power.conf"
+printf 'default 1 242\nata_TEST_123 0 120\n' >"$work/root/etc/dill-do-ts/hdd-power.conf"
 helper apply all >"$work/out" 2>&1
 if [[ ! -s $log ]]; then
     pass "a disabled disk is skipped by apply all"
@@ -72,7 +72,7 @@ else
     fail "disabled disk reached hdparm: $(cat "$log")"
 fi
 
-printf 'default 1 240\n' >"$work/root/etc/dotfiles/hdd-power.conf"
+printf 'default 1 240\n' >"$work/root/etc/dill-do-ts/hdd-power.conf"
 helper apply all >"$work/out" 2>&1
 if grep -q -- "-B 254 -S 240 $work/root/dev/sda" "$log"; then
     pass "apply all follows the default record"
@@ -92,37 +92,37 @@ fi
 
 # --- set: atomic rewrite plus immediate apply --------------------------------
 out="$(helper set ata_TEST_123 1 240 2>&1)"
-if grep -q '^ata_TEST_123 1 240$' "$work/root/etc/dotfiles/hdd-power.conf" &&
-    grep -q '^default 1 240$' "$work/root/etc/dotfiles/hdd-power.conf" &&
+if grep -q '^ata_TEST_123 1 240$' "$work/root/etc/dill-do-ts/hdd-power.conf" &&
+    grep -q '^default 1 240$' "$work/root/etc/dill-do-ts/hdd-power.conf" &&
     grep -q -- "-B 254 -S 240 $work/root/dev/sda" "$log" &&
-    [[ $(stat -c %a "$work/root/etc/dotfiles/hdd-power.conf") == 644 ]]; then
+    [[ $(stat -c %a "$work/root/etc/dill-do-ts/hdd-power.conf") == 644 ]]; then
     pass "set rewrites the record atomically and applies it"
 else
-    fail "set check: conf=$(cat "$work/root/etc/dotfiles/hdd-power.conf") log=$(cat "$log")"
+    fail "set check: conf=$(cat "$work/root/etc/dill-do-ts/hdd-power.conf") log=$(cat "$log")"
 fi
 : >"$log"
 
 # --- set default: the global record ------------------------------------------
 # sda has no record of its own, so the new default applies to it at once.
-printf 'default 1 242\n' >"$work/root/etc/dotfiles/hdd-power.conf"
+printf 'default 1 242\n' >"$work/root/etc/dill-do-ts/hdd-power.conf"
 helper set default 1 240 >"$work/out" 2>&1
-if grep -q '^default 1 240$' "$work/root/etc/dotfiles/hdd-power.conf" &&
+if grep -q '^default 1 240$' "$work/root/etc/dill-do-ts/hdd-power.conf" &&
     grep -q -- "-B 254 -S 240 $work/root/dev/sda" "$log"; then
     pass "set default rewrites the record and applies it to disks without their own entry"
 else
-    fail "set default check: out=$(cat "$work/out") conf=$(cat "$work/root/etc/dotfiles/hdd-power.conf") log=$(cat "$log")"
+    fail "set default check: out=$(cat "$work/out") conf=$(cat "$work/root/etc/dill-do-ts/hdd-power.conf") log=$(cat "$log")"
 fi
 
 # A disk with its own record keeps it and stays untouched.
-printf 'default 1 242\nata_TEST_123 0 120\n' >"$work/root/etc/dotfiles/hdd-power.conf"
+printf 'default 1 242\nata_TEST_123 0 120\n' >"$work/root/etc/dill-do-ts/hdd-power.conf"
 : >"$log"
 helper set default 1 240 >"$work/out" 2>&1
-if grep -q '^default 1 240$' "$work/root/etc/dotfiles/hdd-power.conf" &&
-    grep -q '^ata_TEST_123 0 120$' "$work/root/etc/dotfiles/hdd-power.conf" &&
+if grep -q '^default 1 240$' "$work/root/etc/dill-do-ts/hdd-power.conf" &&
+    grep -q '^ata_TEST_123 0 120$' "$work/root/etc/dill-do-ts/hdd-power.conf" &&
     [[ ! -s $log ]]; then
     pass "set default leaves disks with their own record untouched"
 else
-    fail "set default own-record check: out=$(cat "$work/out") conf=$(cat "$work/root/etc/dotfiles/hdd-power.conf") log=$(cat "$log")"
+    fail "set default own-record check: out=$(cat "$work/out") conf=$(cat "$work/root/etc/dill-do-ts/hdd-power.conf") log=$(cat "$log")"
 fi
 
 # --- validation gates --------------------------------------------------------

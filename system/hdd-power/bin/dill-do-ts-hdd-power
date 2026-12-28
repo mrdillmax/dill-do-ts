@@ -8,7 +8,7 @@ set -euo pipefail
 # Test seam: one prefix for the sysfs, by-id and config roots (task 193).
 ROOT="${HDD_POWER_ROOT:-/}"
 ROOT="${ROOT%/}"
-CONF="$ROOT/etc/dotfiles/hdd-power.conf"
+CONF="$ROOT/etc/dill-do-ts/hdd-power.conf"
 BYID="$ROOT/dev/disk/by-id"
 SYS="$ROOT/sys/block"
 

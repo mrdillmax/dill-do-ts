@@ -9,8 +9,8 @@
 # bindable workspace keys (WS_KEY_POOL) are split automatically and the
 # fallback is recorded. Rendering writes ~/.config/hypr/monitors.lua and
 # monitors.conf.sh.
-[[ -n ${_DOTFILES_MONITORS:-} ]] && return 0
-_DOTFILES_MONITORS=1
+[[ -n ${_DILL_DO_TS_MONITORS:-} ]] && return 0
+_DILL_DO_TS_MONITORS=1
 
 # Bindable workspace keys shared by all monitors: 1-9, 0, minus, equal.
 # Auto-generated layouts distribute them across monitors: floor(12/N) slots
@@ -106,7 +106,7 @@ join_quoted() {
 }
 
 repo_host_conf() {
-    printf '%s/hosts/%s/monitors.conf.sh\n' "$DOTFILES_DIR" "$HOST_NAME"
+    printf '%s/hosts/%s/monitors.conf.sh\n' "$DILL_DO_TS_DIR" "$HOST_NAME"
 }
 
 # Winning source for rendering: a user override wins over hosts/<host>/.

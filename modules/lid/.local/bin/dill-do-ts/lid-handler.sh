@@ -4,7 +4,7 @@
 # closed: read `hyprctl monitors -j` immediately before acting.
 #   - another active monitor exists -> disable every eDP/LVDS/DSI output and
 #     remember its mode, position and scale in
-#     ~/.local/state/dotfiles/lid.conf
+#     ~/.local/state/dill-do-ts/lid.conf
 #   - no other active monitor         -> suspend through systemctl
 # open: always restore the internal panel from the saved state (or re-enable
 #   it with preferred/auto when there is no saved state).
@@ -13,7 +13,7 @@
 set -uo pipefail
 
 REAL_HOME="${HOME:?HOME is not set}"
-STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dotfiles"
+STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dill-do-ts"
 STATE_FILE="$STATE_DIR/lid.conf"
 DRY_RUN=0
 COMMAND=""
@@ -30,7 +30,7 @@ Usage: lid-handler.sh <closed|open|status> [--dry-run]
 Options:
   --dry-run   print the commands, change nothing (also skips suspend)
 
-State: ~/.local/state/dotfiles/lid.conf
+State: ~/.local/state/dill-do-ts/lid.conf
 EOF
 }
 

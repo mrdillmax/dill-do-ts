@@ -4,17 +4,17 @@
 # Exit code is nonzero when any FAIL is reported.
 set -uo pipefail
 
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export DOTFILES_DIR
+DILL_DO_TS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export DILL_DO_TS_DIR
 export DRY_RUN=1
 export ASSUME_YES=1
 
 # shellcheck source=lib/common.sh
-source "$DOTFILES_DIR/lib/common.sh"
+source "$DILL_DO_TS_DIR/lib/common.sh"
 # shellcheck source=lib/diag.sh
-source "$DOTFILES_DIR/lib/diag.sh"
+source "$DILL_DO_TS_DIR/lib/diag.sh"
 # shellcheck source=lib/dns.sh
-source "$DOTFILES_DIR/lib/dns.sh"
+source "$DILL_DO_TS_DIR/lib/dns.sh"
 
 JSON=0
 while (($#)); do

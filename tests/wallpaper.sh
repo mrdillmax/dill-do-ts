@@ -10,7 +10,7 @@ FAIL=0
 pass() { PASS=$((PASS + 1)); printf 'PASS %s\n' "$*"; }
 fail() { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$*"; }
 
-export DOTFILES_DIR="$ROOT"
+export DILL_DO_TS_DIR="$ROOT"
 # shellcheck source=/dev/null
 source "$ROOT/lib/common.sh"
 # shellcheck source=/dev/null
@@ -18,10 +18,10 @@ source "$ROOT/lib/wallpaper.sh"
 
 tmp_home="$(mktemp -d)"
 trap 'rm -rf "$tmp_home"' EXIT
-mkdir -p "$tmp_home/.local/state/dotfiles" "$tmp_home/.config/hypr"
+mkdir -p "$tmp_home/.local/state/dill-do-ts" "$tmp_home/.config/hypr"
 
 export XDG_STATE_HOME="$tmp_home/.local/state"
-printf 'wallpaper=/a/one.jpg\nmode=dark\n' >"$tmp_home/.local/state/dotfiles/theme.conf"
+printf 'wallpaper=/a/one.jpg\nmode=dark\n' >"$tmp_home/.local/state/dill-do-ts/theme.conf"
 printf '/b/two.jpg\n' >"$tmp_home/.config/hypr/wallpaper.path"
 export REAL_HOME="$tmp_home"
 
@@ -31,7 +31,7 @@ else
     fail "wrong current wallpaper: $(wallpaper_current_image)"
 fi
 
-rm -f "$tmp_home/.local/state/dotfiles/theme.conf"
+rm -f "$tmp_home/.local/state/dill-do-ts/theme.conf"
 export REAL_HOME="$tmp_home"
 if [[ $(wallpaper_current_image) == /b/two.jpg ]]; then
     pass "falls back to wallpaper.path"
@@ -39,7 +39,7 @@ else
     fail "fallback is wrong: $(wallpaper_current_image)"
 fi
 
-printf 'mode=dark\n' >"$tmp_home/.local/state/dotfiles/theme.conf"
+printf 'mode=dark\n' >"$tmp_home/.local/state/dill-do-ts/theme.conf"
 rm -f "$tmp_home/.config/hypr/wallpaper.path"
 export REAL_HOME="$tmp_home"
 if wallpaper_current_image >/dev/null; then
@@ -68,13 +68,13 @@ home="$(mktemp -d)"
 rm -rf "$home"; mkdir -p "$home/state" "$home/backup"
 saved_home="$REAL_HOME"
 REAL_HOME="$home"
-DOTFILES_DIR="$ROOT"
+DILL_DO_TS_DIR="$ROOT"
 STATE_FILE="$home/state/managed.tsv"
 BACKUP_DIR="$home/backup"
 DRY_RUN=0
-export DOTFILES_DIR STATE_FILE BACKUP_DIR DRY_RUN
+export DILL_DO_TS_DIR STATE_FILE BACKUP_DIR DRY_RUN
 install_default_wallpaper >/dev/null 2>&1
-dest="$home/.local/share/wallpapers/dotfiles/example.jpg"
+dest="$home/.local/share/wallpapers/dill-do-ts/example.jpg"
 state="$home/.config/hypr/wallpaper.path"
 if [[ -f $dest && $(<"$state") == "$dest" ]]; then
     pass "the example wallpaper is installed on a first run"

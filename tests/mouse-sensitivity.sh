@@ -9,7 +9,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TUNE="$ROOT/modules/mouse-sensitivity/.local/bin/mouse-tune.sh"
+TUNE="$ROOT/modules/mouse-sensitivity/.local/bin/dill-do-ts/mouse-tune.sh"
 PASS=0
 FAIL=0
 
@@ -89,7 +89,7 @@ set +e
 repo="$stub/repo"
 mkdir -p "$repo/hosts/laptop" "$repo/modules" "$stub/home/.config/hypr"
 HOME="$stub/home"
-export DOTFILES_DIR="$repo"
+export DILL_DO_TS_DIR="$repo"
 
 # Tuner state, normally initialised by the program's main section. The sourced
 # save_state and render_state read these globals; export follows the

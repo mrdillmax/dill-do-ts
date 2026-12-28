@@ -11,7 +11,7 @@ while [[ -L $SOURCE ]]; do
     SOURCE="$(readlink "$SOURCE")"
     [[ $SOURCE != /* ]] && SOURCE="$dir/$SOURCE"
 done
-DOTFILES_DIR="$(cd -P "$(dirname "$SOURCE")/.." && pwd)"
+DILL_DO_TS_DIR="$(cd -P "$(dirname "$SOURCE")/.." && pwd)"
 
 DRY_RUN=0
 FORCE=0
@@ -41,13 +41,13 @@ while (($#)); do
     shift
 done
 
-if ! git -C "$DOTFILES_DIR" rev-parse --git-dir >/dev/null 2>&1; then
-    printf 'not a git repository: %s\n' "$DOTFILES_DIR" >&2
+if ! git -C "$DILL_DO_TS_DIR" rev-parse --git-dir >/dev/null 2>&1; then
+    printf 'not a git repository: %s\n' "$DILL_DO_TS_DIR" >&2
     exit 1
 fi
 
-git_dir="$(git -C "$DOTFILES_DIR" rev-parse --absolute-git-dir)"
-configured_path="$(git -C "$DOTFILES_DIR" config --get core.hooksPath || true)"
+git_dir="$(git -C "$DILL_DO_TS_DIR" rev-parse --absolute-git-dir)"
+configured_path="$(git -C "$DILL_DO_TS_DIR" config --get core.hooksPath || true)"
 if [[ -n $configured_path ]]; then
     printf 'core.hooksPath is set to "%s".\n' "$configured_path" >&2
     printf 'Refusing to guess: unset it yourself or install the hook there manually.\n' >&2
@@ -55,7 +55,7 @@ if [[ -n $configured_path ]]; then
     exit 1
 fi
 
-source_hook="$DOTFILES_DIR/hooks/pre-commit"
+source_hook="$DILL_DO_TS_DIR/hooks/pre-commit"
 target="$git_dir/hooks/pre-commit"
 
 if [[ ! -f $source_hook ]]; then

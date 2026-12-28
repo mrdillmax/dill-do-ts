@@ -13,7 +13,7 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/repo/hosts/test" "$work/home" "$work/state" "$work/backup"
 printf 'MON_COUNT=0\n' >"$work/repo/hosts/test/monitors.conf.sh"
 
-export DOTFILES_DIR="$work/repo"
+export DILL_DO_TS_DIR="$work/repo"
 export REAL_HOME="$work/home"
 export STATE_FILE="$work/state/managed.tsv"
 export BACKUP_DIR="$work/backup"

@@ -25,20 +25,20 @@ mkdir -p "$HOME" "$XDG_CONFIG_HOME/hypr" "$work/tmp" "$work/bin"
 
 # Fixture repository with hosts/desktop bases under git so migration rules
 # can be exercised on tracked files.
-export DOTFILES_DIR="$work/repo"
-mkdir -p "$DOTFILES_DIR/hosts/desktop"
-git -C "$DOTFILES_DIR" init -q
-printf 'DOCK_LAYOUT=right\n' >"$DOTFILES_DIR/hosts/desktop/monitor-profiles.conf"
-printf 'MON_COUNT=1\nMON_NAME=(eDP-1)\n' >"$DOTFILES_DIR/hosts/desktop/monitors.conf.sh"
-printf 'input {\n}\n' >"$DOTFILES_DIR/hosts/desktop/input.lua"
-printf 'CURSOR_THEME="repo"\nCURSOR_SIZE=24\n' >"$DOTFILES_DIR/hosts/desktop/cursor.conf"
-git -C "$DOTFILES_DIR" add hosts
-git -C "$DOTFILES_DIR" -c user.email=test@example.invalid -c user.name=test commit -qm base
+export DILL_DO_TS_DIR="$work/repo"
+mkdir -p "$DILL_DO_TS_DIR/hosts/desktop"
+git -C "$DILL_DO_TS_DIR" init -q
+printf 'DOCK_LAYOUT=right\n' >"$DILL_DO_TS_DIR/hosts/desktop/monitor-profiles.conf"
+printf 'MON_COUNT=1\nMON_NAME=(eDP-1)\n' >"$DILL_DO_TS_DIR/hosts/desktop/monitors.conf.sh"
+printf 'input {\n}\n' >"$DILL_DO_TS_DIR/hosts/desktop/input.lua"
+printf 'CURSOR_THEME="repo"\nCURSOR_SIZE=24\n' >"$DILL_DO_TS_DIR/hosts/desktop/cursor.conf"
+git -C "$DILL_DO_TS_DIR" add hosts
+git -C "$DILL_DO_TS_DIR" -c user.email=test@example.invalid -c user.name=test commit -qm base
 
 REAL_HOME="$work/home"
-STATE_DIR="$XDG_STATE_HOME/dotfiles"
+STATE_DIR="$XDG_STATE_HOME/dill-do-ts"
 STATE_FILE="$STATE_DIR/managed.tsv"
-BACKUP_DIR="$HOME/.dotfiles-backup/run"
+BACKUP_DIR="$HOME/.dill-do-ts-backup/run"
 DRY_RUN=0
 ASSUME_YES=0
 VERBOSE=0
@@ -73,7 +73,7 @@ tui_confirm() {
 reset_state
 base="$(override_base monitor-profiles.conf)"
 src="$(override_source monitor-profiles.conf)"
-if [[ $src == "$base" && $src == "$DOTFILES_DIR/hosts/desktop/monitor-profiles.conf" ]]; then
+if [[ $src == "$base" && $src == "$DILL_DO_TS_DIR/hosts/desktop/monitor-profiles.conf" ]]; then
     pass "without an override the winning source is the hosts base"
 else
     fail "base resolution wrong: $src"
@@ -97,7 +97,7 @@ fi
 
 # --- seed-once, sidecar hash, empty input, drift ----------------------------------------
 reset_state
-base_digest="$(digest_of "$DOTFILES_DIR/hosts/desktop/input.lua")"
+base_digest="$(digest_of "$DILL_DO_TS_DIR/hosts/desktop/input.lua")"
 printf 'first\n' | override_write input.lua >/dev/null
 ov="$(override_path input.lua)"
 if [[ -f $ov && $(cat "$ov") == first && $(cat "$(override_hash_path input.lua)") == "$base_digest" ]]; then
@@ -117,14 +117,14 @@ if ((rc != 0)) && [[ $(cat "$ov") == second ]]; then
 else
     fail "empty input handling wrong (rc=$rc, content=$(cat "$ov"))"
 fi
-if override_seed input.lua "$DOTFILES_DIR/hosts/desktop/cursor.conf" >/dev/null 2>&1; then
+if override_seed input.lua "$DILL_DO_TS_DIR/hosts/desktop/cursor.conf" >/dev/null 2>&1; then
     fail "override_seed overwrote an existing override"
 elif [[ $(cat "$ov") == second ]]; then
     pass "override_seed refuses to overwrite an existing override"
 else
     fail "existing override changed"
 fi
-printf 'upstream tuned\n' >"$DOTFILES_DIR/hosts/desktop/input.lua"
+printf 'upstream tuned\n' >"$DILL_DO_TS_DIR/hosts/desktop/input.lua"
 out="$(override_report 2>&1)"
 if override_base_changed input.lua && [[ $out == *"shadows an upstream change"* ]]; then
     pass "upstream base drift is detected and warned by override_report"
@@ -133,23 +133,23 @@ else
 fi
 # Drift also fires when a base appears after a "-" seed.
 printf 'CURSOR_THEME="mine"\n' | override_write cursor.conf >/dev/null
-rm -f "$DOTFILES_DIR/hosts/desktop/cursor.conf"
+rm -f "$DILL_DO_TS_DIR/hosts/desktop/cursor.conf"
 printf 'CURSOR_THEME="mine"\n' | override_write cursor.conf >/dev/null
 hash_file="$(override_hash_path cursor.conf)"
 cat >"$hash_file" <<'EOF'
 -
 EOF
-printf 'CURSOR_THEME="appeared"\n' >"$DOTFILES_DIR/hosts/desktop/cursor.conf"
+printf 'CURSOR_THEME="appeared"\n' >"$DILL_DO_TS_DIR/hosts/desktop/cursor.conf"
 if override_base_changed cursor.conf; then
     pass "a base that appeared after a - seed counts as drift"
 else
     fail "appearing base was not treated as drift"
 fi
-git -C "$DOTFILES_DIR" checkout -q HEAD -- hosts/desktop/input.lua hosts/desktop/cursor.conf
+git -C "$DILL_DO_TS_DIR" checkout -q HEAD -- hosts/desktop/input.lua hosts/desktop/cursor.conf
 
 # --- publish replaces a stow symlink atomically and never writes the repo --------
 reset_state
-repo_target="$DOTFILES_DIR/modules-file"
+repo_target="$DILL_DO_TS_DIR/modules-file"
 printf 'repo original\n' >"$repo_target"
 ln -s "$repo_target" "$XDG_CONFIG_HOME/hypr/input.lua"
 printf 'override input\n' | override_write input.lua >/dev/null
@@ -167,7 +167,7 @@ else
     fail "published mode/temp wrong: mode=$(stat -c %a "$live")"
 fi
 DRY_RUN=1
-printf 'x\n' >"$DOTFILES_DIR/hosts/desktop/input.lua"
+printf 'x\n' >"$DILL_DO_TS_DIR/hosts/desktop/input.lua"
 out="$(override_publish input.lua 2>&1)"
 DRY_RUN=0
 if [[ $out == *"[dry-run] publish"* && $(cat "$live") == 'override input' ]]; then
@@ -175,7 +175,7 @@ if [[ $out == *"[dry-run] publish"* && $(cat "$live") == 'override input' ]]; th
 else
     fail "publish dry-run wrong: $out / $(cat "$live")"
 fi
-git -C "$DOTFILES_DIR" checkout -q HEAD -- hosts/desktop/input.lua
+git -C "$DILL_DO_TS_DIR" checkout -q HEAD -- hosts/desktop/input.lua
 
 # --- shadow check ---------------------------------------------------------------------
 reset_state
@@ -222,13 +222,13 @@ if override_shadow_check monitors.conf.sh >/dev/null 2>&1; then
 else
     fail "workspace_rule overlap missed"
 fi
-printf 'MON_COUNT=0\n' >"$DOTFILES_DIR/hosts/desktop/monitors.conf.sh"
+printf 'MON_COUNT=0\n' >"$DILL_DO_TS_DIR/hosts/desktop/monitors.conf.sh"
 if override_shadow_check monitors.conf.sh >/dev/null 2>&1; then
     pass "a monitors preset without MON_NAME falls back to any monitor rule"
 else
     fail "empty MON_NAME fallback missed"
 fi
-git -C "$DOTFILES_DIR" checkout -q HEAD -- hosts/desktop/monitors.conf.sh
+git -C "$DILL_DO_TS_DIR" checkout -q HEAD -- hosts/desktop/monitors.conf.sh
 cat >"$gui" <<'EOF'
 hl.env("HYPRCURSOR_THEME", "hyprcursor")
 EOF
@@ -252,7 +252,7 @@ fi
 # --- dock migration and publish -------------------------------------------------------
 reset_state
 live="$XDG_CONFIG_HOME/hypr/monitor-profiles.conf"
-base="$DOTFILES_DIR/hosts/desktop/monitor-profiles.conf"
+base="$DILL_DO_TS_DIR/hosts/desktop/monitor-profiles.conf"
 : >"$prompt_log"
 install_dock_conf >/dev/null
 if ! compgen -G "$(override_path monitor-profiles.conf)" >/dev/null \
@@ -336,7 +336,7 @@ if [[ ! -e $(override_path monitor-profiles.conf) && $(cat "$live") == 'DOCK_LAY
 else
     fail "dry-run dock install wrote state: $out"
 fi
-git -C "$DOTFILES_DIR" checkout -q HEAD -- hosts/desktop/monitor-profiles.conf
+git -C "$DILL_DO_TS_DIR" checkout -q HEAD -- hosts/desktop/monitor-profiles.conf
 
 # --- set-layout writes an override, repo stays clean, survives reinstall ----------------
 layout_home="$work/layout-home"
@@ -347,14 +347,14 @@ git_before="$(git -C "$ROOT" status --porcelain -- hosts)"
 env HOME="$layout_home" XDG_CONFIG_HOME="$layout_cfg" XDG_STATE_HOME="$layout_state" \
     XDG_DATA_HOME="$layout_home/.local/share" XDG_CACHE_HOME="$layout_home/.cache" \
     HOST_NAME=desktop \
-    bash "$ROOT/modules/monitor-profiles/.local/bin/monitor-profiles.sh" set-layout left \
+    bash "$ROOT/modules/monitor-profiles/.local/bin/dill-do-ts/monitor-profiles.sh" set-layout left \
     >"$work/set-layout.log" 2>&1; rc=$?
-layout_ov="$layout_state/dotfiles/overrides/monitor-profiles.conf"
+layout_ov="$layout_state/dill-do-ts/overrides/monitor-profiles.conf"
 layout_live="$layout_cfg/hypr/monitor-profiles.conf"
 layout_base="$ROOT/hosts/desktop/monitor-profiles.conf"
 if ((rc == 0)) && [[ -f $layout_ov && -f $layout_live && ! -L $layout_live ]] \
     && grep -qF 'DOCK_LAYOUT=left' "$layout_ov" && grep -qF 'DOCK_LAYOUT=left' "$layout_live" \
-    && [[ $(cat "$layout_state/dotfiles/overrides/monitor-profiles.conf.base-sha256") == "$(digest_of "$layout_base")" ]]; then
+    && [[ $(cat "$layout_state/dill-do-ts/overrides/monitor-profiles.conf.base-sha256") == "$(digest_of "$layout_base")" ]]; then
     pass "set-layout stores the choice as an override and publishes it to the live file"
 else
     fail "set-layout override wrong (rc=$rc): $(cat "$work/set-layout.log")"
@@ -364,9 +364,9 @@ if [[ $(git -C "$ROOT" status --porcelain -- hosts) == "$git_before" ]]; then
 else
     fail "set-layout dirtied the repository: $(git -C "$ROOT" status --porcelain -- hosts)"
 fi
-DOTFILES_DIR="$ROOT" REAL_HOME="$layout_home" XDG_CONFIG_HOME="$layout_cfg" \
-    XDG_STATE_HOME="$layout_state" STATE_FILE="$layout_state/dotfiles/managed.tsv" \
-    BACKUP_DIR="$layout_home/.dotfiles-backup/run" HOST_NAME=desktop DRY_RUN=0 \
+DILL_DO_TS_DIR="$ROOT" REAL_HOME="$layout_home" XDG_CONFIG_HOME="$layout_cfg" \
+    XDG_STATE_HOME="$layout_state" STATE_FILE="$layout_state/dill-do-ts/managed.tsv" \
+    BACKUP_DIR="$layout_home/.dill-do-ts-backup/run" HOST_NAME=desktop DRY_RUN=0 \
     install_dock_conf >/dev/null 2>&1
 if grep -qF 'DOCK_LAYOUT=left' "$layout_live"; then
     pass "the saved dock choice survives a repeated install pass"
@@ -380,7 +380,7 @@ mkdir -p "$layout_cfg2"
 env HOME="$layout_home" XDG_CONFIG_HOME="$layout_cfg2" XDG_STATE_HOME="$layout_state2" \
     XDG_DATA_HOME="$layout_home/.local/share" XDG_CACHE_HOME="$layout_home/.cache" \
     HOST_NAME=desktop \
-    bash "$ROOT/modules/monitor-profiles/.local/bin/monitor-profiles.sh" set-layout right --dry-run \
+    bash "$ROOT/modules/monitor-profiles/.local/bin/dill-do-ts/monitor-profiles.sh" set-layout right --dry-run \
     >"$work/set-layout-dry.log" 2>&1; rc=$?
 if ((rc == 0)) && [[ ! -e $layout_state2 && ! -e $layout_cfg2/hypr/monitor-profiles.conf ]] \
     && grep -qF '[dry-run]' "$work/set-layout-dry.log"; then
@@ -392,7 +392,7 @@ fi
 # --- uninstall behavior ---------------------------------------------------------------
 reset_state
 live="$XDG_CONFIG_HOME/hypr/monitor-profiles.conf"
-base="$DOTFILES_DIR/hosts/desktop/monitor-profiles.conf"
+base="$DILL_DO_TS_DIR/hosts/desktop/monitor-profiles.conf"
 mkdir -p "$(dirname "$live")"
 printf 'DOCK_LAYOUT=right\n' >"$live"
 base_digest="$(digest_of "$base")"
@@ -428,7 +428,7 @@ fi
 
 # --- migration rules: uncommitted hosts edit, no overwrite, untracked refused ------
 reset_state
-base="$DOTFILES_DIR/hosts/desktop/input.lua"
+base="$DILL_DO_TS_DIR/hosts/desktop/input.lua"
 printf 'dirty edit\n' >"$base"
 : >"$prompt_log"
 PROMPT_ANSWER=no override_migrate_host_file input.lua >/dev/null 2>&1
@@ -441,11 +441,11 @@ fi
 PROMPT_ANSWER=yes override_migrate_host_file input.lua >/dev/null 2>&1
 ov="$(override_path input.lua)"
 if [[ $(cat "$ov") == 'dirty edit' ]] \
-    && git -C "$DOTFILES_DIR" diff --quiet HEAD -- hosts/desktop/input.lua \
+    && git -C "$DILL_DO_TS_DIR" diff --quiet HEAD -- hosts/desktop/input.lua \
     && [[ $(cat "$(override_hash_path input.lua)") == "$(digest_of "$base")" ]]; then
     pass "accepted migration seeds the override, restores the repo file and hashes the restored base"
 else
-    fail "migration wrong: ov=$(cat "$ov" 2>/dev/null) dirty=$(git -C "$DOTFILES_DIR" status --porcelain -- hosts/desktop/input.lua) hash=$(cat "$(override_hash_path input.lua)" 2>/dev/null) base=$(digest_of "$base")"
+    fail "migration wrong: ov=$(cat "$ov" 2>/dev/null) dirty=$(git -C "$DILL_DO_TS_DIR" status --porcelain -- hosts/desktop/input.lua) hash=$(cat "$(override_hash_path input.lua)" 2>/dev/null) base=$(digest_of "$base")"
 fi
 printf 'another edit\n' >"$base"
 : >"$prompt_log"
@@ -455,17 +455,17 @@ if [[ $(cat "$ov") == 'dirty edit' ]] && [[ $(cat "$base") == 'another edit' ]] 
 else
     fail "existing override guard failed: ov=$(cat "$ov" 2>/dev/null) base=$(cat "$base") prompts=$(cat "$prompt_log")"
 fi
-git -C "$DOTFILES_DIR" checkout -q HEAD -- hosts/desktop/input.lua
-printf 'untracked\n' >"$DOTFILES_DIR/hosts/desktop/migrate-me.conf"
+git -C "$DILL_DO_TS_DIR" checkout -q HEAD -- hosts/desktop/input.lua
+printf 'untracked\n' >"$DILL_DO_TS_DIR/hosts/desktop/migrate-me.conf"
 out="$(override_migrate_host_file migrate-me.conf 2>&1)"; rc=$?
 if ((rc != 0)) && [[ ! -e $(override_path migrate-me.conf) ]] \
-    && [[ $(cat "$DOTFILES_DIR/hosts/desktop/migrate-me.conf") == untracked ]]; then
+    && [[ $(cat "$DILL_DO_TS_DIR/hosts/desktop/migrate-me.conf") == untracked ]]; then
     pass "an untracked file is refused by migration"
 else
     fail "untracked migration not refused (rc=$rc): $out"
 fi
-rm -f "$DOTFILES_DIR/hosts/desktop/migrate-me.conf"
-git -C "$DOTFILES_DIR" checkout -q HEAD -- hosts/desktop/input.lua
+rm -f "$DILL_DO_TS_DIR/hosts/desktop/migrate-me.conf"
+git -C "$DILL_DO_TS_DIR" checkout -q HEAD -- hosts/desktop/input.lua
 
 # --- install --dry-run lists the winning source and creates nothing -------------------
 dry="$work/dry"
@@ -480,12 +480,12 @@ if [[ $out == *"override source: monitor-profiles.conf <- $ROOT/hosts/desktop/mo
 else
     fail "dry-run listing wrong: $(grep 'override source' <<<"$out" | head -4)"
 fi
-mkdir -p "$dry/state2/dotfiles/overrides"
-printf 'DOCK_LAYOUT=ask\n' >"$dry/state2/dotfiles/overrides/monitor-profiles.conf"
+mkdir -p "$dry/state2/dill-do-ts/overrides"
+printf 'DOCK_LAYOUT=ask\n' >"$dry/state2/dill-do-ts/overrides/monitor-profiles.conf"
 printf '%s\n' "$(digest_of "$ROOT/hosts/desktop/monitor-profiles.conf")" \
-    >"$dry/state2/dotfiles/overrides/monitor-profiles.conf.base-sha256"
+    >"$dry/state2/dill-do-ts/overrides/monitor-profiles.conf.base-sha256"
 out="$(install_dry_run_exec "$dry" "$ROOT" "$dry/state2" HOST_NAME=desktop 2>&1)"
-if [[ $out == *"override source: monitor-profiles.conf <- $dry/state2/dotfiles/overrides/monitor-profiles.conf"* ]]; then
+if [[ $out == *"override source: monitor-profiles.conf <- $dry/state2/dill-do-ts/overrides/monitor-profiles.conf"* ]]; then
     pass "install --dry-run shows the override path as the winning source"
 else
     fail "dry-run override listing wrong: $(grep 'monitor-profiles.conf' <<<"$out" | head -2)"

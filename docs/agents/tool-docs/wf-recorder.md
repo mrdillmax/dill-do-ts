@@ -22,7 +22,7 @@ Sources, by trust order when they disagree:
   `diff` against upstream `v0.6.0/README.md` 2026-12-17: identical).
   Upstream: https://github.com/ammen99/wf-recorder (`pacman -Si`).
 - **repo**: `modules/recorder/module.conf`,
-  `modules/recorder/.local/bin/record.sh`,
+  `modules/recorder/.local/bin/dill-do-ts/record.sh`,
   `modules/recorder/.config/hypr/recorder.lua`, `tests/record.sh`.
 
 Stamp format: `[version | date | source]`, see `INDEX.md`.
@@ -113,13 +113,13 @@ record.sh]`
   slurp libpulse xdg-user-dirs)`, `SERVICES=()`, `REQUIRES=(hypr)`,
   `OPTIONAL=1`.
 - `record.sh start|stop|toggle|status`
-  (`modules/recorder/.local/bin/record.sh`) is the whole interface;
+  (`modules/recorder/.local/bin/dill-do-ts/record.sh`) is the whole interface;
   keybind `SUPER + ALT + R` → `record.sh toggle`
   (`modules/recorder/.config/hypr/recorder.lua`, skipped when
-  `~/.local/state/dotfiles/recorder.conf` contains `ENABLED=0`).
-- Settings file `~/.config/dotfiles/record.conf` (written by the
+  `~/.local/state/dill-do-ts/recorder.conf` contains `ENABLED=0`).
+- Settings file `~/.config/dill-do-ts/record.conf` (written by the
   control center `record_page`; the capture-mode enum is shared by
-  `record.sh`, `dotfiles-control-center` and `tests/record.sh`):
+  `record.sh`, `dill-do-ts-control-center` and `tests/record.sh`):
   `MODE` (region|monitor|window, default region), `AUDIO` (off|system|
   mic|both, default system), `FPS` (default 60), `NO_DMABUF` (default
   0), `OUTPUT` (output directory, `~` expanded; default
@@ -143,7 +143,7 @@ record.sh]`
     sink's monitor source), bare `-a` when pactl/sink missing.
   - **mic**: `pactl get-default-source` → `-a<source>`.
   - **both**: wf-recorder accepts only one audio device, so the
-    script loads `module-null-sink` (`dotfiles-rec-combo`) plus two
+    script loads `module-null-sink` (`dill-do-ts-rec-combo`) plus two
     `module-loopback`s (sink monitor + mic → combo) and records
     `-a<combo>.monitor`; null-sink discards audio, so there is no
     feedback. Created module IDs are stored in the combo state file
@@ -159,7 +159,7 @@ record.sh]`
   the VAAPI alternative `-c h264_vaapi -d /dev/dri/renderD128 -p
   color_range=full`. `[repo record.sh recorder_args comment]`
 - Output file: `<dir>/rec-YYYYMMDD-HHMMSS.mp4` (timestamp avoids the
-  overwrite prompt). State lives in `$XDG_RUNTIME_DIR/dotfiles-record.d`
+  overwrite prompt). State lives in `$XDG_RUNTIME_DIR/dill-do-ts-record.d`
   (0700, refused when foreign): `pid` (pid + file, two lines), `log`
   (wf-recorder stdout+stderr; one fresh log per recording, command
   line appended per attempt), `combo` (module IDs).

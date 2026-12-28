@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # File override layer (ADR 0011, task 215 spec).
 #
-# A flat overrides/ directory under the dotfiles state directory holds
+# A flat overrides/ directory under the dill-do-ts state directory holds
 # whole-file user overrides for repo-owned host files. Every consumer asks
 # override_source NAME for the winning path; every writer saves through
 # override_write NAME; install publishes through the same resolver. An
@@ -28,8 +28,8 @@
 # overrides/<NAME>.base-sha256 (sha256 of the hosts base at seed time, or
 # "-" when the base did not exist). The sidecar is written before the
 # override so a crash never leaves an override without a base hash.
-[[ -n ${_DOTFILES_OVERRIDE:-} ]] && return 0
-_DOTFILES_OVERRIDE=1
+[[ -n ${_DILL_DO_TS_OVERRIDE:-} ]] && return 0
+_DILL_DO_TS_OVERRIDE=1
 
 _override_warn() {
     if declare -F warn >/dev/null 2>&1; then
@@ -56,7 +56,7 @@ _override_sha() {
 # State root: computed from XDG_STATE_HOME directly, not from STATE_DIR
 # (monitor-profiles.sh uses STATE_DIR for its own subdirectory).
 override_state_root() {
-    printf '%s/dotfiles' "${XDG_STATE_HOME:-${REAL_HOME:-$HOME}/.local/state}"
+    printf '%s/dill-do-ts' "${XDG_STATE_HOME:-${REAL_HOME:-$HOME}/.local/state}"
 }
 
 override_dir() {
@@ -79,9 +79,9 @@ override_host() {
         return 0
     fi
     if ! declare -F detect_host_type >/dev/null 2>&1 \
-        && [[ -r ${DOTFILES_DIR:-}/lib/monitors.sh ]]; then
+        && [[ -r ${DILL_DO_TS_DIR:-}/lib/monitors.sh ]]; then
         # shellcheck source=/dev/null
-        source "$DOTFILES_DIR/lib/monitors.sh"
+        source "$DILL_DO_TS_DIR/lib/monitors.sh"
     fi
     if declare -F detect_host_type >/dev/null 2>&1; then
         detect_host_type
@@ -93,11 +93,11 @@ override_host() {
 override_base() {
     local name="$1"
 
-    if [[ -z ${DOTFILES_DIR:-} ]]; then
-        _override_warn "override: DOTFILES_DIR is not set"
+    if [[ -z ${DILL_DO_TS_DIR:-} ]]; then
+        _override_warn "override: DILL_DO_TS_DIR is not set"
         return 1
     fi
-    printf '%s/hosts/%s/%s\n' "$DOTFILES_DIR" "$(override_host)" "$name"
+    printf '%s/hosts/%s/%s\n' "$DILL_DO_TS_DIR" "$(override_host)" "$name"
 }
 
 # Print the winning source: the override when present, else the hosts base.
@@ -304,21 +304,21 @@ override_report() {
 override_migrate_host_file() {
     local name="$1" base rel host dir tmp_content hash
 
-    [[ -n ${DOTFILES_DIR:-} ]] || { _override_warn "override: DOTFILES_DIR is not set"; return 1; }
+    [[ -n ${DILL_DO_TS_DIR:-} ]] || { _override_warn "override: DILL_DO_TS_DIR is not set"; return 1; }
     if [[ -f $(override_path "$name") ]]; then
         return 0
     fi
     host="$(override_host)"
     base="$(override_base "$name")" || return 1
     rel="hosts/$host/$name"
-    if ! git -C "$DOTFILES_DIR" ls-files --error-unmatch -- "$rel" >/dev/null 2>&1; then
+    if ! git -C "$DILL_DO_TS_DIR" ls-files --error-unmatch -- "$rel" >/dev/null 2>&1; then
         _override_warn "override: $rel is not tracked by git; refusing to migrate"
         return 1
     fi
-    if git -C "$DOTFILES_DIR" diff --quiet HEAD -- "$rel"; then
+    if git -C "$DILL_DO_TS_DIR" diff --quiet HEAD -- "$rel"; then
         return 0
     fi
-    git -C "$DOTFILES_DIR" diff HEAD -- "$rel" || true
+    git -C "$DILL_DO_TS_DIR" diff HEAD -- "$rel" || true
     if (( ${DRY_RUN:-0} )); then
         _override_log "[dry-run] would migrate uncommitted changes of $rel to override $name"
         return 0
@@ -346,7 +346,7 @@ override_migrate_host_file() {
         return 1
     fi
     chmod 0644 -- "$tmp_content"
-    if ! git -C "$DOTFILES_DIR" checkout HEAD -- "$rel"; then
+    if ! git -C "$DILL_DO_TS_DIR" checkout HEAD -- "$rel"; then
         rm -f -- "$tmp_content"
         return 1
     fi

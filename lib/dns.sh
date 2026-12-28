@@ -8,8 +8,8 @@
 # dns_collect prints one "LEVEL<TAB>AREA<TAB>MESSAGE" line per check.
 # dns_chain_ok returns 0 only when no FAIL was reported (fail closed: an
 # unverifiable chain is treated as unhealthy).
-[[ -n ${_DOTFILES_DNS:-} ]] && return 0
-_DOTFILES_DNS=1
+[[ -n ${_DILL_DO_TS_DNS:-} ]] && return 0
+_DILL_DO_TS_DNS=1
 
 DNS_RESOLV_CONF="${DNS_RESOLV_CONF:-/etc/resolv.conf}"
 DNS_PIHOLE_SERVER="${DNS_PIHOLE_SERVER:-127.0.0.1}"
@@ -139,7 +139,7 @@ DNS safety net:
 
   Or restore the backup made before this installation:
 
-    sudo cp -a /etc/resolv.conf.before-dotfiles /etc/resolv.conf
+    sudo cp -a /etc/resolv.conf.before-dill-do-ts /etc/resolv.conf
 
   Then fix the chain and re-run the DNS entry in the installer menu.
 EOF

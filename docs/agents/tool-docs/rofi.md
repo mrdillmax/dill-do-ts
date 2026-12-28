@@ -22,9 +22,9 @@ Sources, by trust order when they disagree:
 - **repo**: `modules/rofi/` (config.rasi, launcher.rasi, powermenu.rasi,
   powermenu.sh, clipboard-menu.sh, dunst-history.sh),
   `modules/control-center/` (control-center.rasi,
-  dotfiles-control-center), callers (`hyprland.lua`, `autostart.sh`,
+  dill-do-ts-control-center), callers (`hyprland.lua`, `autostart.sh`,
   `binds-cheatsheet.sh`, `record.sh`,
-  `dotfiles-monitor-layout.sh`), `modules/matugen/.config/matugen/templates/rofi.rasi`,
+  `dill-do-ts-monitor-layout.sh`), `modules/matugen/.config/matugen/templates/rofi.rasi`,
   `tests/control-center-rofi.sh`, `tests/binds.sh`.
 - **139**: headless checks run for task 139
   (`.tasks/unverified/139-rofi-reference.md`), 2026-12-17.
@@ -341,11 +341,11 @@ Callers and their rofi invocations `[repo | 2026-12-17]`:
 | `clipboard-menu.sh` | `cliphist list \| rofi -theme launcher.rasi -dmenu -i -p "" -no-fixed-num-lines -theme-str 'entry { placeholder: "Clipboard"; }'`; missing cliphist/wl-copy → `rofi -theme ... -e "..."` |
 | `dunst-history.sh` | `dunstctl history \| jq` → `rofi -dmenu -i -p "" -no-fixed-num-lines` (theme arg only when `launcher.rasi` is readable); errors via `-e` with stdout fallback |
 | `autostart.sh` | `ask_line`/`choose_line`: rofi (theme `launcher.rasi`, `-theme-str` placeholder; `ask_line` adds `-l 0`) → gum → whiptail → dialog fallback chain; guarded by `command -v rofi` and `WAYLAND_DISPLAY`/`DISPLAY` |
-| `dotfiles-control-center` | `rofi_pick`: width computed from the longest row (`max*9+140`, clamped 440–760px; 640 with icons), `-dmenu -i -p "" -no-custom -no-fixed-num-lines`, `-theme-str` sets window width, disables `prompt`, sets `entry` placeholder and `listview` lines; `rofi_index` adds `-markup-rows -format i` (returns the row index); `rofi_loading_start` shows a background placeholder while a scan runs; theme `control-center.rasi` when readable |
-| `dotfiles-monitor-layout.sh` | best-effort keep-question via rofi with `control-center.rasi` when readable |
+| `dill-do-ts-control-center` | `rofi_pick`: width computed from the longest row (`max*9+140`, clamped 440–760px; 640 with icons), `-dmenu -i -p "" -no-custom -no-fixed-num-lines`, `-theme-str` sets window width, disables `prompt`, sets `entry` placeholder and `listview` lines; `rofi_index` adds `-markup-rows -format i` (returns the row index); `rofi_loading_start` shows a background placeholder while a scan runs; theme `control-center.rasi` when readable |
+| `dill-do-ts-monitor-layout.sh` | best-effort keep-question via rofi with `control-center.rasi` when readable |
 | `record.sh` | monitor picker `rofi -dmenu -i -p "Monitor" -no-fixed-num-lines -format i` |
 | `binds-cheatsheet.sh` | `--rofi` table menu, `--rofi-edit` (prints `<config>:<line>`), `--rofi-delete` (pick, confirm, delete); theme `launcher.rasi` |
-| `control-center.lua.in` | binds `dotfiles-control-center` — the control center itself is a rofi dmenu app |
+| `control-center.lua.in` | binds `dill-do-ts-control-center` — the control center itself is a rofi dmenu app |
 
 Repo flag patterns `[repo]`:
 
@@ -356,7 +356,7 @@ Repo flag patterns `[repo]`:
   `listview { fixed-height: true; lines: 14; }` for long lists).
 - `-i` (case-insensitive) on picker menus.
 - `-theme` with an explicit path, guarded by a readability check in
-  `dunst-history.sh` and `dotfiles-control-center`.
+  `dunst-history.sh` and `dill-do-ts-control-center`.
 - Cancel handling: `|| exit 0` / `|| return 1` relying on dmenu exit
   code 1.
 - Emoji picking is a separate tool: `rofimoji --action type` bound to

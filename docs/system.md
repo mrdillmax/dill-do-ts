@@ -18,7 +18,7 @@ The menu offers the whole list (**Everything**) or a single component. Then:
   hybrid profiles only). The services component separately shows its daemon
   checklist.
 - The installer backs up every replaced file under
-  `~/.dotfiles-backup/<timestamp>/` and journals it in that snapshot's
+  `~/.dill-do-ts-backup/<timestamp>/` and journals it in that snapshot's
   manifest, so **Maintenance** → **Restore** can put it back. Restoring from
   the menu asks for a separate confirmation and uses sudo to restore only the
   `/etc` and `/usr/local` rows; home rows are restored as your desktop user.
@@ -78,7 +78,7 @@ rule that hands every rotational disk to a root helper, the helper itself, a
 sudoers entry that lets your user run it without a password, and the config
 it reads.
 
-- The config is `/etc/dotfiles/hdd-power.conf`: one line per disk
+- The config is `/etc/dill-do-ts/hdd-power.conf`: one line per disk
   (`<by-id name> <enabled 0|1> <spindown timer 0..251>`) plus a `default`
   record for disks without their own line. The shipped default is timer
   242, which is 60 minutes.
@@ -95,7 +95,7 @@ it reads.
 
 HyprMod (`hyprmod`) is a GTK settings app for Hyprland. Its changes live in a
 user overlay file, `~/.config/hypr/hyprland-gui.lua`, outside the repository.
-The overlay loads after every dotfiles base file, so a setting changed in
+The overlay loads after every dill-do-ts base file, so a setting changed in
 HyprMod wins over the repo config and survives `./install.sh` and `git pull`.
 HyprMod saves only the keys you change, so options you never touched keep
 following the repo. The control center opens HyprMod and keeps only read-only
@@ -104,7 +104,7 @@ across the base config and the overlay).
 
 Precedence, lowest to highest:
 
-1. dotfiles base: the module config files linked into `~/.config`
+1. dill-do-ts base: the module config files linked into `~/.config`
 2. user overlay: `~/.config/hypr/hyprland-gui.lua`
 3. runtime scripts and event callbacks
 
@@ -151,7 +151,7 @@ Check what you installed:
 ```bash
 systemctl status irqbalance ananicy-cpp   # the services you enabled
 sudo ufw status verbose                   # the firewall policy
-sudo -n /usr/local/sbin/dotfiles-hdd-power status   # disk power states
+sudo -n /usr/local/sbin/dill-do-ts-hdd-power status   # disk power states
 ```
 
 For DNS, run menu → **Maintenance** → **DNS check**, or `pihole status` if

@@ -1,5 +1,5 @@
 name: Bug report or feature suggestion
-description: Report a problem with the dotfiles or propose a change
+description: Report a problem with dill-do-ts or propose a change
 title: "[Issue]: "
 body:
   - type: markdown

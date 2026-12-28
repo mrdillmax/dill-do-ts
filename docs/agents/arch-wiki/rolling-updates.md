@@ -33,9 +33,9 @@ Verified 2026-12-19 against informant 0.6.0-4 and wiki/System_maintenance
 ## Repo touchpoints
 
 - Update-state UI: waybar `waybar-update.sh` (unified badge: pacman + AUR +
-  dotfiles-behind, daily `waybar-update-refresh.timer` refresh, click opens
+  dill-do-ts-behind, daily `waybar-update-refresh.timer` refresh, click opens
   one terminal that pulls the repo and updates the system) and control-center
-  `dotfiles-update-check.sh` (docs/modules.md:12,38); task 174 implemented
+  `dill-do-ts-update-check.sh` (docs/modules.md:12,38); task 174 implemented
   the unified indicator on 2026-12-19.
 - System upgrades stay manual: `pacman -Syu` / `yay -Syu` (fish alias
   `fu` = `yay -Syu; and yay -Yc`). [`../tool-docs/misc-tools.md:177`]

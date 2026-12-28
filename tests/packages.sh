@@ -17,7 +17,7 @@ printf '#!/bin/sh\nexec "$@"\n' >"$work/bin/sudo"
 chmod +x "$work/bin/pacman" "$work/bin/sudo"
 PATH="$work/bin:$PATH"
 
-export DOTFILES_DIR="$ROOT" DRY_RUN=0 ASSUME_YES=1 HOST_NAME=laptop GPU_PROFILE=amd
+export DILL_DO_TS_DIR="$ROOT" DRY_RUN=0 ASSUME_YES=1 HOST_NAME=laptop GPU_PROFILE=amd
 
 # shellcheck source=/dev/null
 source "$ROOT/lib/common.sh"

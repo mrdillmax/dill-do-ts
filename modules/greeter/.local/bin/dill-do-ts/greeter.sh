@@ -5,8 +5,8 @@
 set -uo pipefail
 
 RUNTIME="${XDG_RUNTIME_DIR:-/tmp}"
-MARKER="$RUNTIME/dotfiles-greeter.lock"
-LOG_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/greeter.log"
+MARKER="$RUNTIME/dill-do-ts-greeter.lock"
+LOG_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/dill-do-ts/greeter.log"
 
 notify() {
     if command -v notify-send >/dev/null 2>&1; then

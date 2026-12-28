@@ -4,7 +4,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CHECK="$ROOT/modules/control-center/.local/bin/dotfiles-update-check.sh"
+CHECK="$ROOT/modules/control-center/.local/bin/dill-do-ts/dill-do-ts-update-check.sh"
 PASS=0
 FAIL=0
 
@@ -15,11 +15,11 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 # A real repository is only used to provide a HEAD sha.
-DOTFILES_REPO="$work/repo"
-git init -q "$DOTFILES_REPO"
-git -C "$DOTFILES_REPO" -c user.email=test@example.test -c user.name=test \
+DILL_DO_TS_REPO="$work/repo"
+git init -q "$DILL_DO_TS_REPO"
+git -C "$DILL_DO_TS_REPO" -c user.email=test@example.test -c user.name=test \
     commit -q --allow-empty -m initial
-LOCAL_SHA="$(git -C "$DOTFILES_REPO" rev-parse HEAD)"
+LOCAL_SHA="$(git -C "$DILL_DO_TS_REPO" rev-parse HEAD)"
 REMOTE_SHA="1111111111111111111111111111111111111111"
 # Real API responses are compact and carry the commit, tree and parent SHAs on
 # one line. The parent is not a valid "latest commit".
@@ -78,7 +78,7 @@ STUB_COMPARE=200
 export CURL_BIN CURL_CALLS UPDATE_CACHE REMOTE_SHA STUB_MODE STUB_BEHIND STUB_AHEAD STUB_COMPARE
 
 run_check() {
-    DOTFILES_REPO="$DOTFILES_REPO" GITHUB_REPO="owner/repo" "$CHECK" "$@"
+    DILL_DO_TS_REPO="$DILL_DO_TS_REPO" GITHUB_REPO="owner/repo" "$CHECK" "$@"
 }
 
 : >"$CURL_CALLS"
@@ -214,7 +214,7 @@ else
 fi
 
 # A new local HEAD invalidates a fresh cache: the verdict belongs to another commit.
-git -C "$DOTFILES_REPO" -c user.email=test@example.test -c user.name=test \
+git -C "$DILL_DO_TS_REPO" -c user.email=test@example.test -c user.name=test \
     commit -q --allow-empty -m second
 : >"$CURL_CALLS"
 if run_check --cached >/dev/null 2>&1; then

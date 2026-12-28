@@ -11,7 +11,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-HELPER="$ROOT/modules/monitor-profiles/.local/bin/monitor-profiles.sh"
+HELPER="$ROOT/modules/monitor-profiles/.local/bin/dill-do-ts/monitor-profiles.sh"
 PASS=0
 FAIL=0
 pass() { PASS=$((PASS + 1)); printf 'PASS %s\n' "$*"; }
@@ -54,7 +54,7 @@ export HYPRCTL_LOG="$work/calls"
 export NOTIFY_LOG="$work/notify-calls"
 
 LIVE_CONFIG="$XDG_CONFIG_HOME/hypr/monitor-profiles.conf"
-BACKUP_DIR="$XDG_STATE_HOME/dotfiles/monitor-profiles"
+BACKUP_DIR="$XDG_STATE_HOME/dill-do-ts/monitor-profiles"
 
 # Monitor fixtures in the real Hyprland 0.57.2 monitors -j shape (subset of
 # fields, real types: refreshRate and scale are floats, disabled a bool).

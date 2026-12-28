@@ -11,7 +11,7 @@ fail() { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$*"; }
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-mkdir -p "$work/bin" "$work/home" "$work/repo" "$work/state/dotfiles"
+mkdir -p "$work/bin" "$work/home" "$work/repo" "$work/state/dill-do-ts"
 
 # shellcheck disable=SC2016 # the stub expands its own $FAKE_HOME
 printf '#!/bin/sh\nprintf "user:x:1000:1000::%s:/bin/bash\\n" "$FAKE_HOME"\n' \
@@ -21,7 +21,7 @@ printf 'repo content\n' >"$work/repo/file.conf"
 digest="$(sha256sum "$work/repo/file.conf" | cut -d' ' -f1)"
 install -m 0644 "$work/repo/file.conf" "$work/home/managed.conf"
 printf 'copy\t%s\t%s\t%s\t-\n' "$work/home/managed.conf" \
-    "$work/repo/file.conf" "$digest" >"$work/state/dotfiles/managed.tsv"
+    "$work/repo/file.conf" "$digest" >"$work/state/dill-do-ts/managed.tsv"
 
 PATH="$work/bin:$PATH" FAKE_HOME="$work/home" XDG_STATE_HOME="$work/state" \
     bash "$ROOT/scripts/doctor.sh" --json >"$work/out" 2>"$work/err"

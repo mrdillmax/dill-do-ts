@@ -13,10 +13,10 @@ fail() { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$*"; }
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-# audit.sh resolves DOTFILES_DIR from its own location, so the test audits a
+# audit.sh resolves DILL_DO_TS_DIR from its own location, so the test audits a
 # copy under $work instead of the live repository.
 repo="$work/repo"
-mkdir -p "$repo/scripts" "$repo/lib" "$work/bin" "$work/home/.config" "$work/state/dotfiles"
+mkdir -p "$repo/scripts" "$repo/lib" "$work/bin" "$work/home/.config" "$work/state/dill-do-ts"
 cp "$ROOT/scripts/audit.sh" "$ROOT/scripts/check-task-files.sh" "$repo/scripts/"
 cp "$ROOT/lib/common.sh" "$ROOT/lib/diag.sh" "$ROOT/lib/kernel.sh" "$ROOT/lib/secrets.sh" \
     "$repo/lib/"

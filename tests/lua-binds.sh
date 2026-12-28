@@ -15,7 +15,7 @@ if ! command -v lua >/dev/null 2>&1; then
     exit 0
 fi
 
-# The task 105 state guards read $XDG_STATE_HOME/dotfiles/<feature>.conf;
+# The task 105 state guards read $XDG_STATE_HOME/dill-do-ts/<feature>.conf;
 # pin both XDG roots so the host's real state can never decide whether a
 # bind registers. An absent feature file means enabled.
 work="$(mktemp -d)"
@@ -129,12 +129,12 @@ reject "input.lua tap gesture" "$ROOT/hosts/laptop/input.lua" $'GESTURE\t4\ttap'
 
 guard_case() {
     local name="$1" feature="$2" file="$3" want="$4"
-    mkdir -p "$XDG_STATE_HOME/dotfiles"
-    printf 'ENABLED=0\n' >"$XDG_STATE_HOME/dotfiles/$feature.conf"
+    mkdir -p "$XDG_STATE_HOME/dill-do-ts"
+    printf 'ENABLED=0\n' >"$XDG_STATE_HOME/dill-do-ts/$feature.conf"
     reject "$name disabled" "$file" "$want"
-    printf 'ENABLED=1\n' >"$XDG_STATE_HOME/dotfiles/$feature.conf"
+    printf 'ENABLED=1\n' >"$XDG_STATE_HOME/dill-do-ts/$feature.conf"
     check "$name enabled" "$file" "$want"
-    rm -f "$XDG_STATE_HOME/dotfiles/$feature.conf"
+    rm -f "$XDG_STATE_HOME/dill-do-ts/$feature.conf"
 }
 
 guard_case "osd.lua" osd "$ROOT/modules/osd/.config/hypr/osd.lua" $'BIND\tXF86AudioRaiseVolume'
@@ -144,19 +144,19 @@ guard_case "lid.lua" lid-feature "$ROOT/modules/lid/.config/hypr/lid.lua" $'BIND
 
 # The greeter guard has no bind to show: it writes the startup marker when
 # enabled and removes a stale one when disabled (autostart.sh waits for it).
-mkdir -p "$XDG_STATE_HOME/dotfiles"
-printf 'ENABLED=0\n' >"$XDG_STATE_HOME/dotfiles/greeter.conf"
-: >"$XDG_RUNTIME_DIR/dotfiles-greeter.lock"
+mkdir -p "$XDG_STATE_HOME/dill-do-ts"
+printf 'ENABLED=0\n' >"$XDG_STATE_HOME/dill-do-ts/greeter.conf"
+: >"$XDG_RUNTIME_DIR/dill-do-ts-greeter.lock"
 if harness "$ROOT/modules/greeter/.config/hypr/greeter.lua" >/dev/null 2>&1 &&
-    [[ ! -e $XDG_RUNTIME_DIR/dotfiles-greeter.lock ]]; then
+    [[ ! -e $XDG_RUNTIME_DIR/dill-do-ts-greeter.lock ]]; then
     pass "greeter.lua disabled removes the stale marker"
 else
     fail "greeter.lua disabled left the stale marker"
 fi
-rm -f "$XDG_STATE_HOME/dotfiles/greeter.conf" \
-    "$XDG_RUNTIME_DIR/dotfiles-greeter.lock"
+rm -f "$XDG_STATE_HOME/dill-do-ts/greeter.conf" \
+    "$XDG_RUNTIME_DIR/dill-do-ts-greeter.lock"
 if harness "$ROOT/modules/greeter/.config/hypr/greeter.lua" >/dev/null 2>&1 &&
-    [[ -e $XDG_RUNTIME_DIR/dotfiles-greeter.lock ]]; then
+    [[ -e $XDG_RUNTIME_DIR/dill-do-ts-greeter.lock ]]; then
     pass "greeter.lua enabled writes the marker"
 else
     fail "greeter.lua enabled did not write the marker"

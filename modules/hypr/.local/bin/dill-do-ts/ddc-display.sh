@@ -23,11 +23,11 @@ MIN_PERCENT=5
 MAX_PERCENT=100
 
 RUNTIME="${XDG_RUNTIME_DIR:-/tmp}"
-STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dill-do-ts"
 # Private 0700 directory for the cache: with the /tmp fallback another local
 # user could pre-create or symlink the predictable path. When the directory is
 # unusable the cache is skipped and detection simply reruns each time.
-RUNTIME_DIR="$RUNTIME/dotfiles-ddc.d"
+RUNTIME_DIR="$RUNTIME/dill-do-ts-ddc.d"
 mkdir -m 700 -- "$RUNTIME_DIR" 2>/dev/null || true
 DISPLAY_CACHE=""
 if [[ -d $RUNTIME_DIR && -O $RUNTIME_DIR ]]; then

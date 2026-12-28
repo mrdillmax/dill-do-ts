@@ -8,10 +8,10 @@ Verified 2026-12-17 against the installed stack:
   `/usr/lib/systemd/user/` (`pacman -Ql`).
 - Repo config `modules/ram-cache/.config/psd/psd.conf` →
   `~/.config/psd/psd.conf`.
-- Companion script `modules/ram-cache/.local/bin/ramcache` →
-  `~/.local/bin/ramcache`; its user config
-  `modules/ram-cache/.config/dotfiles/ram-cache.conf` →
-  `~/.config/dotfiles/ram-cache.conf`.
+- Companion script `modules/ram-cache/.local/bin/dill-do-ts/ramcache` →
+  `~/.local/bin/dill-do-ts/ramcache`; its user config
+  `modules/ram-cache/.config/dill-do-ts/ram-cache.conf` →
+  `~/.config/dill-do-ts/ram-cache.conf`.
 
 Sources, by trust order when they disagree:
 
@@ -21,7 +21,7 @@ Sources, by trust order when they disagree:
 - **host**: `/usr/share/psd/psd.conf` (packaged defaults, all option
   lines commented), `pacman -Ql profile-sync-daemon`, 2026-12-17.
 - **repo**: `modules/ram-cache/{module.conf,.config/psd/psd.conf,
-  .config/dotfiles/ram-cache.conf,.local/bin/ramcache}`,
+  .config/dill-do-ts/ram-cache.conf,.local/bin/dill-do-ts/ramcache}`,
   `lib/services.sh` (`enable_services`), `tests/ramcache.sh`.
 
 Stamp format: `[version | date | source]`, see `INDEX.md`.
@@ -72,7 +72,7 @@ the systemd units.
   Only unsynced tmpfs writes can be lost — which is why psd keeps
   backups and syncs on suspend. `[repo ramcache header + usage text |
   2026-12-17]`
-- Config `~/.config/dotfiles/ram-cache.conf` (sourced by the script):
+- Config `~/.config/dill-do-ts/ram-cache.conf` (sourced by the script):
   `RAM_PERCENT=50` (share of `MemAvailable`, validated 1..80, falls
   back to 50), `WAIT_SECONDS=20`, `CACHE_DIRS=()` (empty), `USE_PSD=1`.
   `[repo ram-cache.conf + ramcache script | 2026-12-17]`

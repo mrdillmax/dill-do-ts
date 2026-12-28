@@ -13,25 +13,25 @@ fail() { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$*"; }
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-export DOTFILES_DIR="$work/repo"
+export DILL_DO_TS_DIR="$work/repo"
 export REAL_HOME="$work/home"
 export HOME="$work/home"
 export XDG_CONFIG_HOME="$work/home/.config"
 export XDG_STATE_HOME="$work/home/.local/state"
 export XDG_DATA_HOME="$work/home/.local/share"
-export DOTFILES_BACKUP_DIR="$work/backups"
+export DILL_DO_TS_BACKUP_DIR="$work/backups"
 export STATE_DIR="$work/state"
 export STATE_FILE="$STATE_DIR/managed.tsv"
-export BACKUP_DIR="$DOTFILES_BACKUP_DIR/2099-01-01_000001"
+export BACKUP_DIR="$DILL_DO_TS_BACKUP_DIR/2099-01-01_000001"
 export ASSUME_YES=1 DRY_RUN=0 VERBOSE=0
 export HOST_NAME=desktop CURSOR_THEME="" CURSOR_SIZE="" CONTROL_CENTER_BIND=""
 export UI_FONT="" UI_SIZE="" MONO_FONT="" MONO_SIZE="" ICON_THEME="" GTK_THEME=""
 export QT_UI_FONT5="" QT_UI_FONT6="" QT_MONO_FONT5="" QT_MONO_FONT6=""
 export TERMINAL_APP="" TERMINAL_SERVICE=""
 
-mkdir -p "$DOTFILES_DIR/modules" "$DOTFILES_DIR/assets/wallpapers"
+mkdir -p "$DILL_DO_TS_DIR/modules" "$DILL_DO_TS_DIR/assets/wallpapers"
 printf 'fake image
-' >"$DOTFILES_DIR/assets/wallpapers/example.jpg"
+' >"$DILL_DO_TS_DIR/assets/wallpapers/example.jpg"
 
 # shellcheck source=/dev/null
 source "$ROOT/lib/common.sh"
@@ -45,14 +45,14 @@ source "$ROOT/lib/theme.sh"
 source "$ROOT/lib/wallpaper.sh"
 
 reset_case() {
-    rm -rf "$REAL_HOME" "$DOTFILES_BACKUP_DIR" "$STATE_DIR"
-    mkdir -p "$REAL_HOME/.config" "$DOTFILES_BACKUP_DIR" "$STATE_DIR"
+    rm -rf "$REAL_HOME" "$DILL_DO_TS_BACKUP_DIR" "$STATE_DIR"
+    mkdir -p "$REAL_HOME/.config" "$DILL_DO_TS_BACKUP_DIR" "$STATE_DIR"
     BACKUP_DIR=""
 }
 
 begin_run() {
     local date="$1"
-    BACKUP_DIR="$DOTFILES_BACKUP_DIR/$date"
+    BACKUP_DIR="$DILL_DO_TS_BACKUP_DIR/$date"
     mkdir -p "$BACKUP_DIR"
 }
 
@@ -149,11 +149,11 @@ if [[ $kind == copy && $path == "$REAL_HOME/.config/demo.conf" &&
     [[ $(cat "$orig_demo") == "user demo" ]] &&
     [[ $original_link == "$orig_link" && -L $orig_link ]] &&
     [[ $(readlink "$orig_link") == ../missing-target ]] &&
-    [[ -L $DOTFILES_BACKUP_DIR/$date2/.config/theme-link && $(readlink "$DOTFILES_BACKUP_DIR/$date2/.config/theme-link") == "$work/repo-target1.conf" ]] &&
-    [[ $(cat "$DOTFILES_BACKUP_DIR/$date2/.config/demo.conf") == "demo v1" ]]; then
+    [[ -L $DILL_DO_TS_BACKUP_DIR/$date2/.config/theme-link && $(readlink "$DILL_DO_TS_BACKUP_DIR/$date2/.config/theme-link") == "$work/repo-target1.conf" ]] &&
+    [[ $(cat "$DILL_DO_TS_BACKUP_DIR/$date2/.config/demo.conf") == "demo v1" ]]; then
     pass "a later run keeps the original pointer and snapshots prior content for the chain"
 else
-    fail "second-run ownership: row=$row orig_demo=$orig_demo payload=$(cat "$DOTFILES_BACKUP_DIR/$date2/.config/demo.conf" 2>&1)"
+    fail "second-run ownership: row=$row orig_demo=$orig_demo payload=$(cat "$DILL_DO_TS_BACKUP_DIR/$date2/.config/demo.conf" 2>&1)"
 fi
 
 restore_run "$date2" >/dev/null 2>&1
@@ -685,8 +685,8 @@ begin_run "$date"
 install_default_wallpaper >/dev/null 2>&1
 rc=$?
 if ((rc == 0)) &&
-    [[ "$(cat "$REAL_HOME/.config/hypr/wallpaper.path")" == "$REAL_HOME/.local/share/wallpapers/dotfiles/example.jpg" ]] &&
-    [[ -f $REAL_HOME/.local/share/wallpapers/dotfiles/example.jpg ]]; then
+    [[ "$(cat "$REAL_HOME/.config/hypr/wallpaper.path")" == "$REAL_HOME/.local/share/wallpapers/dill-do-ts/example.jpg" ]] &&
+    [[ -f $REAL_HOME/.local/share/wallpapers/dill-do-ts/example.jpg ]]; then
     install_ok=1
 else
     install_ok=0
@@ -701,7 +701,7 @@ fi
 
 # --- prune scans the backup root and counts non-file payload entries --------
 reset_case
-root="$DOTFILES_BACKUP_DIR"
+root="$DILL_DO_TS_BACKUP_DIR"
 dir_snap="$root/2099-01-01_000001"
 lnk_snap="$root/2099-01-01_000002"
 created_snap="$root/2099-01-01_000003"
@@ -741,7 +741,7 @@ fi
 # --- old target/backup manifests stay readable for directories and symlinks -
 reset_case
 date="2099-01-01_000009"
-snap="$DOTFILES_BACKUP_DIR/$date"
+snap="$DILL_DO_TS_BACKUP_DIR/$date"
 mkdir -p "$snap/.config/legacy-dir"
 printf 'legacy inner\n' >"$snap/.config/legacy-dir/inner.txt"
 chmod 0700 "$snap/.config/legacy-dir"
@@ -769,22 +769,22 @@ fi
 # --- /etc restore is reachable with DO_SYSTEM=0, and sudo only touches system -
 reset_case
 date="2099-01-01_000010"
-snap="$DOTFILES_BACKUP_DIR/$date"
+snap="$DILL_DO_TS_BACKUP_DIR/$date"
 mkdir -p "$snap/etc" "$snap/usr/local/bin" "$snap/.config"
-printf 'etc original\n' >"$snap/etc/dotfiles-test.conf"
-printf 'usr local original\n' >"$snap/usr/local/bin/dotfiles-test"
+printf 'etc original\n' >"$snap/etc/dill-do-ts-test.conf"
+printf 'usr local original\n' >"$snap/usr/local/bin/dill-do-ts-test"
 printf 'home original\n' >"$snap/.config/demo.conf"
 {
     printf 'op\tpath\ttype\tbackup\n'
-    printf 'moved\t/etc/dotfiles-test.conf\tfile\t%s\n' "$snap/etc/dotfiles-test.conf"
-    printf 'moved\t/usr/local/bin/dotfiles-test\tfile\t%s\n' "$snap/usr/local/bin/dotfiles-test"
+    printf 'moved\t/etc/dill-do-ts-test.conf\tfile\t%s\n' "$snap/etc/dill-do-ts-test.conf"
+    printf 'moved\t/usr/local/bin/dill-do-ts-test\tfile\t%s\n' "$snap/usr/local/bin/dill-do-ts-test"
     printf 'moved\t%s\tfile\t%s\n' "$REAL_HOME/.config/demo.conf" "$snap/.config/demo.conf"
 } >"$snap/manifest.tsv"
 out="$( ( export DRY_RUN=1 DO_SYSTEM=0 RESTORE_EUID=1000; restore_run "$date" ) 2>&1 )"
 rc=$?
 if ((rc == 0)) &&
-    [[ $out == *"[dry-run] restore /etc/dotfiles-test.conf"* ]] &&
-    [[ $out == *"[dry-run] restore /usr/local/bin/dotfiles-test"* ]] &&
+    [[ $out == *"[dry-run] restore /etc/dill-do-ts-test.conf"* ]] &&
+    [[ $out == *"[dry-run] restore /usr/local/bin/dill-do-ts-test"* ]] &&
     [[ $out == *"[dry-run] restore $REAL_HOME/.config/demo.conf"* ]] &&
     [[ $out != *"skipping"* ]]; then
     pass "/etc and /usr/local restore is reachable with DO_SYSTEM=0"
@@ -796,7 +796,7 @@ out="$( ( export DRY_RUN=1 DO_SYSTEM=0 RESTORE_EUID=0; restore_run "$date" ) 2>&
 rc=$?
 if ((rc == 0)) &&
     [[ $out == *"skipping 1 home path(s) under sudo"* ]] &&
-    [[ $out == *"[dry-run] restore /etc/dotfiles-test.conf"* ]] &&
+    [[ $out == *"[dry-run] restore /etc/dill-do-ts-test.conf"* ]] &&
     [[ $out != *"[dry-run] restore $REAL_HOME/.config/demo.conf"* ]]; then
     pass "under root restore touches only /etc and /usr/local rows"
 else
@@ -805,13 +805,13 @@ fi
 
 reset_case
 date="2099-01-01_000011"
-snap="$DOTFILES_BACKUP_DIR/$date"
+snap="$DILL_DO_TS_BACKUP_DIR/$date"
 mkdir -p "$snap/etc" "$snap/.config"
-printf 'etc original\n' >"$snap/etc/dotfiles-test.conf"
+printf 'etc original\n' >"$snap/etc/dill-do-ts-test.conf"
 printf 'home original\n' >"$snap/.config/demo.conf"
 {
     printf 'op\tpath\ttype\tbackup\n'
-    printf 'moved\t/etc/dotfiles-test.conf\tfile\t%s\n' "$snap/etc/dotfiles-test.conf"
+    printf 'moved\t/etc/dill-do-ts-test.conf\tfile\t%s\n' "$snap/etc/dill-do-ts-test.conf"
     printf 'moved\t%s\tfile\t%s\n' "$REAL_HOME/.config/demo.conf" "$snap/.config/demo.conf"
 } >"$snap/manifest.tsv"
 SUDO_LOG="$work/sudo.log"
@@ -840,8 +840,8 @@ unset SUDO_BIN
 
 # --- repeating a module-filtered restore does not duplicate managed rows ----
 reset_case
-mkdir -p "$DOTFILES_DIR/modules/demo/.config" "$work/demo-managed"
-printf 'x\n' >"$DOTFILES_DIR/modules/demo/.config/demo.conf"
+mkdir -p "$DILL_DO_TS_DIR/modules/demo/.config" "$work/demo-managed"
+printf 'x\n' >"$DILL_DO_TS_DIR/modules/demo/.config/demo.conf"
 state_row="$(printf 'copy\t%s\t%s\t-\t-' "$REAL_HOME/.config/demo.conf" "$work/repo-demo.conf")"
 : >"$STATE_FILE"
 date="2099-01-01_000012"

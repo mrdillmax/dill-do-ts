@@ -6,11 +6,11 @@
 #   theme-menu.sh --wallpaper PATH --mode dark --type scheme-tonal-spot --apply
 #
 # State is stored outside the repository:
-#   ~/.local/state/dotfiles/theme.conf
+#   ~/.local/state/dill-do-ts/theme.conf
 set -uo pipefail
 
 REAL_HOME="${HOME:?HOME is not set}"
-STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dotfiles"
+STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dill-do-ts"
 STATE_FILE="$STATE_DIR/theme.conf"
 MATUGEN_CONFIG="$REAL_HOME/.config/matugen/config.toml"
 
@@ -65,7 +65,7 @@ Non-interactive:
   --dry-run                print commands, change nothing
   -h, --help               this help
 
-State: ~/.local/state/dotfiles/theme.conf
+State: ~/.local/state/dill-do-ts/theme.conf
 EOF
 }
 

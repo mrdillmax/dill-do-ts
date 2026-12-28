@@ -25,7 +25,7 @@ chmod +x "$work/repo/scripts/doctor.sh" \
     "$work/repo/scripts/install-hooks.sh" \
     "$work/repo/install.sh"
 
-export DOTFILES_DIR="$work/repo"
+export DILL_DO_TS_DIR="$work/repo"
 export XDG_STATE_HOME="$work/state"
 # shellcheck source=/dev/null
 source "$ROOT/lib/common.sh"
@@ -121,9 +121,9 @@ else
 fi
 rm -f "$work/bin/hyprmod" "$work/hyprmod-args"
 
-mkdir -p "$work/state/dotfiles"
+mkdir -p "$work/state/dill-do-ts"
 printf 'link\t/home/x/.config/a\t%s/modules/demo/.config/a\t-\t-\n' "$work/repo" \
-    >"$work/state/dotfiles/managed.tsv"
+    >"$work/state/dill-do-ts/managed.tsv"
 (
     capture="$work/remove-args"
     # shellcheck disable=SC2329,SC2034 # read by menu_action_remove_modules

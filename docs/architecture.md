@@ -19,9 +19,9 @@ parses its flags, and runs `main()`:
 1. Parse flags (`--dry-run`, `-h|--help`). Without a terminal only the
    read-only dry run works.
 2. `init_setup` resolves `REAL_HOME`, sets this run's snapshot directory
-   under `~/.dotfiles-backup/<timestamp>/` (uniquified on collision, created on
+   under `~/.dill-do-ts-backup/<timestamp>/` (uniquified on collision, created on
    the first backup) and the
-   state directory under `~/.local/state/dotfiles/`, detects the host
+   state directory under `~/.local/state/dill-do-ts/`, detects the host
    (`detect_host_type`) and the GPU profile (`detect_gpu_profile`), and loads
    the host appearance settings. Menu actions rotate to a fresh snapshot per
    run.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Screen recorder built on wf-recorder.
 #
-# Settings live in ~/.config/dotfiles/record.conf (written by the control
+# Settings live in ~/.config/dill-do-ts/record.conf (written by the control
 # center): capture mode, audio mode, frame rate and an optional output
 # directory. The control center rewrites the keys it manages and keeps the
 # other lines, so a hand-set NO_DMABUF survives a settings save.
@@ -10,10 +10,10 @@
 #
 # CAPTURE MODES: region, monitor, window.
 # Changing a mode here requires the same change in
-# dotfiles-control-center (record_page function). The three files that
+# dill-do-ts-control-center (record_page function). The three files that
 # share this enum are:
-#   modules/recorder/.local/bin/record.sh
-#   modules/control-center/.local/bin/dotfiles-control-center
+#   modules/recorder/.local/bin/dill-do-ts/record.sh
+#   modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center
 #   tests/record.sh
 set -uo pipefail
 
@@ -25,13 +25,13 @@ RUNTIME="${XDG_RUNTIME_DIR:-/tmp}"
 # local user could pre-create or symlink a predictable path; the name stays
 # deterministic because start/stop coordinate through it, and a directory we
 # do not own is refused instead of written through.
-RUNTIME_DIR="$RUNTIME/dotfiles-record.d"
+RUNTIME_DIR="$RUNTIME/dill-do-ts-record.d"
 mkdir -m 700 -- "$RUNTIME_DIR" 2>/dev/null || true
 [[ -d $RUNTIME_DIR && -O $RUNTIME_DIR ]] || die "cannot use $RUNTIME_DIR (missing or foreign)"
 PID_FILE="$RUNTIME_DIR/pid"
 LOG_FILE="$RUNTIME_DIR/log"
 COMBO_FILE="$RUNTIME_DIR/combo"
-CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/record.conf"
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/dill-do-ts/record.conf"
 
 MODE=region
 AUDIO=system
@@ -193,21 +193,21 @@ audio_args() {
                 local combo lb_system lb_mic
                 # Create a null sink (no hardware, no feedback)
                 combo="$(pactl load-module module-null-sink \
-                    sink_name=dotfiles-rec-combo \
+                    sink_name=dill-do-ts-rec-combo \
                     sink_properties=device.description="Recording+Combo" \
                     2>/dev/null || true)"
                 if [[ -n $combo ]]; then
                     # Route system audio (default sink monitor) → null sink
                     lb_system="$(pactl load-module module-loopback \
                         source="$sink.monitor" \
-                        sink="dotfiles-rec-combo" \
+                        sink="dill-do-ts-rec-combo" \
                         2>/dev/null || true)"
                     # Route mic → null sink
                     lb_mic="$(pactl load-module module-loopback \
                         source="$source" \
-                        sink="dotfiles-rec-combo" \
+                        sink="dill-do-ts-rec-combo" \
                         2>/dev/null || true)"
-                    printf -- '-a%s.monitor\n' "dotfiles-rec-combo"
+                    printf -- '-a%s.monitor\n' "dill-do-ts-rec-combo"
                     # Store all created module IDs for cleanup in stop().
                     # Loading loopbacks and not removing them is what caused
                     # the persistent microphone feedback after recording.

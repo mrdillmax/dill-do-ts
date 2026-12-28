@@ -28,7 +28,7 @@ Sources, by trust order when they disagree:
   `modules/osd/.config/hypr/osd.lua`,
   `modules/osd/.config/swayosd/style.css`,
   `modules/osd/.config/systemd/user/swayosd-server.service`,
-  `modules/control-center/.local/bin/dotfiles-control-center`
+  `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center`
   (`osd_toggle`), `modules/matugen/.config/matugen/config.toml.in`.
 
 No man page: the Arch `swayosd` package ships none (`man
@@ -260,12 +260,12 @@ helper), not `swayosd-client --brightness` — see Repo usage.
   --output-volume raise|lower` (repeating), `XF86AudioMute` →
   `--output-volume mute-toggle`, `XF86AudioMicMute` → `--input-volume
   mute-toggle`, brightness keys → `brightness-adjust.sh up|down
-  --osd` (helper in `modules/hypr/.local/bin/`, calls
+  --osd` (helper in `modules/hypr/.local/bin/dill-do-ts/`, calls
   `swayosd-client --custom-message --custom-icon --custom-progress`,
   the percent converted to a 0.0-1.0 fraction with awk; fixed
   2026-12-18, task 161 — see Disagreements).
   The whole file returns early when
-  `~/.local/state/dotfiles/osd.conf` contains `ENABLED=0`
+  `~/.local/state/dill-do-ts/osd.conf` contains `ENABLED=0`
   (control-center toggle keeps the file linked). `[repo osd.lua;
   brightness-adjust.sh:45-48]`
 - Control center: `osd_toggle` flips both halves — the `ENABLED=0`
@@ -273,7 +273,7 @@ helper), not `swayosd-client --brightness` — see Repo usage.
   (`service_set`, i.e. `systemctl --user enable/disable --now`), then
   `hyprctl reload` for the binds. Row shown only when
   `unit_exists swayosd-server.service`. `[repo
-  dotfiles-control-center:1030-1045,1101]`
+  dill-do-ts-control-center:1030-1045,1101]`
 - Style pipeline: matugen renders `~/.config/waybar/colors.css` from
   the wallpaper; the stowed swayosd `style.css` imports it, so the
   OSD follows the theme without a swayosd-specific template.

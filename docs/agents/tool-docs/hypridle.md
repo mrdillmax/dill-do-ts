@@ -16,10 +16,10 @@ Sources, by trust order when they disagree:
 - **host**: `/usr/lib/systemd/user/hypridle.service` (ships with the
   package), `/usr/share/hypr/hypridle.conf` (sample, not in the
   search path).
-- **repo**: `modules/idle/.local/bin/idle-tune.sh`,
-  `modules/idle/.local/bin/idle-dim.sh`,
-  `modules/hypr/.local/bin/lock-screen.sh`,
-  `modules/autostart/.local/bin/autostart.sh`,
+- **repo**: `modules/idle/.local/bin/dill-do-ts/idle-tune.sh`,
+  `modules/idle/.local/bin/dill-do-ts/idle-dim.sh`,
+  `modules/hypr/.local/bin/dill-do-ts/lock-screen.sh`,
+  `modules/autostart/.local/bin/dill-do-ts/autostart.sh`,
   `modules/hypr/.config/hypr/hyprland.lua`, `tests/idle.sh`.
 
 No man page: the Arch `hypridle` package ships none (`man hypridle`
@@ -171,7 +171,7 @@ The Arch package ships `/usr/lib/systemd/user/hypridle.service`:
   / suspend 900; AC dim 300 / lock 600 / off 660 / suspend 1800.
   `0` disables a stage; validation requires `dim < lock <= off <
   suspend` for enabled stages. State lives in
-  `~/.local/state/dotfiles/idle.conf` (source of truth). A manual
+  `~/.local/state/dill-do-ts/idle.conf` (source of truth). A manual
   `apply` backs the previous rendered config up to `idle-backup/`
   before writing; the installer passes `--no-backup` because it
   journals the file in its snapshot instead, and skips `apply` when
@@ -191,7 +191,7 @@ The Arch package ships `/usr/lib/systemd/user/hypridle.service`:
   4. 900 s: `lock-screen.sh suspend` with
      `condition_cmd = lock-screen.sh can-suspend`.
   The `can-*` guards return non-zero within 30 s of a resume stamp
-  (`~/.local/state/dotfiles/resumed-at`), so listeners cannot fire on
+  (`~/.local/state/dill-do-ts/resumed-at`), so listeners cannot fire on
   idle time counted just before a wake-up; `lock-screen.sh` repeats
   the guard internally as well. `[repo idle-tune.sh render_config;
   lock-screen.sh; idle-dim.sh]`

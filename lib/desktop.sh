@@ -5,8 +5,8 @@
 # assigns mpv to the video MIME types when the user has no default yet, and
 # makes superfile handle directories in place of dolphin.
 # Reads REAL_HOME; a dry-run returns without touching anything.
-[[ -n ${_DOTFILES_DESKTOP:-} ]] && return 0
-_DOTFILES_DESKTOP=1
+[[ -n ${_DILL_DO_TS_DESKTOP:-} ]] && return 0
+_DILL_DO_TS_DESKTOP=1
 
 # Rebuild the MIME/app caches and fill missing defaults. Video MIME types use
 # mpv only when the user has no default yet; inode/directory moves from

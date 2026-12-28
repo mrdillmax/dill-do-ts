@@ -1,8 +1,8 @@
 # shellcheck shell=bash
 # Module selection for the installer. Modules are part of the system: every
 # module installs by default; only hardware that cannot run a module skips it.
-[[ -n ${_DOTFILES_MODULES_LIB:-} ]] && return 0
-_DOTFILES_MODULES_LIB=1
+[[ -n ${_DILL_DO_TS_MODULES_LIB:-} ]] && return 0
+_DILL_DO_TS_MODULES_LIB=1
 
 # Fill MODULES with the modules to install. An explicit MODULES_ARG narrows
 # the list to the requested names; without it every module is included.
@@ -17,7 +17,7 @@ select_modules() {
     fi
 
     local dir name
-    for dir in "$DOTFILES_DIR"/modules/*/; do
+    for dir in "$DILL_DO_TS_DIR"/modules/*/; do
         name="$(basename "$dir")"
         [[ -r $dir/module.conf ]] || continue
         # The lid module has no meaning on a desktop host.

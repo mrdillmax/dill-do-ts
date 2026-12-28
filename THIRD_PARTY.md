@@ -77,7 +77,7 @@ SOFTWARE.
 
 ## EUPL-1.2
 
-- `system/pihole/dotfiles-dnsmasq.conf` and `system/pihole/pihole.toml.example`
+- `system/pihole/dill-do-ts-dnsmasq.conf` and `system/pihole/pihole.toml.example`
   are adapted from Pi-hole configuration examples:
   [pi-hole/pi-hole](https://github.com/pi-hole/pi-hole), EUPL-1.2. The full
   license is in the upstream repository.

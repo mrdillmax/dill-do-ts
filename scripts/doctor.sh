@@ -1,32 +1,32 @@
 #!/usr/bin/env bash
-# Read-only health check for the installed dotfiles and the live system.
+# Read-only health check for the installed dill-do-ts and the live system.
 # It never edits files, never restarts services and never requests sudo.
 #
 # Levels: OK | WARN | FAIL | SKIPPED
 # Exit code is nonzero only when at least one FAIL is reported.
 set -uo pipefail
 
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export DOTFILES_DIR
+DILL_DO_TS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export DILL_DO_TS_DIR
 export DRY_RUN=1
 export ASSUME_YES=1
 
 # shellcheck source=lib/common.sh
-source "$DOTFILES_DIR/lib/common.sh"
+source "$DILL_DO_TS_DIR/lib/common.sh"
 # shellcheck source=lib/diag.sh
-source "$DOTFILES_DIR/lib/diag.sh"
+source "$DILL_DO_TS_DIR/lib/diag.sh"
 
 REAL_HOME="$(real_home)"
 # shellcheck source=lib/modules.sh
-source "$DOTFILES_DIR/lib/modules.sh"
+source "$DILL_DO_TS_DIR/lib/modules.sh"
 # shellcheck source=lib/monitors.sh
-source "$DOTFILES_DIR/lib/monitors.sh"
+source "$DILL_DO_TS_DIR/lib/monitors.sh"
 # shellcheck source=lib/kernel.sh
-source "$DOTFILES_DIR/lib/kernel.sh"
+source "$DILL_DO_TS_DIR/lib/kernel.sh"
 # shellcheck source=lib/cursor.sh
-source "$DOTFILES_DIR/lib/cursor.sh"
+source "$DILL_DO_TS_DIR/lib/cursor.sh"
 # shellcheck source=lib/secrets.sh
-source "$DOTFILES_DIR/lib/secrets.sh"
+source "$DILL_DO_TS_DIR/lib/secrets.sh"
 
 JSON=0
 while (($#)); do
@@ -77,7 +77,7 @@ skip() { record SKIPPED "$*"; }
 section "Repository"
 for path in install.sh Makefile README.md README.uk.md \
             lib/common.sh lib/secrets.sh hooks/pre-commit; do
-    if [[ -e $DOTFILES_DIR/$path ]]; then
+    if [[ -e $DILL_DO_TS_DIR/$path ]]; then
         ok "present: $path"
     else
         fail "missing: $path"
@@ -86,12 +86,12 @@ done
 
 HOST_NAME="$(detect_host_type)"
 GPU_PROFILE="$(detect_gpu_profile)"
-if [[ -d $DOTFILES_DIR/hosts/$HOST_NAME ]]; then
+if [[ -d $DILL_DO_TS_DIR/hosts/$HOST_NAME ]]; then
     ok "host profile: $HOST_NAME"
 else
     fail "host profile not found: hosts/$HOST_NAME"
 fi
-if [[ -d $DOTFILES_DIR/profiles/gpu/$GPU_PROFILE ]]; then
+if [[ -d $DILL_DO_TS_DIR/profiles/gpu/$GPU_PROFILE ]]; then
     ok "GPU profile: $GPU_PROFILE"
 else
     fail "GPU profile not found: profiles/gpu/$GPU_PROFILE"
@@ -101,7 +101,7 @@ section "Module dependencies"
 
 # Detection is best-effort: managed.tsv when the installer has run, plus live
 # symlinks that point into the repository.
-STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dotfiles"
+STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dill-do-ts"
 STATE_FILE="$STATE_DIR/managed.tsv"
 declare -A INSTALLED_MODULES=()
 
@@ -109,8 +109,8 @@ if [[ -r $STATE_FILE ]]; then
     while IFS=$'\t' read -r kind path source _; do
         [[ -n ${kind:-} ]] || continue
         case "$source" in
-            "$DOTFILES_DIR"/modules/*)
-                rel="${source#"$DOTFILES_DIR"/modules/}"
+            "$DILL_DO_TS_DIR"/modules/*)
+                rel="${source#"$DILL_DO_TS_DIR"/modules/}"
                 INSTALLED_MODULES["${rel%%/*}"]=1
                 ;;
         esac
@@ -123,8 +123,8 @@ if ((${#INSTALLED_MODULES[@]} == 0)); then
         while IFS= read -r link; do
             target="$(readlink -f -- "$link" 2>/dev/null || true)"
             case "$target" in
-                "$DOTFILES_DIR"/modules/*)
-                    rel="${target#"$DOTFILES_DIR"/modules/}"
+                "$DILL_DO_TS_DIR"/modules/*)
+                    rel="${target#"$DILL_DO_TS_DIR"/modules/}"
                     INSTALLED_MODULES["${rel%%/*}"]=1
                     ;;
             esac
@@ -133,7 +133,7 @@ if ((${#INSTALLED_MODULES[@]} == 0)); then
 fi
 
 missing_requires=()
-for dir in "$DOTFILES_DIR"/modules/*/; do
+for dir in "$DILL_DO_TS_DIR"/modules/*/; do
     name="$(basename "$dir")"
     if [[ ! -r $dir/module.conf ]]; then
         fail "module $name: module.conf is missing"
@@ -141,7 +141,7 @@ for dir in "$DOTFILES_DIR"/modules/*/; do
     fi
     while IFS= read -r req; do
         [[ -n $req ]] || continue
-        if [[ ! -d $DOTFILES_DIR/modules/$req ]]; then
+        if [[ ! -d $DILL_DO_TS_DIR/modules/$req ]]; then
             missing_requires+=("$name -> $req")
         fi
     done < <(
@@ -164,7 +164,7 @@ elif ((${#INSTALLED_MODULES[@]} == 0)); then
 else
     missing_packages=()
     for name in "${!INSTALLED_MODULES[@]}"; do
-        conf="$DOTFILES_DIR/modules/$name/module.conf"
+        conf="$DILL_DO_TS_DIR/modules/$name/module.conf"
         [[ -r $conf ]] || continue
         while IFS= read -r pkg; do
             [[ -n $pkg ]] || continue
@@ -557,7 +557,7 @@ fi
 section "Waybar modules"
 
 waybar_script() {
-    printf '%s/.local/bin/waybar-%s.sh\n' "$REAL_HOME" "$1"
+    printf '%s/.local/bin/dill-do-ts/waybar-%s.sh\n' "$REAL_HOME" "$1"
 }
 
 waybar_conf="$REAL_HOME/.config/waybar/config.jsonc"

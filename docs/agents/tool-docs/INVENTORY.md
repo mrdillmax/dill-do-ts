@@ -41,15 +41,15 @@ exact source per fact. Versions below are the installed ones
 | rofi | 2.1.2-1 | `modules/rofi/.config/rofi/{config,launcher,powermenu,control-center}.rasi` | rasi themes; invoked with `-theme`/`-theme-str` |
 | dunst | 1.13.2-3 | no repo file; `dunstrc` rendered from `modules/matugen/.config/matugen/templates/dunstrc` | matugen-generated `~/.config/dunst/dunstrc`; `dunstify`/`notify-send`/`dunstctl` |
 | hyprlock | 0.9.8-1 | `modules/matugen/.config/matugen/templates/hyprlock.conf` | matugen-rendered conf; the single owner of `~/.config/hypr/hyprlock.conf` |
-| hypridle | 0.1.8-2 | `modules/idle/.local/bin/idle-tune.sh` (`render_config`); dimmed by `idle-dim.sh` | idle-tune-rendered conf; started by the repo's gated `hypridle.service` unit; `idle-tune.sh run` is a manual guard |
+| hypridle | 0.1.8-2 | `modules/idle/.local/bin/dill-do-ts/idle-tune.sh` (`render_config`); dimmed by `idle-dim.sh` | idle-tune-rendered conf; started by the repo's gated `hypridle.service` unit; `idle-tune.sh run` is a manual guard |
 | hyprsunset | 0.4.0-3 | `modules/nightlight/.config/hypr/nightlight.lua` + `nightlight.sh` | Lua rule + script |
 | uwsm | 0.27.3-1 | `modules/uwsm/{env.common,env-hyprland.common}` | env files; `uwsm app --` wraps autostart commands |
 | kitty | 0.51.1-1 | `modules/kitty/.config/kitty/kitty.conf` | kitty.conf; colors via matugen template |
 | fish | 4.9.3-1 | `modules/fish/.config/fish/{config.fish,conf.d/,fish_plugins}` | conf.d + fisher plugins (tide, rustup) |
 | matugen | 4.2.0-1 | `modules/matugen/.config/matugen/config.toml.in` + `templates/*` (20 targets) | config.toml templates → rendered app configs |
 | swayosd | 0.3.2-2 | `modules/osd/.config/swayosd/style.css`; service `swayosd-server.service`; `osd.lua` | style.css + systemd user service; see swayosd.md |
-| wf-recorder | 0.6.0-3 | `modules/recorder/.local/bin/record.sh` + `recorder.lua` (keybind) | script + keybind; see wf-recorder.md |
-| gamemode | 1.8.2-3 | `modules/gamemode/.local/bin/gamemode.sh` | script wrapping `gamemoded` |
+| wf-recorder | 0.6.0-3 | `modules/recorder/.local/bin/dill-do-ts/record.sh` + `recorder.lua` (keybind) | script + keybind; see wf-recorder.md |
+| gamemode | 1.8.2-3 | `modules/gamemode/.local/bin/dill-do-ts/gamemode.sh` | script wrapping `gamemoded` |
 | btop | 1.4.8-1 | `modules/apps/.config/btop/btop.conf.in` | rendered btop.conf; theme via matugen `btop.theme`; see btop.md |
 | micro | 2.0.15-3 | `modules/apps/.config/micro/{settings.json,bindings.json}` | json config; colors via matugen `micro.micro`; see micro.md |
 | dolphin | 26.12.0-1 | `modules/apps/.config/dolphinrc` | dolphinrc; see dolphin.md |

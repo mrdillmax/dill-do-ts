@@ -4,8 +4,8 @@
 # the /etc entries are the exception — unless already root or in dry-run,
 # they re-run their stage under sudo in a fresh installer process. Reads
 # HOST_NAME, GPU_PROFILE and DRY_RUN from the installer environment.
-[[ -n ${_DOTFILES_MENU:-} ]] && return 0
-_DOTFILES_MENU=1
+[[ -n ${_DILL_DO_TS_MENU:-} ]] && return 0
+_DILL_DO_TS_MENU=1
 
 MENU_HOST="${MENU_HOST:-}"
 MENU_GPU="${MENU_GPU:-}"
@@ -57,7 +57,7 @@ menu_items_for() {
                 'setup|First-time setup (recommended)|packages -> configuration -> system -> kernel' \
                 'profile|Profile|host and GPU profile' \
                 'apps|1. Packages|choose categories and applications' \
-                'modules|2. Configuration files|link dotfiles and enable user services' \
+                'modules|2. Configuration files|link dill-do-ts and enable user services' \
                 'menu:system|3. System configuration|/etc files, sudo required' \
                 'menu:kernel|4. Kernel|CPU-level aware kernel selection' \
                 'menu:maintenance|Maintenance|doctor, DNS check, restore, uninstall, sync, hooks'
@@ -114,7 +114,7 @@ menu_summary() {
     local monitors cpu
     monitors="$(detect_monitors 2>/dev/null | wc -l)"
     cpu="$(detect_cpu_level)"
-    tui_header 'dotfiles'
+    tui_header 'dill-do-ts'
     printf 'host: %s   gpu: %s   monitors: %s   CPU: x86-64-%s   dry run: %s\n\n' \
         "${MENU_HOST:-${HOST_NAME:-unknown}}" \
         "${MENU_GPU:-${GPU_PROFILE:-unknown}}" \
@@ -230,15 +230,15 @@ menu_system_action() {
 # Choose installed modules and uninstall just those, with an optional package
 # removal. Full uninstall stays a separate entry.
 menu_action_remove_modules() {
-    local state="${XDG_STATE_HOME:-${REAL_HOME:-$HOME}/.local/state}/dotfiles/managed.tsv"
+    local state="${XDG_STATE_HOME:-${REAL_HOME:-$HOME}/.local/state}/dill-do-ts/managed.tsv"
     local source mod line rc=0
     local -a modules=() selected=()
     local remove_packages=0
 
     if [[ -r $state ]]; then
         while IFS=$'\t' read -r _ _ source _; do
-            [[ $source == "$DOTFILES_DIR/modules/"* ]] || continue
-            mod="${source#"$DOTFILES_DIR"/modules/}"
+            [[ $source == "$DILL_DO_TS_DIR/modules/"* ]] || continue
+            mod="${source#"$DILL_DO_TS_DIR"/modules/}"
             mod="${mod%%/*}"
             [[ " ${modules[*]} " == *" $mod "* ]] && continue
             modules+=("$mod")
@@ -246,7 +246,7 @@ menu_action_remove_modules() {
     fi
     # Fileless modules (hyprtools) never appear in managed.tsv; list every
     # repository module so packages can still be removed.
-    for mod_dir in "$DOTFILES_DIR"/modules/*/; do
+    for mod_dir in "$DILL_DO_TS_DIR"/modules/*/; do
         mod="$(basename "$mod_dir")"
         [[ -r $mod_dir/module.conf ]] || continue
         [[ " ${modules[*]} " == *" $mod "* ]] && continue
@@ -300,17 +300,17 @@ menu_action() {
         system-grub)      menu_system_action grub ;;
         kernel-report)    kernel_report; printf '\n' ;;
         kernel-install)   install_kernel ;;
-        doctor)           bash "$DOTFILES_DIR/scripts/doctor.sh" ;;
-        dns-check)        bash "$DOTFILES_DIR/scripts/dns-check.sh" ;;
+        doctor)           bash "$DILL_DO_TS_DIR/scripts/doctor.sh" ;;
+        dns-check)        bash "$DILL_DO_TS_DIR/scripts/dns-check.sh" ;;
         restore-list)     menu_fresh_snapshot; restore_run || warn "restore finished with status $?" ;;
         restore-date)     menu_action_restore_date ;;
         remove-modules)   menu_action_remove_modules ;;
         uninstall)        menu_fresh_snapshot; uninstall_run || rc=$? ;;
-        sync-status)      menu_run_script "$DOTFILES_DIR/scripts/sync.sh" status ;;
-        sync-diff)        menu_run_script "$DOTFILES_DIR/scripts/sync.sh" diff ;;
-        sync-pull)        menu_run_script "$DOTFILES_DIR/scripts/sync.sh" pull ;;
-        sync-packages)    menu_run_script "$DOTFILES_DIR/scripts/sync.sh" packages ;;
-        hooks)            menu_run_script "$DOTFILES_DIR/scripts/install-hooks.sh" ;;
+        sync-status)      menu_run_script "$DILL_DO_TS_DIR/scripts/sync.sh" status ;;
+        sync-diff)        menu_run_script "$DILL_DO_TS_DIR/scripts/sync.sh" diff ;;
+        sync-pull)        menu_run_script "$DILL_DO_TS_DIR/scripts/sync.sh" pull ;;
+        sync-packages)    menu_run_script "$DILL_DO_TS_DIR/scripts/sync.sh" packages ;;
+        hooks)            menu_run_script "$DILL_DO_TS_DIR/scripts/install-hooks.sh" ;;
         hyprmod)          menu_run_app hyprmod ;;
         *)                warn "no action for menu item: $1" ;;
     esac

@@ -20,12 +20,12 @@ Sources, by trust order when they disagree:
 - **repo**: `modules/emoji/.config/hypr/emoji.lua`,
   `modules/hypr/.config/hypr/hyprland.lua` (picker bind, nwg-look float
   rule), `modules/theming/module.conf`,
-  `modules/control-center/.local/bin/dotfiles-control-center` (appearance
+  `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center` (appearance
   editor, fzf screens), `lib/tui.sh`,
-  `modules/mouse-sensitivity/.local/bin/mouse-tune.sh`,
-  `modules/theme-menu/.local/bin/theme-menu.sh`,
-  `modules/idle/.local/bin/idle-tune.sh`,
-  `modules/autostart/.local/bin/autostart.sh`,
+  `modules/mouse-sensitivity/.local/bin/dill-do-ts/mouse-tune.sh`,
+  `modules/theme-menu/.local/bin/dill-do-ts/theme-menu.sh`,
+  `modules/idle/.local/bin/dill-do-ts/idle-tune.sh`,
+  `modules/autostart/.local/bin/dill-do-ts/autostart.sh`,
   `modules/fish/.config/fish/config.fish`.
 
 Stamp format: `[version | date | source]`, see `INDEX.md`. Stamps name the
@@ -141,7 +141,7 @@ tool they belong to, e.g. `[hyprpicker help | 0.4.8-1 | 2026-12-17]`.
   `rofimoji --action type --prompt 'Emoji '` (types into the focused
   window; the ENABLED=0 state file skips the bind). Control-center lists
   it as the "emoji picker" feature when installed
-  (`dotfiles-control-center:1102`). Catalog row is opt-in
+  (`dill-do-ts-control-center:1102`). Catalog row is opt-in
   (`tests/optional-modules.sh:150`). `[repo emoji.lua; grep]`
 
 ## nwg-look — GTK settings editor
@@ -166,7 +166,7 @@ tool they belong to, e.g. `[hyprpicker help | 0.4.8-1 | 2026-12-17]`.
 - Repo: `modules/theming` PACKAGES; `hyprland.lua:472-475` window rule
   keeps class `^nwg-look$` floating ("a settings window"); control-center
   appearance page launches it (`appearance_editor`,
-  `dotfiles-control-center:1512-1518`) and its "Fonts and icons" info
+  `dill-do-ts-control-center:1512-1518`) and its "Fonts and icons" info
   reads the same gsettings keys (lines 1500-1509). Note the interaction:
   the installer renders `gtk-3.0/settings.ini.in` (see gtk-theming.md);
   an nwg-look export writes the same settings.ini path, so the rendered
@@ -257,5 +257,5 @@ tool they belong to, e.g. `[hyprpicker help | 0.4.8-1 | 2026-12-17]`.
   emit scripts run in a floating kitty — `hyprland.lua:453` comment;
   `--preview='pacman -Qi {1}'`); fish `rmpkg` alias
   (`pacman -Qq | fzf -m --preview 'pacman -Qi {}' | xargs -ro sudo pacman
-  -Rns`). `[repo autostart.sh:494-590; dotfiles-control-center:2698-2846;
+  -Rns`). `[repo autostart.sh:494-590; dill-do-ts-control-center:2698-2846;
   fish config.fish:83]`

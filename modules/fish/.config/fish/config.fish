@@ -125,4 +125,5 @@ if uwsm check may-start; and string match -q '/dev/tty1' (tty)
 end
 
 fish_add_path $HOME/.local/bin
+fish_add_path $HOME/.local/bin/dill-do-ts
 fish_add_path $HOME/.spicetify

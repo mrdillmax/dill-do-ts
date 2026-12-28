@@ -168,7 +168,7 @@ run_menu() {
         XDG_CONFIG_HOME="${RUN_XDG_CONFIG_HOME:-$env_root/home/.config}" \
         XDG_CACHE_HOME="$env_root/cache" \
         XDG_DATA_HOME="$env_root/home/.local/share" \
-        DOTFILES_BACKUP_DIR="$env_root/backups" \
+        DILL_DO_TS_BACKUP_DIR="$env_root/backups" \
         HOST_NAME=desktop GPU_PROFILE=software MODULES_ARG="${RUN_MODULES:-$all_modules}" \
         ASSUME_YES=1 WAYLAND_DISPLAY=wayland-1 \
         WORK="$work" ACTION="${ACTION:-modules}" \
@@ -323,10 +323,10 @@ if ((${#recorded[@]} == 0)); then
 else
     fail "second install snapshot still recorded unchanged files: ${recorded[*]}"
 fi
-if [[ ! -e $env1/state/dotfiles/idle-backup ]]; then
+if [[ ! -e $env1/state/dill-do-ts/idle-backup ]]; then
     pass "install did not write a second idle backup outside the snapshot"
 else
-    fail "install wrote outside the snapshot: $(find "$env1/state/dotfiles/idle-backup" | tr '\n' ' ')"
+    fail "install wrote outside the snapshot: $(find "$env1/state/dill-do-ts/idle-backup" | tr '\n' ' ')"
 fi
 
 ACTION=restore-date TUI_INPUT_ANSWER="$first_date" run_menu "$env1" \
@@ -417,12 +417,12 @@ compare_trees "after restore of $xdg_date (distinct XDG_CONFIG_HOME)" \
 # --- scenario 4: overrides win on install and reinstall ----------------------
 env4="$work/env4"
 new_env "$env4"
-mkdir -p "$env4/state/dotfiles/overrides"
-cat >"$env4/state/dotfiles/overrides/input.lua" <<'OVERRIDE'
+mkdir -p "$env4/state/dill-do-ts/overrides"
+cat >"$env4/state/dill-do-ts/overrides/input.lua" <<'OVERRIDE'
 -- User input override
 hl.config({ input = { sensitivity = -0.42 } })
 OVERRIDE
-cat >"$env4/state/dotfiles/overrides/monitors.conf.sh" <<'OVERRIDE'
+cat >"$env4/state/dill-do-ts/overrides/monitors.conf.sh" <<'OVERRIDE'
 MON_COUNT=1
 MON_NAME=("OVERRIDE-1")
 MON_MODE=("1920x1080@60")
@@ -436,7 +436,7 @@ OVERRIDE
 RUN_MODULES=hypr,mouse-sensitivity run_menu "$env4" >"$env4/install1.log" 2>&1
 rc=$?
 if ((rc == 0)) &&
-    cmp -s "$env4/home/.config/hypr/input.lua" "$env4/state/dotfiles/overrides/input.lua" &&
+    cmp -s "$env4/home/.config/hypr/input.lua" "$env4/state/dill-do-ts/overrides/input.lua" &&
     grep -qF 'OVERRIDE-1' "$env4/home/.config/hypr/monitors.conf.sh" &&
     grep -qF 'name = "OVERRIDE-1"' "$env4/home/.config/hypr/monitors.lua"; then
     pass "install renders input.lua and monitors from user overrides"
@@ -444,15 +444,15 @@ else
     fail "override install failed (rc=$rc): input=$(head -1 "$env4/home/.config/hypr/input.lua" 2>/dev/null) monitors=$(grep -m1 'name =' "$env4/home/.config/hypr/monitors.lua" 2>/dev/null)"
 fi
 printf '-- Reinstalled override\nhl.config({ input = { sensitivity = -0.77 } })\n' \
-    >"$env4/state/dotfiles/overrides/input.lua"
-sed 's/OVERRIDE-1/OVERRIDE-2/g' "$env4/state/dotfiles/overrides/monitors.conf.sh" \
-    >"$env4/state/dotfiles/overrides/monitors.conf.sh.new"
-mv "$env4/state/dotfiles/overrides/monitors.conf.sh.new" \
-    "$env4/state/dotfiles/overrides/monitors.conf.sh"
+    >"$env4/state/dill-do-ts/overrides/input.lua"
+sed 's/OVERRIDE-1/OVERRIDE-2/g' "$env4/state/dill-do-ts/overrides/monitors.conf.sh" \
+    >"$env4/state/dill-do-ts/overrides/monitors.conf.sh.new"
+mv "$env4/state/dill-do-ts/overrides/monitors.conf.sh.new" \
+    "$env4/state/dill-do-ts/overrides/monitors.conf.sh"
 RUN_MODULES=hypr,mouse-sensitivity run_menu "$env4" >"$env4/install2.log" 2>&1
 rc=$?
 if ((rc == 0)) &&
-    cmp -s "$env4/home/.config/hypr/input.lua" "$env4/state/dotfiles/overrides/input.lua" &&
+    cmp -s "$env4/home/.config/hypr/input.lua" "$env4/state/dill-do-ts/overrides/input.lua" &&
     grep -qF 'OVERRIDE-2' "$env4/home/.config/hypr/monitors.conf.sh" &&
     grep -qF 'name = "OVERRIDE-2"' "$env4/home/.config/hypr/monitors.lua"; then
     pass "reinstall keeps user overrides winning for input.lua and monitors.conf.sh"

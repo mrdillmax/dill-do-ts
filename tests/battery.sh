@@ -3,7 +3,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SCRIPT="$ROOT/modules/battery/.local/bin/battery-alert.sh"
+SCRIPT="$ROOT/modules/battery/.local/bin/dill-do-ts/battery-alert.sh"
 PASS=0
 FAIL=0
 pass() { PASS=$((PASS + 1)); printf 'PASS %s\n' "$*"; }
@@ -11,7 +11,7 @@ fail() { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$*"; }
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-mkdir -p "$work/bin" "$work/bat" "$work/config/dotfiles"
+mkdir -p "$work/bin" "$work/bat" "$work/config/dill-do-ts"
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/notify"\n' "$work" >"$work/bin/notify-send"
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/power"\n' "$work" >"$work/bin/powerprofilesctl"
 chmod +x "$work/bin"/*

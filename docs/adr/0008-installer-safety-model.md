@@ -2,7 +2,7 @@
 
 `install.sh` touches packages, configs, services and the kernel, so its header
 fixes a safety model: every replaced file is backed up under
-`~/.dotfiles-backup/<timestamp>/`; `--dry-run` prints actions without changing
+`~/.dill-do-ts-backup/<timestamp>/`; `--dry-run` prints actions without changing
 anything; `/etc` files apply without per-file confirmation but each one is
 validated and the previous file is restored on failure; `mitigations=off` is
 an explicit opt-in only; services and uninstalls run only after an

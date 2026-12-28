@@ -21,7 +21,7 @@ Sources, by trust order when they disagree:
   `show` prints), `doc/org.bluez.Device.rst` (Trusted property) and
   `src/device.c` (`device_pause_auto_connect`) — property and trust
   semantics.
-- **repo**: `modules/control-center/.local/bin/dotfiles-control-center`
+- **repo**: `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center`
   (`bluetooth_hardware_present`, `bluetooth_connect`,
   `bluetooth_powered`, `bluetooth_toggle`, `bluetooth_page`,
   `config_check_cmd`).

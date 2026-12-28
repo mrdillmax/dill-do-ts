@@ -79,7 +79,7 @@ signal: re-verify before trusting it.
 | kitty.conf option groups + defaults (fonts, cursor, scrollback, mouse, bell, window layout, tab bar, colors, marks, `include`/`globinclude`/`geninclude`, `remember_window_size`, `background_blur`/`opacity`) | `kitty.md` |
 | kitty remote control: `allow_remote_control` values, `listen_on`, `remote_control_password`, `kitty @`/`kitten @` commands, `--match` fields, kitty env vars (`KITTY_WINDOW_ID`, `KITTY_PID`, `KITTY_LISTEN_ON`) | `kitty.md` |
 | kitty kittens list (24), `kitty +` entry points, keyboard shortcuts (`ctrl+shift+*`) | `kitty.md` |
-| kitty repo usage: stowed kitty.conf + matugen `themes/Matugen.conf` pipeline, `--class dotfiles-control-center` callers (autostart, control-center), hyprland float rule, TERMINAL/kdeglobals, `kitty btop` procsmng | `kitty.md` |
+| kitty repo usage: stowed kitty.conf + matugen `themes/Matugen.conf` pipeline, `--class dill-do-ts-control-center` callers (autostart, control-center), hyprland float rule, TERMINAL/kdeglobals, `kitty btop` procsmng | `kitty.md` |
 | fish CLI (`-c`, `-C`, `-N`, `-P`, exit status), config files run even for `fish -c`, `status is-interactive`/`is-login` gates | `fish.md` |
 | fish startup order: conf.d snippets (user → /etc → vendor_conf.d), natural sort, same-name dedup (user shadows vendor), system vs user config.fish | `fish.md` |
 | fish variables and scopes (universal/global/function/local, `fish_variables` SETUVAR, no appending universals in config.fish), `fish_greeting`, `fish_add_path` | `fish.md` |
@@ -97,7 +97,7 @@ signal: re-verify before trusting it.
 | swayosd repo usage: osd.lua binds + ENABLED=0 guard, repo-written swayosd-server.service (package ships none), control-center osd_toggle (service + bind guard) | `swayosd.md` |
 | wf-recorder options: `-f` (extension=muxer), `-o`/`-L` outputs (prompt without -o), `-g` geometry + slurp, `-c`/`-p` codec (default libx264), `-r` CFR vs `-D` damage control VFR, `-d`/`--no-dmabuf`, `-F` filter, `-y` overwrite prompt, audio `-a`/`--audio-backend` pulse/pipewire, `-R` 48000 | `wf-recorder.md` |
 | wf-recorder signals: SIGTERM/SIGINT/SIGHUP graceful, writer-thread finalization before exit (dead pid = complete mp4), SIGKILL loses file | `wf-recorder.md` |
-| wf-recorder repo usage: record.sh modes (region slurp / monitor hyprctl+rofi / window activewindow → -g), audio system/mic/both null-sink combo, libx264rgb crf=23 rationale, dotfiles-record.d state, SUPER+ALT+R toggle | `wf-recorder.md` |
+| wf-recorder repo usage: record.sh modes (region slurp / monitor hyprctl+rofi / window activewindow → -g), audio system/mic/both null-sink combo, libx264rgb crf=23 rationale, dill-do-ts-record.d state, SUPER+ALT+R toggle | `wf-recorder.md` |
 | systemd user services: `systemctl --user`, unit search paths (~/.config/systemd/user first), WantedBy [Install] symlinks, PartOf, ConditionEnvironment, StartLimitIntervalSec=0, %h specifier, enable vs start (--now), daemon-reload vs reload, is-enabled as state | `systemd.md` |
 | systemd.service: Type=simple default (start lies on bad binary) vs exec/dbus/oneshot, Restart values, on-failure semantics, RestartSec default 100ms; timer basics: OnCalendar/OnBootSec/OnUnitActiveSec, AccuracySec, Persistent; journalctl: -u→--user-unit with --user, --since/-b/-n/-p/-f, --vacuum-time needs root | `systemd.md` |
 | systemd repo usage: battery-alert/udiskie/swayosd-server units, enable_services lifecycle (list-unit-files check, daemon-reload, MODULES_ARG gate), unit-cleanup deselected-module pruning, control-center service_toggle, waybar --failed indicator, journalctl --vacuum-time=2d | `systemd.md` |
@@ -133,13 +133,13 @@ signal: re-verify before trusting it.
 | udiskie daemon options, config.yml (`device_config` rules, notifications), udiskie-mount/-umount, udisksctl commands + not-for-scripts warning | `storage.md` |
 | ddcutil commands (detect/getvcp/setvcp), `--sleep-multiplier`, verify-default man/help disagreement, i2c group permission | `storage.md` |
 | brightnessctl (not installed) operations/values, `-m` CSV field order (`id,class,curr,percent%,max`), repo brightness chain: brightness-adjust → panel-brightness → ddc-display, udiskie.service, control-center Display page | `storage.md` |
-| hdparm `-B`/`-S`/`-y`/`-C` semantics, `-S` timeout encoding (241-251 are 30-minute units; 242 = 60 minutes), repo HDD power chain: udev rule → dotfiles-hdd-power → /etc/dotfiles/hdd-power.conf | `storage.md` |
+| hdparm `-B`/`-S`/`-y`/`-C` semantics, `-S` timeout encoding (241-251 are 30-minute units; 242 = 60 minutes), repo HDD power chain: udev rule → dill-do-ts-hdd-power → /etc/dill-do-ts/hdd-power.conf | `storage.md` |
 | wtype virtual-keyboard options (`-M/-m/-P/-p/-k/-d/-s`), no `--help`; hyprpicker 0.4.8 options (man page stale, `-rz` freeze flags) | `input-tools.md` |
 | rofimoji actions (type/copy/clipboard), typer/clipboarder/selector auto-choice, rofimoji.rc, rofi-mode limits; nwg-look flags + gsettings apply | `input-tools.md` |
 | gum choose/confirm/input/style flags, lib/tui.sh fallback chain (gum→whiptail→dialog), `--selected` comma gotcha | `input-tools.md` |
 | fzf options (`--height`/`--preview`/`--multi`/`--expect`), exit codes 0/1/2/130, FZF_DEFAULT_OPTS, repo terminal pickers (autostart, control-center, fish rmpkg) | `input-tools.md` |
 | awww commands (img/clear/query/toggle), img options (`--outputs`/`--resize`/`--crop-gravity`), daemon options, socket/cache files | `hypr-helpers.md` |
-| hyprpolkitagent conf defaults + `QT_QUICK_BACKEND=software` autostart, hyprland-per-window-layout (daemon, two-layout requirement), hyprshutdown flags (`--post-cmd`/`--no-fork`/`--vt`), hyprsysteminfo removal and its dotfiles-system-info replacement | `hypr-helpers.md` |
+| hyprpolkitagent conf defaults + `QT_QUICK_BACKEND=software` autostart, hyprland-per-window-layout (daemon, two-layout requirement), hyprshutdown flags (`--post-cmd`/`--no-fork`/`--vt`), hyprsysteminfo removal and its dill-do-ts-system-info replacement | `hypr-helpers.md` |
 | kbuildsycoca6 options, `XDG_MENU_PREFIX=arch-` requirement (Dolphin "Open with"), autostart + install-time refresh; kopia/KopiaUI Electron app + autostart entry | `hypr-helpers.md` |
 | jq flags (`-r`/`-e`/`-s`/`--arg`), exit-status codes 0/1/4, repo hyprctl/dunstctl JSON callers | `misc-tools.md` |
 | syncthing commands, repo service enable + ufw 22000 ports; vmtouch `-t`/`-e`/`-q`, no help flag, ramcache warming | `misc-tools.md` |

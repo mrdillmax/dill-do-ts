@@ -117,16 +117,16 @@
   // Battery and network are event-driven custom modules: their scripts listen
   // to udev / NetworkManager and print a new JSON line per change.
   "custom/brightness": {
-    "exec": "~/.local/bin/waybar-brightness.sh",
+    "exec": "~/.local/bin/dill-do-ts/waybar-brightness.sh",
     "return-type": "json",
     "hide-empty-text": true,
     "tooltip": true,
-    "on-click": "~/.local/bin/brightness-adjust.sh up --osd",
-    "on-scroll-up": "~/.local/bin/brightness-adjust.sh up --osd",
-    "on-scroll-down": "~/.local/bin/brightness-adjust.sh down --osd"
+    "on-click": "~/.local/bin/dill-do-ts/brightness-adjust.sh up --osd",
+    "on-scroll-up": "~/.local/bin/dill-do-ts/brightness-adjust.sh up --osd",
+    "on-scroll-down": "~/.local/bin/dill-do-ts/brightness-adjust.sh down --osd"
   },
   "custom/battery": {
-    "exec": "~/.local/bin/waybar-battery.sh",
+    "exec": "~/.local/bin/dill-do-ts/waybar-battery.sh",
     "return-type": "json",
     "hide-empty-text": true,
     "tooltip": true
@@ -143,11 +143,11 @@
     }
   },
   "custom/network": {
-    "exec": "~/.local/bin/waybar-network.sh",
+    "exec": "~/.local/bin/dill-do-ts/waybar-network.sh",
     "return-type": "json",
     "hide-empty-text": true,
     "tooltip": true,
-    "on-click": "~/.local/bin/dotfiles-control-center --wifi"
+    "on-click": "~/.local/bin/dill-do-ts/dill-do-ts-control-center --wifi"
   },
 
   // Bluetooth stays hidden on machines without an adapter.
@@ -161,12 +161,12 @@
     "format-disabled": "\uf294",
     "format-no-controller": "",
     "tooltip-format": "{controller_alias}\n{controller_address}\n{device_alias}",
-    "on-click": "~/.local/bin/dotfiles-control-center --bluetooth"
+    "on-click": "~/.local/bin/dill-do-ts/dill-do-ts-control-center --bluetooth"
   },
 
   // Failed systemd units and repository updates stay hidden until they matter.
   "custom/units": {
-    "exec": "~/.local/bin/waybar-units.sh",
+    "exec": "~/.local/bin/dill-do-ts/waybar-units.sh",
     "return-type": "json",
     "interval": 30,
     "hide-empty-text": true,
@@ -174,13 +174,13 @@
     "on-click": "u=\"$(systemctl --failed --no-legend --plain 2>/dev/null; systemctl --user --failed --no-legend --plain 2>/dev/null)\"; s=\"No failed units\"; [ -n \"$u\" ] && s=\"Failed units\"; if command -v dunstify >/dev/null 2>&1; then dunstify -u critical -a Waybar \"$s\" \"$u\"; else notify-send -u critical -a Waybar \"$s\" \"$u\"; fi"
   },
   "custom/update": {
-    "exec": "~/.local/bin/waybar-update.sh",
+    "exec": "~/.local/bin/dill-do-ts/waybar-update.sh",
     "return-type": "json",
     "interval": 21600,
     "signal": 9,
     "hide-empty-text": true,
     "tooltip": true,
-    "on-click": "~/.local/bin/waybar-update.sh --click"
+    "on-click": "~/.local/bin/dill-do-ts/waybar-update.sh --click"
   },
 
   // Date and clock. The calendar appears in the tooltip.
@@ -305,7 +305,7 @@
   // only while the default source is muted. Clicking unmutes it. The script
   // exits cleanly when no audio server is around.
   "custom/mic": {
-    "exec": "~/.local/bin/waybar-mic.sh",
+    "exec": "~/.local/bin/dill-do-ts/waybar-mic.sh",
     "return-type": "json",
     "hide-empty-text": true,
     "tooltip": true,

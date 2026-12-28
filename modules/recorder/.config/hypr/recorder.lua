@@ -1,8 +1,8 @@
 -- Optional: screen recording toggle.
--- Control-center toggle: dotfiles/recorder.conf in the state dir with
+-- Control-center toggle: dill-do-ts/recorder.conf in the state dir with
 -- ENABLED=0 skips this bind while the file stays linked (absent = enabled).
 local state = os.getenv("XDG_STATE_HOME") or ((os.getenv("HOME") or "") .. "/.local/state")
-local conf = io.open(state .. "/dotfiles/recorder.conf")
+local conf = io.open(state .. "/dill-do-ts/recorder.conf")
 if conf then
     local body = conf:read("a")
     conf:close()

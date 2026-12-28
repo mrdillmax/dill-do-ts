@@ -4,7 +4,7 @@
 # `tide configure`. A fresh fisher install seeds the lean preset, so this file
 # does not copy any prompt settings.
 #
-# An older dotfiles version exported fish_variables through `string escape`.
+# An older dill-do-ts version exported fish_variables through `string escape`.
 # Empty values became literal quotes, and Tide then ran
 # `string shorten -''m24` on every prompt. Remove those broken values so the
 # preset from `tide configure` (or Tide's default) applies again.

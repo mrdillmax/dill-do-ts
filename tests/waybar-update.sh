@@ -5,7 +5,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SCRIPT="$ROOT/modules/waybar/.local/bin/waybar-update.sh"
+SCRIPT="$ROOT/modules/waybar/.local/bin/dill-do-ts/waybar-update.sh"
 PASS=0
 FAIL=0
 
@@ -26,7 +26,7 @@ done
 
 UPDATE_SUMMARY_CACHE="$work/cache"
 XDG_CACHE_HOME="$work/home/.cache"
-DOTFILES_UPDATE_CHECK="$work/bin/dotfiles-update-check"
+DILL_DO_TS_UPDATE_CHECK="$work/bin/dill-do-ts-update-check"
 PACMAN_LOG="$work/log/pacman"
 YAY_LOG="$work/log/yay"
 SUDO_LOG="$work/log/sudo"
@@ -35,14 +35,14 @@ PKILL_LOG="$work/log/pkill"
 PACMAN_QU="$work/pacman-qu"
 YAY_QUA="$work/yay-qua"
 STUB_BEHIND=5
-export UPDATE_SUMMARY_CACHE XDG_CACHE_HOME DOTFILES_UPDATE_CHECK
+export UPDATE_SUMMARY_CACHE XDG_CACHE_HOME DILL_DO_TS_UPDATE_CHECK
 export PACMAN_LOG YAY_LOG SUDO_LOG KITTY_LOG PKILL_LOG PACMAN_QU YAY_QUA STUB_BEHIND
 
 # stubs ---------------------------------------------------------------
 
-cat >"$work/bin/dotfiles-update-check" <<'STUB'
+cat >"$work/bin/dill-do-ts-update-check" <<'STUB'
 #!/bin/sh
-# Answers like dotfiles-update-check.sh --refresh --json; the count comes
+# Answers like dill-do-ts-update-check.sh --refresh --json; the count comes
 # from $STUB_BEHIND at run time.
 printf '{"status":"behind","behind":%s,"ahead":0,"local":"x","remote":"y","cached":false}\n' "$STUB_BEHIND"
 STUB
@@ -91,10 +91,10 @@ clear_logs() { rm -f "$PACMAN_LOG" "$YAY_LOG" "$SUDO_LOG" "$KITTY_LOG" "$PKILL_L
 
 # cache read ----------------------------------------------------------
 
-printf 'fetched=%s\npacman=2\naur=1\ndotfiles=3\n' "$(date +%s)" >"$UPDATE_SUMMARY_CACHE"
+printf 'fetched=%s\npacman=2\naur=1\ndill_do_ts=3\n' "$(date +%s)" >"$UPDATE_SUMMARY_CACHE"
 out="$(run_script)"
 if [[ $out == *'"class":"updates"'* && $out == *' 6"'* &&
-      $out == *'repos: 2'* && $out == *'AUR: 1'* && $out == *'dotfiles: 3 behind'* ]]; then
+      $out == *'repos: 2'* && $out == *'AUR: 1'* && $out == *'dill-do-ts: 3 behind'* ]]; then
     pass "the cache counts sum into one badge with a per-source tooltip"
 else
     fail "read output: $out"
@@ -105,7 +105,7 @@ else
     fail "read mode touched the sources: $(cat "$PACMAN_LOG" "$YAY_LOG" "$SUDO_LOG" 2>/dev/null)"
 fi
 
-printf 'fetched=%s\npacman=0\naur=0\ndotfiles=0\n' "$(date +%s)" >"$UPDATE_SUMMARY_CACHE"
+printf 'fetched=%s\npacman=0\naur=0\ndill_do_ts=0\n' "$(date +%s)" >"$UPDATE_SUMMARY_CACHE"
 clear_logs
 out="$(run_script)"
 if [[ $out == '{"text": ""}' ]]; then
@@ -138,7 +138,7 @@ for _ in {1..100}; do
 done
 cache="$(cat "$UPDATE_SUMMARY_CACHE" 2>/dev/null)"
 if grep -q '^pacman=2$' <<<"$cache" && grep -q '^aur=1$' <<<"$cache" &&
-    grep -q '^dotfiles=4$' <<<"$cache" && grep -q '^fetched=[0-9]' <<<"$cache"; then
+    grep -q '^dill_do_ts=4$' <<<"$cache" && grep -q '^fetched=[0-9]' <<<"$cache"; then
     pass "a missing cache triggers a background recount of every source"
 else
     fail "background cache: $cache"
@@ -157,7 +157,7 @@ fi
 
 # A cache older than the 6h self-heal threshold recounts in the background
 # even when the counts are zero: the badge must not freeze on stale data.
-printf 'fetched=%s\npacman=0\naur=0\ndotfiles=0\n' "$(( $(date +%s) - 90000 ))" >"$UPDATE_SUMMARY_CACHE"
+printf 'fetched=%s\npacman=0\naur=0\ndill_do_ts=0\n' "$(( $(date +%s) - 90000 ))" >"$UPDATE_SUMMARY_CACHE"
 clear_logs
 out="$(run_script)"
 if [[ $out == '{"text": ""}' ]]; then
@@ -183,14 +183,14 @@ STUB_BEHIND=5
 rm -f "$UPDATE_SUMMARY_CACHE"
 clear_logs
 out="$(run_script --refresh)"
-if [[ $out == 'pending updates: 2 repo, 1 AUR, 5 dotfiles behind' ]]; then
+if [[ $out == 'pending updates: 2 repo, 1 AUR, 5 dill-do-ts behind' ]]; then
     pass "the refresh reports the summed counts"
 else
     fail "refresh output: $out"
 fi
 cache="$(cat "$UPDATE_SUMMARY_CACHE" 2>/dev/null)"
 if grep -q '^pacman=2$' <<<"$cache" && grep -q '^aur=1$' <<<"$cache" &&
-    grep -q '^dotfiles=5$' <<<"$cache"; then
+    grep -q '^dill_do_ts=5$' <<<"$cache"; then
     pass "the refresh writes every source into the cache"
 else
     fail "refresh cache: $cache"
@@ -219,7 +219,7 @@ rm -f "$KITTY_LOG"
 run_script --click >/dev/null 2>&1
 klog="$(cat "$KITTY_LOG" 2>/dev/null)"
 quoted_root="$(printf '%q' "$ROOT")"
-if grep -qF -- '--class dotfiles-control-center' <<<"$klog" &&
+if grep -qF -- '--class dill-do-ts-control-center' <<<"$klog" &&
     [[ $klog != *--hold* ]] &&
     grep -qF -- 'read -rsn1' <<<"$klog" &&
     grep -qF -- "git -C $quoted_root pull --ff-only" <<<"$klog" &&
@@ -379,7 +379,7 @@ fi
 CONF="$ROOT/modules/waybar/module.conf"
 UNIT_DIR="$ROOT/modules/waybar/.config/systemd/user"
 if grep -q 'SERVICES=(waybar-update-refresh.timer)' "$CONF" &&
-    grep -q 'ExecStart=%h/.local/bin/waybar-update.sh --refresh' "$UNIT_DIR/waybar-update-refresh.service" &&
+    grep -q 'ExecStart=%h/.local/bin/dill-do-ts/waybar-update.sh --refresh' "$UNIT_DIR/waybar-update-refresh.service" &&
     grep -q 'Type=oneshot' "$UNIT_DIR/waybar-update-refresh.service" &&
     grep -q 'OnCalendar=daily' "$UNIT_DIR/waybar-update-refresh.timer" &&
     grep -q 'Persistent=true' "$UNIT_DIR/waybar-update-refresh.timer" &&

@@ -3,7 +3,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-HELPER="$ROOT/modules/recorder/.local/bin/record.sh"
+HELPER="$ROOT/modules/recorder/.local/bin/dill-do-ts/record.sh"
 PASS=0
 FAIL=0
 pass() { PASS=$((PASS + 1)); printf 'PASS %s\n' "$*"; }
@@ -11,7 +11,7 @@ fail() { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$*"; }
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-mkdir -p "$work/bin" "$work/run" "$work/videos" "$work/config/dotfiles"
+mkdir -p "$work/bin" "$work/run" "$work/videos" "$work/config/dill-do-ts"
 # Isolate from user's real config so tests are reproducible.
 export XDG_CONFIG_HOME="$work/config"
 # The real wf-recorder installs an explicit SIGINT handler (it links
@@ -27,7 +27,7 @@ PATH="$work/bin:$PATH"
 XDG_RUNTIME_DIR="$work/run"
 XDG_VIDEOS_DIR="$work/videos"
 export PATH XDG_RUNTIME_DIR XDG_VIDEOS_DIR
-pidfile="$work/run/dotfiles-record.d/pid"
+pidfile="$work/run/dill-do-ts-record.d/pid"
 
 start_out="$("$HELPER" start)"
 if [[ -s $pidfile ]] && grep -q '10,10 100x100' "$work/ffargs" &&
@@ -67,7 +67,7 @@ fi
 # Window mode: geometry comes from hyprctl activewindow (comma separated).
 printf '#!/bin/sh\nprintf "Window 1 -> title:\\n\\tat: 7,51\\n\\tsize: 1906,1022\\n"\n' >"$work/bin/hyprctl"
 chmod +x "$work/bin/hyprctl"
-printf 'MODE=window\nAUDIO=off\nFPS=60\n' >"$work/config/dotfiles/record.conf"
+printf 'MODE=window\nAUDIO=off\nFPS=60\n' >"$work/config/dill-do-ts/record.conf"
 : >"$work/ffargs"
 if "$HELPER" start >/dev/null 2>&1 && grep -q '7,51 1906x1022' "$work/ffargs"; then
     pass "window mode records the active window geometry"

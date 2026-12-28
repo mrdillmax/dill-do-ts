@@ -3,7 +3,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BIN="$ROOT/modules/waybar/.local/bin"
+BIN="$ROOT/modules/waybar/.local/bin/dill-do-ts"
 PASS=0
 FAIL=0
 pass() { PASS=$((PASS + 1)); printf 'PASS %s\n' "$*"; }
@@ -323,12 +323,12 @@ else
 fi
 
 # Old autostart entries must move to the explicit managed config path.
-AUTOSTART="$ROOT/modules/autostart/.local/bin/autostart.sh"
-mkdir -p "$work/home/.local/state/dotfiles" "$work/autostart-bin" "$work/run"
+AUTOSTART="$ROOT/modules/autostart/.local/bin/dill-do-ts/autostart.sh"
+mkdir -p "$work/home/.local/state/dill-do-ts" "$work/autostart-bin" "$work/run"
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/uwsm.args"\n' "$work" >"$work/autostart-bin/uwsm"
 printf '#!/bin/sh\nexit 0\n' >"$work/autostart-bin/waybar"
 chmod +x "$work/autostart-bin/uwsm" "$work/autostart-bin/waybar"
-state="$work/home/.local/state/dotfiles/autostart.tsv"
+state="$work/home/.local/state/dill-do-ts/autostart.tsv"
 printf '1\twaybar\tuwsm app -- waybar\n' >"$state"
 HOME="$work/home" XDG_RUNTIME_DIR="$work/run" XDG_STATE_HOME="$work/home/.local/state" \
     PATH="$work/autostart-bin:$PATH" "$AUTOSTART" run >/dev/null 2>&1

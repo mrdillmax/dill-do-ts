@@ -22,7 +22,7 @@ for arg in "$@"; do
     esac
 done
 
-STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dill-do-ts"
 RESUME_STAMP="$STATE_DIR/resumed-at"
 
 have() { command -v "$1" >/dev/null 2>&1; }

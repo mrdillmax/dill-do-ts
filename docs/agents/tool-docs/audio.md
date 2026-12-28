@@ -21,8 +21,8 @@ Sources, by trust order when they disagree:
   attribution of the binaries, 2026-12-17.
 - **repo**: `modules/waybar/.config/waybar/config.jsonc` (pulseaudio
   modules, mpris module), `modules/osd/.config/hypr/osd.lua`,
-  `modules/recorder/.local/bin/record.sh`,
-  `modules/control-center/.local/bin/dotfiles-control-center`
+  `modules/recorder/.local/bin/dill-do-ts/record.sh`,
+  `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center`
   (`sound_page`), `tests/binds.sh`.
 
 Stamp format: `[version | date | source]`, see `INDEX.md`.
@@ -150,13 +150,13 @@ The sign position differs — **wpctl appends** the sign (`5%+`),
   index or all instances by name. `[man pactl(1) | libpulse 17.0+r134
   | 2026-12-17]`
 - record.sh "both" mode (wf-recorder takes only one `-a`): load
-  `module-null-sink` (`sink_name=dotfiles-rec-combo`,
+  `module-null-sink` (`sink_name=dill-do-ts-rec-combo`,
   `sink_properties=device.description="Recording+Combo"` — a null sink
   discards audio, so nothing plays back through the speakers and there
   is no feedback), then two `module-loopback`s routing
   `<default-sink>.monitor` and the default source into it, and records
-  `dotfiles-rec-combo.monitor`. All three module IDs are written to the
-  `combo` file in the `dotfiles-record.d` runtime dir and unloaded on
+  `dill-do-ts-rec-combo.monitor`. All three module IDs are written to the
+  `combo` file in the `dill-do-ts-record.d` runtime dir and unloaded on
   stop — leftover loopbacks were the cause of persistent microphone
   feedback after recording. `[repo record.sh audio_args/stop;
   wf-recorder.md]`

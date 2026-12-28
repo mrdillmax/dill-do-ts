@@ -11,7 +11,7 @@
 #   sun    on at sunset, off at sunrise for latitude,longitude
 set -uo pipefail
 
-STATE_DIR="${STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles}"
+STATE_DIR="${STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/dill-do-ts}"
 STATE_FILE="$STATE_DIR/nightlight.conf"
 PID_FILE="$STATE_DIR/nightlight.watch.pid"
 LOG_FILE="$STATE_DIR/nightlight.log"

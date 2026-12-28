@@ -4,15 +4,15 @@
 # choice is the mitigations=off kernel option. The run then enables the
 # selected services and regenerates GRUB and the initramfs when their files
 # were installed.
-[[ -n ${_DOTFILES_SYSTEM:-} ]] && return 0
-_DOTFILES_SYSTEM=1
+[[ -n ${_DILL_DO_TS_SYSTEM:-} ]] && return 0
+_DILL_DO_TS_SYSTEM=1
 
 # shellcheck source=lib/dns.sh
-source "$DOTFILES_DIR/lib/dns.sh"
+source "$DILL_DO_TS_DIR/lib/dns.sh"
 # shellcheck source=lib/dns_config.sh
-source "$DOTFILES_DIR/lib/dns_config.sh"
+source "$DILL_DO_TS_DIR/lib/dns_config.sh"
 # shellcheck source=lib/firewall.sh
-source "$DOTFILES_DIR/lib/firewall.sh"
+source "$DILL_DO_TS_DIR/lib/firewall.sh"
 
 # Optional filter: SYSTEM_COMPONENTS=(dns zram ...). Empty means "everything".
 if [[ -z ${SYSTEM_COMPONENTS+x} ]]; then
@@ -46,7 +46,7 @@ system_rel_component() {
 }
 
 system_file_map() {
-    local root="$DOTFILES_DIR/system"
+    local root="$DILL_DO_TS_DIR/system"
     local src rel component
 
     while IFS= read -r src; do
@@ -60,8 +60,8 @@ system_file_map() {
                 continue
                 ;;
             unbound/pi-hole.conf)            printf '%s\t%s\t%s\n' "$src" "$(dns_unbound_conf_path)" "0644" ;;
-            pihole/dotfiles-dnsmasq.conf)    printf '%s\t%s\t%s\n' "$src" "/etc/dnsmasq.d/dotfiles.conf" "0644" ;;
-            zram/99-dotfiles.conf)           printf '%s\t%s\t%s\n' "$src" "/etc/systemd/zram-generator.conf.d/99-dotfiles.conf" "0644" ;;
+            pihole/dill-do-ts-dnsmasq.conf)    printf '%s\t%s\t%s\n' "$src" "/etc/dnsmasq.d/dill-do-ts.conf" "0644" ;;
+            zram/99-dill-do-ts.conf)           printf '%s\t%s\t%s\n' "$src" "/etc/systemd/zram-generator.conf.d/99-dill-do-ts.conf" "0644" ;;
             cpupower/cpupower)               printf '%s\t%s\t%s\n' "$src" "/etc/default/cpupower" "0644" ;;
             ram-cache/*)                     printf '%s\t%s\t%s\n' "$src" "/etc/sysctl.d/${rel#ram-cache/}" "0644" ;;
             pacman/hooks/*)                  printf '%s\t%s\t%s\n' "$src" "/etc/pacman.d/hooks/${rel#pacman/hooks/}" "0644" ;;
@@ -69,9 +69,9 @@ system_file_map() {
             networkmanager/rc-manager.conf)  printf '%s\t%s\t%s\n' "$src" "/etc/NetworkManager/conf.d/rc-manager.conf" "0644" ;;
             resolv.conf)                     printf '%s\t%s\t%s\n' "$src" "/etc/resolv.conf" "0644" ;;
             systemd/*)                       printf '%s\t%s\t%s\n' "$src" "/etc/systemd/system/${rel#systemd/}" "0644" ;;
-            grub/99-dotfiles.cfg)
+            grub/99-dill-do-ts.cfg)
                 if [[ ${GPU_PROFILE:-} == nvidia || ${GPU_PROFILE:-} == hybrid ]]; then
-                    printf '%s\t%s\t%s\n' "$src" "/etc/default/grub.d/99-dotfiles.cfg" "0644"
+                    printf '%s\t%s\t%s\n' "$src" "/etc/default/grub.d/99-dill-do-ts.cfg" "0644"
                 fi
                 ;;
             grub/themes/*)
@@ -81,9 +81,9 @@ system_file_map() {
                     printf '%s\t%s\t%s\n' "$src" "/boot/grub/themes/${rel#grub/themes/}" "0644"
                 fi
                 ;;
-            mkinitcpio/99-dotfiles.conf)
+            mkinitcpio/99-dill-do-ts.conf)
                 if [[ ${GPU_PROFILE:-} == nvidia || ${GPU_PROFILE:-} == hybrid ]]; then
-                    printf '%s\t%s\t%s\n' "$src" "/etc/mkinitcpio.conf.d/99-dotfiles.conf" "0644"
+                    printf '%s\t%s\t%s\n' "$src" "/etc/mkinitcpio.conf.d/99-dill-do-ts.conf" "0644"
                 fi
                 ;;
             modprobe/nvidia.conf)
@@ -93,7 +93,7 @@ system_file_map() {
                 ;;
             modprobe/*)                      printf '%s\t%s\t%s\n' "$src" "/etc/modprobe.d/${rel#modprobe/}" "0644" ;;
             hdd-power/bin/*)                 printf '%s\t%s\t%s\n' "$src" "/usr/local/sbin/${rel#hdd-power/bin/}" "0755" ;;
-            hdd-power/conf/*)                printf '%s\t%s\t%s\n' "$src" "/etc/dotfiles/${rel#hdd-power/conf/}" "0644" ;;
+            hdd-power/conf/*)                printf '%s\t%s\t%s\n' "$src" "/etc/dill-do-ts/${rel#hdd-power/conf/}" "0644" ;;
             hdd-power/sudoers/*)             printf '%s\t%s\t%s\n' "$src" "/etc/sudoers.d/${rel#hdd-power/sudoers/}" "0440" ;;
             hdd-power/udev/*)                printf '%s\t%s\t%s\n' "$src" "/etc/udev/rules.d/${rel#hdd-power/udev/}" "0644" ;;
             *)                               printf 'warning: unmapped system file: %s\n' "$rel" >&2 ;;
@@ -409,7 +409,7 @@ merge_makepkg_conf() {
 }
 
 enable_system_services() {
-    local conf="$DOTFILES_DIR/system/services/services.conf"
+    local conf="$DILL_DO_TS_DIR/system/services/services.conf"
     local service service_unit package note label
     local -a labels=() picked=() checked=()
 
@@ -688,7 +688,7 @@ install_system_configs() {
         info "Configuring the Pi-hole + unbound chain"
         if command -v pihole-FTL >/dev/null 2>&1; then
             dns_pihole_apply || warn "could not apply the Pi-hole settings"
-            dns_adlists_sync "$DOTFILES_DIR/system/pihole/adlists.txt" \
+            dns_adlists_sync "$DILL_DO_TS_DIR/system/pihole/adlists.txt" \
                 || warn "could not update the adlists"
         else
             warn "pihole-FTL is not installed; Pi-hole settings were not applied"
@@ -713,14 +713,14 @@ install_system_configs() {
 
     if (( zram_changed )); then
         run systemctl start systemd-zram-setup@zram0.service \
-            || warn "could not start zram; check /etc/systemd/zram-generator.conf.d/99-dotfiles.conf"
+            || warn "could not start zram; check /etc/systemd/zram-generator.conf.d/99-dill-do-ts.conf"
     fi
     if (( hdd_changed )); then
         # The rule only fires on device events; apply to the disks already
         # attached so the first boot after install is not timer-less.
         run udevadm control --reload \
             || warn "udev rules were not reloaded"
-        run /usr/local/sbin/dotfiles-hdd-power apply all \
+        run /usr/local/sbin/dill-do-ts-hdd-power apply all \
             || warn "HDD power settings were not applied"
     fi
     if system_component_wanted cpupower; then

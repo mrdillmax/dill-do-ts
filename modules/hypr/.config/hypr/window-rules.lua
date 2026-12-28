@@ -173,8 +173,8 @@ return function(ctx)
     -- Control center helpers run in floating terminals so fzf, nmcli and the
     -- package tools do not take over a workspace.
     hl.window_rule({
-        name = "dotfiles-control-center-float",
-        match = { class = "^dotfiles-control-center$" },
+        name = "dill-do-ts-control-center-float",
+        match = { class = "^dill-do-ts-control-center$" },
         float = true,
         center = true,
         size = { 860, 560 },

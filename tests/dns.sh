@@ -255,10 +255,10 @@ else
 fi
 
 # 6. The system map installs drop-ins and never the stock/generated files.
-map="$(DOTFILES_DIR="$ROOT" DRY_RUN=1 bash -c '
+map="$(DILL_DO_TS_DIR="$ROOT" DRY_RUN=1 bash -c '
     unset UNBOUND_PI_HOLE_CONF
     SYSTEM_COMPONENTS=()
-    source "$DOTFILES_DIR/lib/system.sh"
+    source "$DILL_DO_TS_DIR/lib/system.sh"
     system_file_map
 ' 2>&1)"
 if grep -q '/etc/unbound/unbound.conf.d/pi-hole.conf' <<<"$map"; then
@@ -266,7 +266,7 @@ if grep -q '/etc/unbound/unbound.conf.d/pi-hole.conf' <<<"$map"; then
 else
     fail "map does not install the unbound drop-in"
 fi
-if grep -q '/etc/dnsmasq.d/dotfiles.conf' <<<"$map"; then
+if grep -q '/etc/dnsmasq.d/dill-do-ts.conf' <<<"$map"; then
     pass "map installs the dnsmasq drop-in"
 else
     fail "map does not install the dnsmasq drop-in"
@@ -287,9 +287,9 @@ if grep -Eq '/etc/unbound/unbound\.conf[[:space:]]|/etc/pihole/dnsmasq\.conf' <<
 else
     pass "map leaves the stock and generated files alone"
 fi
-services_map="$(DOTFILES_DIR="$ROOT" DRY_RUN=1 bash -c '
+services_map="$(DILL_DO_TS_DIR="$ROOT" DRY_RUN=1 bash -c '
     SYSTEM_COMPONENTS=(services)
-    source "$DOTFILES_DIR/lib/system.sh"
+    source "$DILL_DO_TS_DIR/lib/system.sh"
     system_file_map
 ' 2>&1)"
 if grep -q '/etc/resolv.conf' <<<"$services_map"; then

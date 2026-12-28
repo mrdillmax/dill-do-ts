@@ -24,8 +24,8 @@ Sources, by trust order when they disagree:
 - **repo**: `modules/matugen/.config/matugen/config.toml.in`,
   `modules/matugen/.config/matugen/templates/*`,
   `modules/matugen/module.conf`, `lib/theme.sh`, `lib/install.sh`,
-  `modules/theme-menu/.local/bin/theme-menu.sh`,
-  `modules/control-center/.local/bin/dotfiles-control-center`,
+  `modules/theme-menu/.local/bin/dill-do-ts/theme-menu.sh`,
+  `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center`,
   `tests/{configs,theme-templates,theme}.sh`.
 
 No man page for matugen (`man matugen`: no entry; checked
@@ -351,7 +351,7 @@ is never committed — templates are the source of truth.
   fallback palette when the file is absent. `[repo config.toml.in,
   templates/*, modules/hypr/.config/hypr/hyprland.lua:33]`
 - **post_hook reloads**: kitty `SIGUSR1`, `dunstctl reload`, btop
-  `USR2`, `~/.local/bin/matugen-spicetify.sh` (runs `spicetify apply -n`
+  `USR2`, `~/.local/bin/dill-do-ts/matugen-spicetify.sh` (runs `spicetify apply -n`
   and warns to run `spicetify backup apply` after reinstalling Spotify
   when it fails), waybar `SIGUSR2`, and gtk3
   `gsettings set ... gtk-theme adw-gtk3-{{mode}}`
@@ -368,20 +368,20 @@ is never committed — templates are the source of truth.
 - **Interactive path**: `theme-menu.sh apply_colors` runs
   `matugen image <wp> --mode <m> --type <t> --prefer saturation
   [--source-color-index N]`, then applies the wallpaper and gsettings
-  itself. State in `~/.local/state/dotfiles/theme.conf` (wallpaper,
+  itself. State in `~/.local/state/dill-do-ts/theme.conf` (wallpaper,
   per-output wallpapers, mode, type, source_index); it writes
   `~/.config/hypr/wallpaper.path` for Hyprland and the theme scripts.
   `[repo theme-menu.sh]`
 - **Control Center**: the wallpaper/theme/accent pages shell out to
   `theme-menu.sh --apply`; the accent picker lists candidates with
   `matugen image <wp> --show-source-colors` and applies
-  `--source-index`. `[repo dotfiles-control-center:1142-1151,
+  `--source-index`. `[repo dill-do-ts-control-center:1142-1151,
   1324-1348, 1461-1491]`
 - **Wallpaper resolution** (`lib/theme.sh theme_wallpaper_path`):
   `~/.config/hypr/wallpaper.path` first, else the `image =` line of
   the rendered `~/.config/hypr/colors.lua`. `[repo lib/theme.sh]`
 - **Source-color index state**: `source_index=0-4` in
-  `~/.local/state/dotfiles/theme.conf` maps to
+  `~/.local/state/dill-do-ts/theme.conf` maps to
   `--source-color-index N`; unset/`auto` maps to `--prefer
   saturation`. `[repo lib/theme.sh theme_source_args]`
 - **Generated output hygiene**: `lib/secrets.sh` and

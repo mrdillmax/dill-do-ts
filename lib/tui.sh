@@ -5,8 +5,8 @@
 # (TUI_SELECTION, TUI_SELECTION_INDEXES, TUI_CHOICE, TUI_CHOICE_INDEX).
 # ASSUME_YES short-circuits confirm to yes and input to the default; with no
 # stdin terminal confirm answers no and the checklists select nothing.
-[[ -n ${_DOTFILES_TUI:-} ]] && return 0
-_DOTFILES_TUI=1
+[[ -n ${_DILL_DO_TS_TUI:-} ]] && return 0
+_DILL_DO_TS_TUI=1
 
 TUI_SELECTION=()
 TUI_SELECTION_INDEXES=()
@@ -44,7 +44,7 @@ tui_utf8() {
 
 # Unicode symbols with an ASCII fallback for non-UTF-8 terminals.
 tui_ascii() {
-    [[ ${DOTFILES_ASCII:-0} == 1 ]] || ! tui_utf8
+    [[ ${DILL_DO_TS_ASCII:-0} == 1 ]] || ! tui_utf8
 }
 
 tui_symbol() {

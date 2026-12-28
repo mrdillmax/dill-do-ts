@@ -9,13 +9,13 @@ set -uo pipefail
 REAL_HOME="${HOME:?HOME is not set}"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$REAL_HOME/.config}"
 THEME="$CONFIG_HOME/rofi/control-center.rasi"
-CACHE_DIR="${XDG_CACHE_HOME:-$REAL_HOME/.cache}/dotfiles/wallpaper-thumbs"
-STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dotfiles"
+CACHE_DIR="${XDG_CACHE_HOME:-$REAL_HOME/.cache}/dill-do-ts/wallpaper-thumbs"
+STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dill-do-ts"
 
 # Resolve the repository through the installed symlink. A copy without the
 # repository loses only the installer shortcuts.
 SELF="$(readlink -f -- "${BASH_SOURCE[0]}")"
-ROOT="$(cd -- "$(dirname -- "$SELF")/../../../.." 2>/dev/null && pwd || true)"
+ROOT="$(cd -- "$(dirname -- "$SELF")/../../../../.." 2>/dev/null && pwd || true)"
 if [[ -z $ROOT || ! -x $ROOT/install.sh ]]; then
     ROOT=""
 fi
@@ -325,7 +325,7 @@ run_terminal() {
         script+="; rc=\$?; printf '\n[exit %s] Press any key to close.' \"\$rc\"; read -rsn1"
     fi
     if have kitty; then
-        kitty --class dotfiles-control-center -e bash -lc "$script"
+        kitty --class dill-do-ts-control-center -e bash -lc "$script"
     elif have x-terminal-emulator; then
         x-terminal-emulator -e bash -lc "$script"
     else
@@ -491,18 +491,18 @@ docs_page() {
             "README") open_readme; exit 0 ;;
             "Links") docs_links ;;
             "System info")
-                if have dotfiles-system-info; then
+                if have dill-do-ts-system-info; then
                     local -a rows=() escaped=()
                     local row
                     # The helper owns data collection; this menu owns Pango
                     # presentation. Escape plain rows before show_info.
-                    mapfile -t rows < <(dotfiles-system-info 2>/dev/null)
+                    mapfile -t rows < <(dill-do-ts-system-info 2>/dev/null)
                     for row in "${rows[@]}"; do
                         escaped+=("$(pango_escape "$row")")
                     done
                     show_info "System info" "${escaped[@]}"
                 else
-                    message "dotfiles-system-info is not installed."
+                    message "dill-do-ts-system-info is not installed."
                 fi
                 exit 0
                 ;;
@@ -1998,7 +1998,7 @@ monitors_page() {
 # a detached watchdog (setsid) restores the previous one when no keep answer
 # arrives within the window.
 monitor_layout_page() {
-    "$ROOT/modules/control-center/.local/bin/dotfiles-monitor-layout.sh" layout
+    "$ROOT/modules/control-center/.local/bin/dill-do-ts/dill-do-ts-monitor-layout.sh" layout
 }
 
 # Workspace layout editor (task 113): per-monitor workspace ranges picked
@@ -2212,7 +2212,7 @@ ws_editor_loop() {
 
 workspaces_page() {
     if [[ -z $ROOT || ! -r $ROOT/lib/monitors.sh ]]; then
-        notify "The Workspaces editor needs the dotfiles repository"
+        notify "The Workspaces editor needs the dill-do-ts repository"
         return 0
     fi
     # common.sh redefines die, which the control center defines itself, so
@@ -2221,7 +2221,7 @@ workspaces_page() {
     # BACKUP_DIR let the rendered copies be recorded and backed up like the
     # installer's).
     (
-        export DOTFILES_DIR="$ROOT"
+        export DILL_DO_TS_DIR="$ROOT"
         if host_is_laptop; then HOST_NAME=laptop; else HOST_NAME=desktop; fi
         # Setup globals for the sourced libs (the set install.sh's init_setup
         # provides). One export line: shellcheck cannot trace the sourced
@@ -2229,7 +2229,7 @@ workspaces_page() {
         backup_ts="$(date +%Y-%m-%d_%H%M%S)"
         export DRY_RUN=0 ASSUME_YES=0 VERBOSE=0 \
             STATE_FILE="$STATE_DIR/managed.tsv" \
-            BACKUP_DIR="$REAL_HOME/.dotfiles-backup/$backup_ts"
+            BACKUP_DIR="$REAL_HOME/.dill-do-ts-backup/$backup_ts"
         mkdir -p -- "$STATE_DIR" 2>/dev/null || true
         # shellcheck source=/dev/null
         source "$ROOT/lib/common.sh"
@@ -2271,7 +2271,7 @@ sound_page() {
 }
 
 # Recorder settings: capture mode, audio source, frame rate and destination.
-# The values live in ~/.config/dotfiles/record.conf, which record.sh reads
+# The values live in ~/.config/dill-do-ts/record.conf, which record.sh reads
 # on start. The page owns the four keys below; record_save rewrites them and
 # keeps every other line as the user's (task 157).
 record_config_values() {
@@ -2279,7 +2279,7 @@ record_config_values() {
     REC_AUDIO=system
     REC_FPS=60
     REC_OUTPUT=""
-    local file="$CONFIG_HOME/dotfiles/record.conf" key value
+    local file="$CONFIG_HOME/dill-do-ts/record.conf" key value
     [[ -r $file ]] || return 0
     while IFS='=' read -r key value; do
         case "$key" in
@@ -2292,7 +2292,7 @@ record_config_values() {
 }
 
 record_save() {
-    local file="$CONFIG_HOME/dotfiles/record.conf"
+    local file="$CONFIG_HOME/dill-do-ts/record.conf"
     mkdir -p "$(dirname "$file")" 2>/dev/null || return 1
     # Buffer the lines the page does not manage (a hand-set NO_DMABUF,
     # comments) before the write: the redirect below truncates $file before
@@ -2705,7 +2705,7 @@ config_check_cmd() {
         Keybinds)      printf '%s' binds-cheatsheet.sh ;;
         Mouse*)        printf '%s' mouse-tune.sh ;;
         Tide)          printf '%s' fish ;;
-        "System info") printf '%s' dotfiles-system-info ;;
+        "System info") printf '%s' dill-do-ts-system-info ;;
     esac
 }
 
@@ -2751,7 +2751,7 @@ input_lua_set_follow_mouse() {
         mkdir -p -- "$(dirname -- "$file")" || return 1
         cat >"$file" <<EOF
 -- Per-host input overrides, loaded from hyprland.lua via pcall(dofile, ...).
--- Written by dotfiles-control-center (Focus follow mouse).
+-- Written by dill-do-ts-control-center (Focus follow mouse).
 
 hl.config({
     input = {
@@ -3185,22 +3185,22 @@ update_page() {
     local choice helper status
     while :; do
         local -a specs=()
-        if have dotfiles-update-check.sh; then
+        if have dill-do-ts-update-check.sh; then
             # Answer from the cache instantly. A cold or stale cache shows
             # "checking…" while one background check per process refreshes it
             # and notifies with the result; the menu never waits for the API.
-            status="$(dotfiles-update-check.sh --cached 2>/dev/null || true)"
+            status="$(dill-do-ts-update-check.sh --cached 2>/dev/null || true)"
             if [[ -n $status ]]; then
-                specs+=($'|dotfiles: '"$status")
+                specs+=($'|dill-do-ts: '"$status")
             else
                 if [[ -z $UPDATE_CHECK_BG ]]; then
                     UPDATE_CHECK_BG=1
                     (
-                        out="$(dotfiles-update-check.sh 2>/dev/null || true)"
-                        [[ -n $out ]] && notify "dotfiles: $out"
+                        out="$(dill-do-ts-update-check.sh 2>/dev/null || true)"
+                        [[ -n $out ]] && notify "dill-do-ts: $out"
                     ) &
                 fi
-                specs+=($'|dotfiles: checking…')
+                specs+=($'|dill-do-ts: checking…')
             fi
         fi
         specs+=($'|Update repo + AUR')
@@ -3215,10 +3215,10 @@ update_page() {
         [[ -n $(spicetify_bin) ]] && specs+=($'|Spicetify')
         choice="$(pick_icon "Update" "${specs[@]}")" || return 0
         case "$choice" in
-            "dotfiles: "*)
-                status="$(dotfiles-update-check.sh --refresh 2>/dev/null || true)"
+            "dill-do-ts: "*)
+                status="$(dill-do-ts-update-check.sh --refresh 2>/dev/null || true)"
                 [[ -n $status ]] || status="cannot check (offline)"
-                notify "dotfiles: $status"
+                notify "dill-do-ts: $status"
                 continue
                 ;;
             "Update repo + AUR")
@@ -3242,7 +3242,7 @@ update_page() {
                 exit 0
                 ;;
             "Pull repo")
-                run_detached_and_notify "Dotfiles repo pulled" git -C "$ROOT" pull --ff-only
+                run_detached_and_notify "Dill-do-ts repo pulled" git -C "$ROOT" pull --ff-only
                 exit 0
                 ;;
             "Import live edits") run_terminal --hold "./scripts/sync.sh pull"; exit 0 ;;
@@ -3257,7 +3257,7 @@ update_page() {
 
 # The root helper installed by the system stage; sudo allows only it
 # (docs/adr/0001-hdd-power-privilege-boundary.md).
-HDD_HELPER="/usr/local/sbin/dotfiles-hdd-power"
+HDD_HELPER="/usr/local/sbin/dill-do-ts-hdd-power"
 
 # Rotational disks as "<base>\x1f<by-id>\x1f<model>" rows: the sysfs
 # rotational flag, the sysfs model attribute and by-id symlink resolution
@@ -3414,7 +3414,7 @@ hdd_preset_label() {
 hdd_config_record() {
     local key="$1" conf name enabled s found=0
     conf="${HDD_POWER_ROOT:-/}"
-    conf="${conf%/}/etc/dotfiles/hdd-power.conf"
+    conf="${conf%/}/etc/dill-do-ts/hdd-power.conf"
     [[ -r $conf ]] || return 1
     while read -r name enabled s; do
         [[ -z $name || $name == \#* ]] && continue
@@ -3549,7 +3549,7 @@ control_center_main() {
 case "${1:-}" in
     --help|-h)
         cat <<'EOF'
-Usage: dotfiles-control-center [--wifi|--bluetooth]
+Usage: dill-do-ts-control-center [--wifi|--bluetooth]
 
 Opens the rofi control center: docs, menu, feature toggles, style,
 configuration, configs, install, uninstall and updates.

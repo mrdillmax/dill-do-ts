@@ -5,8 +5,8 @@
 # rule, and local-only daemons (Pi-hole, unbound, Syncthing's web UI, CUPS) are
 # never opened. Syncthing sync ports are opened because they are meant for
 # other devices.
-[[ -n ${_DOTFILES_FIREWALL:-} ]] && return 0
-_DOTFILES_FIREWALL=1
+[[ -n ${_DILL_DO_TS_FIREWALL:-} ]] && return 0
+_DILL_DO_TS_FIREWALL=1
 
 # The installer provides `run` and the log helpers; tests source this file alone.
 fw_cmd() {

@@ -5,25 +5,25 @@
 # selection functions the menu uses. Nothing is installed or written.
 set -uo pipefail
 
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export DOTFILES_DIR
+DILL_DO_TS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export DILL_DO_TS_DIR
 
 # shellcheck source=lib/common.sh
-source "$DOTFILES_DIR/lib/common.sh"
+source "$DILL_DO_TS_DIR/lib/common.sh"
 # shellcheck source=lib/monitors.sh
-source "$DOTFILES_DIR/lib/monitors.sh"
+source "$DILL_DO_TS_DIR/lib/monitors.sh"
 # shellcheck source=lib/tui.sh
-source "$DOTFILES_DIR/lib/tui.sh"
+source "$DILL_DO_TS_DIR/lib/tui.sh"
 # shellcheck source=lib/packages.sh
-source "$DOTFILES_DIR/lib/packages.sh"
+source "$DILL_DO_TS_DIR/lib/packages.sh"
 
 HOST_NAME="${HOST_NAME:-$(detect_host_type)}"
 GPU_PROFILE="${GPU_PROFILE:-$(detect_gpu_profile)}"
 # shellcheck disable=SC2034
 ASSUME_YES=0
 
-printf 'repository: %s\n' "$DOTFILES_DIR"
-printf 'commit:     %s\n' "$(git -C "$DOTFILES_DIR" rev-parse --short HEAD 2>/dev/null || printf 'unknown')"
+printf 'repository: %s\n' "$DILL_DO_TS_DIR"
+printf 'commit:     %s\n' "$(git -C "$DILL_DO_TS_DIR" rev-parse --short HEAD 2>/dev/null || printf 'unknown')"
 printf 'bash:       %s\n' "$(bash --version | head -1)"
 printf 'host/gpu:   %s / %s\n' "$HOST_NAME" "$GPU_PROFILE"
 printf 'backend:    %s\n' "$(tui_backend)"

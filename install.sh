@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Interactive dotfiles installer.
+# Interactive dill-do-ts installer.
 #
 # Safety model:
-#   * every replaced file is backed up under ~/.dotfiles-backup/<timestamp>/
+#   * every replaced file is backed up under ~/.dill-do-ts-backup/<timestamp>/
 #   * --dry-run prints actions without touching anything
 #   * /etc files are applied without per-file confirmation; each one is
 #     validated after install and the previous file is restored on failure
@@ -22,8 +22,8 @@ while [[ -L $SOURCE ]]; do
     SOURCE="$(readlink "$SOURCE")"
     [[ $SOURCE != /* ]] && SOURCE="$dir/$SOURCE"
 done
-DOTFILES_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
-export DOTFILES_DIR
+DILL_DO_TS_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+export DILL_DO_TS_DIR
 
 DRY_RUN=0
 ASSUME_YES=0
@@ -44,43 +44,43 @@ KERNEL_LEVEL_ARG=""
 
 # Load helpers before parsing so die() is available for bad options.
 # shellcheck source=lib/common.sh
-source "$DOTFILES_DIR/lib/common.sh"
+source "$DILL_DO_TS_DIR/lib/common.sh"
 # shellcheck source=lib/firefox.sh
-source "$DOTFILES_DIR/lib/firefox.sh"
+source "$DILL_DO_TS_DIR/lib/firefox.sh"
 # shellcheck source=lib/tui.sh
-source "$DOTFILES_DIR/lib/tui.sh"
+source "$DILL_DO_TS_DIR/lib/tui.sh"
 # shellcheck source=lib/monitors.sh
-source "$DOTFILES_DIR/lib/monitors.sh"
+source "$DILL_DO_TS_DIR/lib/monitors.sh"
 # shellcheck source=lib/modules.sh
-source "$DOTFILES_DIR/lib/modules.sh"
+source "$DILL_DO_TS_DIR/lib/modules.sh"
 # shellcheck source=lib/override.sh
-source "$DOTFILES_DIR/lib/override.sh"
+source "$DILL_DO_TS_DIR/lib/override.sh"
 # shellcheck source=lib/dock.sh
-source "$DOTFILES_DIR/lib/dock.sh"
+source "$DILL_DO_TS_DIR/lib/dock.sh"
 # shellcheck source=lib/packages.sh
-source "$DOTFILES_DIR/lib/packages.sh"
+source "$DILL_DO_TS_DIR/lib/packages.sh"
 # shellcheck source=lib/system.sh
-source "$DOTFILES_DIR/lib/system.sh"
+source "$DILL_DO_TS_DIR/lib/system.sh"
 # shellcheck source=lib/services.sh
-source "$DOTFILES_DIR/lib/services.sh"
+source "$DILL_DO_TS_DIR/lib/services.sh"
 # shellcheck source=lib/desktop.sh
-source "$DOTFILES_DIR/lib/desktop.sh"
+source "$DILL_DO_TS_DIR/lib/desktop.sh"
 # shellcheck source=lib/cursor.sh
-source "$DOTFILES_DIR/lib/cursor.sh"
+source "$DILL_DO_TS_DIR/lib/cursor.sh"
 # shellcheck source=lib/kernel.sh
-source "$DOTFILES_DIR/lib/kernel.sh"
+source "$DILL_DO_TS_DIR/lib/kernel.sh"
 # shellcheck source=lib/wallpaper.sh
-source "$DOTFILES_DIR/lib/wallpaper.sh"
+source "$DILL_DO_TS_DIR/lib/wallpaper.sh"
 # shellcheck source=lib/restore.sh
-source "$DOTFILES_DIR/lib/restore.sh"
+source "$DILL_DO_TS_DIR/lib/restore.sh"
 # shellcheck source=lib/uninstall.sh
-source "$DOTFILES_DIR/lib/uninstall.sh"
+source "$DILL_DO_TS_DIR/lib/uninstall.sh"
 # shellcheck source=lib/theme.sh
-source "$DOTFILES_DIR/lib/theme.sh"
+source "$DILL_DO_TS_DIR/lib/theme.sh"
 # shellcheck source=lib/menu.sh
-source "$DOTFILES_DIR/lib/menu.sh"
+source "$DILL_DO_TS_DIR/lib/menu.sh"
 # shellcheck source=lib/install.sh
-source "$DOTFILES_DIR/lib/install.sh"
+source "$DILL_DO_TS_DIR/lib/install.sh"
 
 usage() {
     cat <<'EOF'
@@ -98,9 +98,9 @@ EOF
 
 load_host_settings() {
     CONTROL_CENTER_BIND="SUPER + Space"
-    if [[ -r $DOTFILES_DIR/hosts/$HOST_NAME/control-center.conf ]]; then
+    if [[ -r $DILL_DO_TS_DIR/hosts/$HOST_NAME/control-center.conf ]]; then
         # shellcheck source=/dev/null
-        source "$DOTFILES_DIR/hosts/$HOST_NAME/control-center.conf"
+        source "$DILL_DO_TS_DIR/hosts/$HOST_NAME/control-center.conf"
     fi
 
     UI_FONT="Inter"
@@ -110,9 +110,9 @@ load_host_settings() {
     ICON_THEME="breeze-dark"
     GTK_THEME_DARK="adw-gtk3-dark"
     GTK_THEME_LIGHT="adw-gtk3"
-    if [[ -r $DOTFILES_DIR/hosts/$HOST_NAME/appearance.conf ]]; then
+    if [[ -r $DILL_DO_TS_DIR/hosts/$HOST_NAME/appearance.conf ]]; then
         # shellcheck source=/dev/null
-        source "$DOTFILES_DIR/hosts/$HOST_NAME/appearance.conf"
+        source "$DILL_DO_TS_DIR/hosts/$HOST_NAME/appearance.conf"
     fi
 
     THEME_MODE=dark
@@ -138,7 +138,7 @@ init_setup() {
 
     TIMESTAMP="$(date +%Y-%m-%d_%H%M%S)"
     BACKUP_DIR="$(snapshot_unique_dir)"
-    STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dotfiles"
+    STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dill-do-ts"
     STATE_FILE="$STATE_DIR/managed.tsv"
 
     if (( DRY_RUN )); then
@@ -186,13 +186,13 @@ main() {
     fi
 
     init_setup
-    info "host: $HOST_NAME   gpu: $GPU_PROFILE   repo: $DOTFILES_DIR"
+    info "host: $HOST_NAME   gpu: $GPU_PROFILE   repo: $DILL_DO_TS_DIR"
     menu_prerequisite_hint
 
-    if [[ ! -d $DOTFILES_DIR/hosts/$HOST_NAME ]]; then
+    if [[ ! -d $DILL_DO_TS_DIR/hosts/$HOST_NAME ]]; then
         die "unknown host profile: $HOST_NAME (expected hosts/desktop or hosts/laptop)"
     fi
-    if [[ ! -d $DOTFILES_DIR/profiles/gpu/$GPU_PROFILE ]]; then
+    if [[ ! -d $DILL_DO_TS_DIR/profiles/gpu/$GPU_PROFILE ]]; then
         die "unknown GPU profile: $GPU_PROFILE"
     fi
 

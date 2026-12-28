@@ -8,13 +8,13 @@
 # detached-link (a symlink parent replaced by a real directory); type is
 # file, dir or symlink; backup is the payload path or "-".
 # Legacy target<TAB>backup manifests are read as moved rows.
-[[ -n ${_DOTFILES_SNAPSHOT:-} ]] && return 0
-_DOTFILES_SNAPSHOT=1
+[[ -n ${_DILL_DO_TS_SNAPSHOT:-} ]] && return 0
+_DILL_DO_TS_SNAPSHOT=1
 
-: "${DOTFILES_DIR:?DOTFILES_DIR must be set}"
+: "${DILL_DO_TS_DIR:?DILL_DO_TS_DIR must be set}"
 
 snapshot_root() {
-    printf '%s\n' "${DOTFILES_BACKUP_DIR:-$REAL_HOME/.dotfiles-backup}"
+    printf '%s\n' "${DILL_DO_TS_BACKUP_DIR:-$REAL_HOME/.dill-do-ts-backup}"
 }
 
 # A fresh snapshot directory for one run; a collision inside the same second

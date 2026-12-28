@@ -86,18 +86,18 @@ hook holds upgrades until you have read the news since your last update.
 Two indicators keep update state visible:
 
 - The waybar update badge (`waybar-update.sh`) combines the pacman, AUR and
-  dotfiles-behind counts. A daily timer refreshes it, and clicking it opens one
+  dill-do-ts-behind counts. A daily timer refreshes it, and clicking it opens one
   terminal that pulls the repository and updates the system.
-- The control center's update check (`dotfiles-update-check.sh`) reports whether
-  your installed dotfiles are behind GitHub. It is read-only.
+- The control center's update check (`dill-do-ts-update-check.sh`) reports whether
+  your installed dill-do-ts are behind GitHub. It is read-only.
 
 System upgrades stay manual: run `pacman -Syu` and your AUR helper yourself.
 
 ## Backup and restore
 
 Each mutating install, uninstall, or restore run journals into one snapshot
-directory under `~/.dotfiles-backup/<timestamp>/`. A home file `~/.config/hypr/x` is
-mirrored at `~/.dotfiles-backup/<timestamp>/.config/hypr/x`, and an `/etc` file
+directory under `~/.dill-do-ts-backup/<timestamp>/`. A home file `~/.config/hypr/x` is
+mirrored at `~/.dill-do-ts-backup/<timestamp>/.config/hypr/x`, and an `/etc` file
 `/etc/foo` at `.../<timestamp>/etc/foo`. Two runs in the same second get a
 numeric suffix instead of sharing a directory.
 

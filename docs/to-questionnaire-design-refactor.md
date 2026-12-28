@@ -1,7 +1,7 @@
-# Design consultation: dotfiles repo visual refactor
+# Design consultation: dill-do-ts repo visual refactor
 
 **Purpose:** settle the visual direction and concrete design tokens for a repo-wide
-UI refactor of a personal Arch Linux + Hyprland dotfiles repo, so the main agent can
+UI refactor of a personal Arch Linux + Hyprland dill-do-ts repo, so the main agent can
 write a DESIGN.md and per-component tickets.
 
 **From:** the repo maintainer (via their coding agent), **To:** a strong external
@@ -10,7 +10,7 @@ design system and the acceptance criteria for per-component refactor tickets.
 
 ## Context
 
-This is a personal dotfiles repo (Arch Linux + Hyprland, waybar, rofi, dunst, kitty,
+This is a personal dill-do-ts repo (Arch Linux + Hyprland, waybar, rofi, dunst, kitty,
 fish, matugen) installed into `$HOME` via Stow symlinks. The user wants a refactor of
 everything visually — described as "design refactoring" — into a style that is their
 own: refined, stylish, minimalist, beautiful, convenient. All UI surfaces are in

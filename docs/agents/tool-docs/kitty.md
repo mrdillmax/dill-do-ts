@@ -31,10 +31,10 @@ Sources, by trust order when they disagree:
   `modules/matugen/.config/matugen/templates/kitty.conf`,
   `modules/matugen/.config/matugen/config.toml.in`,
   `modules/hypr/.config/hypr/hyprland.lua`,
-  `modules/autostart/.local/bin/autostart.sh`,
-  `modules/control-center/.local/bin/dotfiles-control-center`,
+  `modules/autostart/.local/bin/dill-do-ts/autostart.sh`,
+  `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center`,
   `modules/uwsm/env.common`,
-  `modules/binds-cheatsheet/.local/bin/binds-cheatsheet.sh`,
+  `modules/binds-cheatsheet/.local/bin/dill-do-ts/binds-cheatsheet.sh`,
   `lib/install.sh`, `lib/secrets.sh`, `packages/catalog.tsv`,
   `.gitignore`.
 
@@ -353,10 +353,10 @@ kitty.conf(5) Keyboard shortcuts]`
   usable with remote control) and `KITTY_PID` (send SIGUSR1 to
   reload). `[upstream docs glossary]`
 - Hyprland window rules match kitty by class: the repo floats any
-  window with class `^dotfiles-control-center$` (centered, 860x560) —
+  window with class `^dill-do-ts-control-center$` (centered, 860x560) —
   the class every repo caller passes via `--class
-  dotfiles-control-center`. `[repo hyprland.lua:455-461; repo
-  autostart.sh:97; repo dotfiles-control-center:301]` Match-prop
+  dill-do-ts-control-center`. `[repo hyprland.lua:455-461; repo
+  autostart.sh:97; repo dill-do-ts-control-center:301]` Match-prop
   semantics (`class`, `initial_class`, RegEx) are in `hyprland.md`.
 - Waybar rewrites the focused-window title: initialTitle `kitty`
   displays as `Terminal`. `[repo waybar config.jsonc:80-90]`
@@ -553,21 +553,21 @@ The repo invokes no kittens. `[repo grep 2026-12-17]`
   primary/secondary/tertiary/error families). `[repo config.toml.in:25-28;
   templates/kitty.conf; .gitignore Matugen.conf pattern;
   lib/secrets.sh is_generated_output_path]`
-- Callers (all use the `--class dotfiles-control-center -e bash -lc`
+- Callers (all use the `--class dill-do-ts-control-center -e bash -lc`
   form; the `-e` shim, see above):
 
 | Caller | Command |
 |---|---|
-| `autostart.sh` `run_in_terminal_wait` | `kitty --class dotfiles-control-center -e bash -lc "cd $workdir && $command"` (fzf add/remove flows; blocks until closed; `x-terminal-emulator` fallback, else notify) |
-| `dotfiles-control-center` `run_terminal` | same form with `cd ... && $command`; `--hold` mode appends `[exit N] Press any key to close.` + `read -rsn1`; `x-terminal-emulator` fallback |
-| `dotfiles-control-center` versions panel | `kitty --version \| awk '{print $2}'` -> "Terminal · kitty 0.51.1" |
+| `autostart.sh` `run_in_terminal_wait` | `kitty --class dill-do-ts-control-center -e bash -lc "cd $workdir && $command"` (fzf add/remove flows; blocks until closed; `x-terminal-emulator` fallback, else notify) |
+| `dill-do-ts-control-center` `run_terminal` | same form with `cd ... && $command`; `--hold` mode appends `[exit N] Press any key to close.` + `read -rsn1`; `x-terminal-emulator` fallback |
+| `dill-do-ts-control-center` versions panel | `kitty --version \| awk '{print $2}'` -> "Terminal · kitty 0.51.1" |
 
-`[repo autostart.sh:93-103; dotfiles-control-center:306-326,479,490]`
+`[repo autostart.sh:93-103; dill-do-ts-control-center:306-326,479,490]`
 
-- Window rule: every `dotfiles-control-center` window floats, centers
+- Window rule: every `dill-do-ts-control-center` window floats, centers
   and sizes 860x560 so fzf/package tools do not take over a workspace
-  (`hyprland.lua` rule `dotfiles-control-center-float`, class regex
-  `^dotfiles-control-center$`). `[repo hyprland.lua:455-461]`
+  (`hyprland.lua` rule `dill-do-ts-control-center-float`, class regex
+  `^dill-do-ts-control-center$`). `[repo hyprland.lua:455-461]`
 - Terminal binding: `hyprland.lua` `local terminal = "kitty"` bound
   to `mainMod + T`; `local procsmng = "kitty btop"` bound to
   `mainMod + SHIFT + Escape`. `[repo hyprland.lua:43,51,129,131]`
@@ -605,7 +605,7 @@ Installed version wins on every item; sources checked 2026-12-17.
   output; callers that must show a finished command therefore append the
   run_terminal tail (`[exit N] Press any key to close.` + `read -rsn1`)
   instead of `--hold` alone. `[man kitty(1) --hold; repo
-  dotfiles-control-center run_terminal | 0.51.1 | 2026-12-23]`
+  dill-do-ts-control-center run_terminal | 0.51.1 | 2026-12-23]`
 - **`kitty +list-kittens` does not exist**: the `+` entry points are
   `icat, list-fonts, hold, complete, runpy, launch, open, kitten,
   shebang`; the kitten list comes from bare `kitty +kitten`.

@@ -31,7 +31,7 @@ Sources, by trust order when they disagree:
   and the v6 tree (`conf.d/_tide_init.fish`), fetched 2026-12-17.
 - **repo**: `modules/fish/`, `lib/system.sh`, `lib/install.sh`,
   `lib/uninstall.sh`, `tests/fish-autologin.sh`,
-  `modules/control-center/.local/bin/dotfiles-control-center`,
+  `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center`,
   `docs/system.md` (what this repo actually configures).
 - **144**: verified facts from task 144 notes
   (`.tasks/unverified/144-fish-reference.md`), 2026-12-17.
@@ -186,8 +186,9 @@ Stamp format: `[version | date | source]`, see `INDEX.md`.
   changes land in universal `fish_user_paths` and persist. With
   `--path`/`-g` they are global and must be restated in config.fish.
   `[man fish_add_path(1)]`
-- The repo adds `$HOME/.local/bin` and `$HOME/.spicetify` at the end
-  of config.fish, outside the interactive gate. `[repo]`
+- The repo adds `$HOME/.local/bin`, `$HOME/.local/bin/dill-do-ts`, and
+  `$HOME/.spicetify` at the end of config.fish, outside the interactive gate.
+  `[repo]`
 
 ## Plugin management: fisher and fish_plugins
 
@@ -258,7 +259,7 @@ Stamp format: `[version | date | source]`, see `INDEX.md`.
   conf.d/_tide_init.fish]`
 - Repo `conf.d/0-tide.fish` copies **no** prompt settings — a fresh
   fisher install seeds the lean preset, and `tide configure` owns the
-  rest. The file only repairs damage: an older dotfiles version
+  rest. The file only repairs damage: an older dill-do-ts version
   exported `fish_variables` through `string escape`, turning empty
   values into literal quotes (`''`), which made Tide run
   `string shorten -''m24` on every prompt. It erases the corrupted
@@ -269,7 +270,7 @@ Stamp format: `[version | date | source]`, see `INDEX.md`.
 - The control-center exposes Tide: `tide_configure` checks
   `fish -c 'functions -q tide'`, then runs
   `fish -c 'tide configure'` in a terminal (`run_terminal`, i.e.
-  `kitty --class dotfiles-control-center -e bash -lc ...`). `[repo]`
+  `kitty --class dill-do-ts-control-center -e bash -lc ...`). `[repo]`
 
 ## Repo usage: modules/fish
 
@@ -309,7 +310,7 @@ Stamp format: `[version | date | source]`, see `INDEX.md`.
   `/usr/lib/rustup/bin` on login. `[repo; empirical]`
 - Invocation patterns across the repo: fish is the **login shell**
   (getty autologin, interactive terminals); repo scripts are bash and
-  run through `kitty --class dotfiles-control-center -e bash -lc
+  run through `kitty --class dill-do-ts-control-center -e bash -lc
   '...'` (control-center, autostart) — not through fish. fish is
   invoked directly only for fish-specific work: `fish -c 'fisher
   update'` (installer), `fish -c 'functions -q tide'` +

@@ -1,4 +1,4 @@
-# A user overlay file outside the repo carries user changes above the dotfiles base
+# A user overlay file outside the repo carries user changes above the dill-do-ts base
 
 HyprMod's managed file `hyprland-gui.lua` lives outside the repo and loads
 last in the Hyprland config, so user changes win over the base fragments and
@@ -38,4 +38,4 @@ center keeps module toggles and diagnostics, nwg-look keeps GTK theming.
   regexes; os.replace include write), hyprmod/binds/override_state.py (unbind
   emitted before replacement binds), hyprmod/core/config.py (managed path,
   touched-keys-only save).
-- .tasks/unverified/092-analyze-ml4w-dotfiles.md: the earlier NOT A FIT verdict.
+- .tasks/done/092-analyze-ml4w-dotfiles.md: the earlier NOT A FIT verdict.

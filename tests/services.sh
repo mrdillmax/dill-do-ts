@@ -54,7 +54,7 @@ CONF
 : >"$work/home/.config/systemd/user/demo.service"
 : >"$work/systemctl.log"
 PATH="$work/bin:$EXTERNAL_PATH"
-export DOTFILES_DIR="$work/repo" REAL_HOME="$work/home" DRY_RUN=0 ASSUME_YES=1
+export DILL_DO_TS_DIR="$work/repo" REAL_HOME="$work/home" DRY_RUN=0 ASSUME_YES=1
 # shellcheck disable=SC2034 # read by enable_services
 MODULES=(demo)
 # shellcheck disable=SC2034

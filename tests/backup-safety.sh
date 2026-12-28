@@ -31,7 +31,7 @@ ROOT="$1"
 WORK="$2"
 # shellcheck source=/dev/null
 source "$ROOT/install.sh"
-export DOTFILES_DIR="$WORK/repo"
+export DILL_DO_TS_DIR="$WORK/repo"
 export REAL_HOME="$WORK/home" HOME="$WORK/home"
 export STATE_DIR="$WORK/state" STATE_FILE="$WORK/state/managed.tsv"
 export BACKUP_DIR="$WORK/blocker/backup"
@@ -75,7 +75,7 @@ cat >"$cursor_script" <<'EOF'
 set -uo pipefail
 ROOT="$1"
 WORK="$2"
-export DOTFILES_DIR="$WORK/cursor-repo"
+export DILL_DO_TS_DIR="$WORK/cursor-repo"
 export REAL_HOME="$WORK/cursor-home"
 export HOME="$REAL_HOME"
 export BACKUP_DIR="$WORK/cursor-backup"
@@ -110,7 +110,7 @@ printf '[Icon Theme]\nName=User2\n' >"$work/cursor-repo/assets/cursors/demo2/ind
 mkdir -p "$work/cursor-home/.local/share/icons/demo2"
 printf '[Icon Theme]\nName=Keep\n' >"$work/cursor-home/.local/share/icons/demo2/index.theme"
 # shellcheck disable=SC2016 # values expand inside the child shell
-out="$( ( export DOTFILES_DIR="$work/cursor-repo" REAL_HOME="$work/cursor-home" \
+out="$( ( export DILL_DO_TS_DIR="$work/cursor-repo" REAL_HOME="$work/cursor-home" \
     HOME="$work/cursor-home" BACKUP_DIR="$work/blocker/cursor-backup" \
     STATE_DIR="$work/cursor-state" \
     STATE_FILE="$work/cursor-state/managed.tsv" \
@@ -142,7 +142,7 @@ follow_check() {
     esac
     printf 'external\n' >"$ext/keep.conf"
     path="$home/$rel/$target_rel"
-    out="$( ( export DOTFILES_DIR="$work/repo" REAL_HOME="$home" HOME="$home" \
+    out="$( ( export DILL_DO_TS_DIR="$work/repo" REAL_HOME="$home" HOME="$home" \
         BACKUP_DIR="$work/follow-backup" STATE_DIR="$work/follow-state" \
         STATE_FILE="$work/follow-state/managed.tsv" DRY_RUN=0 ASSUME_YES=1 VERBOSE=0
         # shellcheck source=/dev/null
@@ -176,7 +176,7 @@ abort_check() {
         .local/bin) mkdir -p "$home/.local"; ln -s "$repo" "$home/.local/bin" ;;
     esac
     path="$home/$rel/$target_rel"
-    out="$( ( export DOTFILES_DIR="$repo" REAL_HOME="$home" HOME="$home" \
+    out="$( ( export DILL_DO_TS_DIR="$repo" REAL_HOME="$home" HOME="$home" \
         BACKUP_DIR="$work/abort-backup" STATE_DIR="$work/abort-state" \
         STATE_FILE="$work/abort-state/managed.tsv" DRY_RUN=0 ASSUME_YES=1 VERBOSE=0
         # shellcheck source=/dev/null
@@ -204,7 +204,7 @@ mkdir -p "$psd_home/.config/mozilla/firefox" "$psd_runtime/psd/dill-firefox-prof
 ln -s "$psd_runtime/psd/dill-firefox-profile" \
     "$psd_home/.config/mozilla/firefox/profile"
 printf 'live\n' >"$psd_runtime/psd/dill-firefox-profile/user.js"
-out="$( ( export DOTFILES_DIR="$work/repo" REAL_HOME="$psd_home" HOME="$psd_home" \
+out="$( ( export DILL_DO_TS_DIR="$work/repo" REAL_HOME="$psd_home" HOME="$psd_home" \
     XDG_RUNTIME_DIR="$psd_runtime" \
     BACKUP_DIR="$work/psd-backup" STATE_DIR="$work/psd-state" \
     STATE_FILE="$work/psd-state/managed.tsv" DRY_RUN=0 ASSUME_YES=1 VERBOSE=0

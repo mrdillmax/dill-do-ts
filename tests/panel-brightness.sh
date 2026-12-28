@@ -5,7 +5,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-HELPER="$ROOT/modules/hypr/.local/bin/panel-brightness.sh"
+HELPER="$ROOT/modules/hypr/.local/bin/dill-do-ts/panel-brightness.sh"
 PASS=0
 FAIL=0
 pass() { PASS=$((PASS + 1)); printf 'PASS %s\n' "$*"; }
@@ -84,22 +84,22 @@ fi
 
 : >"$BRIGHT_CALLS"
 run_internal dim 20
-if [[ -r $work/state/dotfiles/panel-brightness-internal ]] &&
-    [[ $(<"$work/state/dotfiles/panel-brightness-internal") == 50 ]] &&
+if [[ -r $work/state/dill-do-ts/panel-brightness-internal ]] &&
+    [[ $(<"$work/state/dill-do-ts/panel-brightness-internal") == 50 ]] &&
     grep -qx -- '-s set 20%' "$BRIGHT_CALLS"; then
     pass "dim saves the exact level and lowers the panel"
 else
-    fail "dim calls: $(tr '\n' ' ' <"$BRIGHT_CALLS") marker=$(cat "$work/state/dotfiles/panel-brightness-internal" 2>/dev/null)"
+    fail "dim calls: $(tr '\n' ' ' <"$BRIGHT_CALLS") marker=$(cat "$work/state/dill-do-ts/panel-brightness-internal" 2>/dev/null)"
 fi
 
 : >"$BRIGHT_CALLS"
 run_internal restore
 if grep -qx -- '-r' "$BRIGHT_CALLS" &&
     grep -qx 'set 50%' "$BRIGHT_CALLS" &&
-    [[ ! -e $work/state/dotfiles/panel-brightness-internal ]]; then
+    [[ ! -e $work/state/dill-do-ts/panel-brightness-internal ]]; then
     pass "restore returns to the saved level and clears the marker"
 else
-    fail "restore calls: $(tr '\n' ' ' <"$BRIGHT_CALLS") marker-left=$(ls "$work/state/dotfiles" 2>/dev/null)"
+    fail "restore calls: $(tr '\n' ' ' <"$BRIGHT_CALLS") marker-left=$(ls "$work/state/dill-do-ts" 2>/dev/null)"
 fi
 
 # A backlight device that answers nothing is not an internal panel: the DDC

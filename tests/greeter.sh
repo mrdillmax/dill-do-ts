@@ -3,7 +3,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SCRIPT="$ROOT/modules/greeter/.local/bin/greeter.sh"
+SCRIPT="$ROOT/modules/greeter/.local/bin/dill-do-ts/greeter.sh"
 PASS=0
 FAIL=0
 pass() { PASS=$((PASS + 1)); printf 'PASS %s\n' "$*"; }
@@ -17,7 +17,7 @@ fi
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-mkdir -p "$work/bin" "$work/config/dotfiles" "$work/run"
+mkdir -p "$work/bin" "$work/config/dill-do-ts" "$work/run"
 printf '#!/bin/sh\necho locked >"%s/locked"\nexit 0\n' "$work" >"$work/bin/hyprlock"
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/notify"\n' "$work" >"$work/bin/notify-send"
 chmod +x "$work/bin"/*
@@ -28,7 +28,7 @@ XDG_RUNTIME_DIR="$work/run"
 # and greeter.lua reads a live greeter.conf (ENABLED=0 would skip the lock).
 XDG_STATE_HOME="$work/state"
 export PATH XDG_CONFIG_HOME XDG_RUNTIME_DIR XDG_STATE_HOME
-marker="$work/run/dotfiles-greeter.lock"
+marker="$work/run/dill-do-ts-greeter.lock"
 
 : >"$marker"
 "$SCRIPT" >/dev/null 2>&1
@@ -72,14 +72,14 @@ fi
 
 # autostart must wait for the greeter: while the marker is up, no entry may
 # start; removing the marker releases the queue.
-AUTOSTART="$ROOT/modules/autostart/.local/bin/autostart.sh"
+AUTOSTART="$ROOT/modules/autostart/.local/bin/dill-do-ts/autostart.sh"
 autostart_home="$work/autostart-home"
-mkdir -p "$autostart_home/.local/state/dotfiles" "$work/config/hypr"
+mkdir -p "$autostart_home/.local/state/dill-do-ts" "$work/config/hypr"
 cp "$ROOT/modules/greeter/.config/hypr/greeter.lua" "$work/config/hypr/greeter.lua"
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/uwsm.args"\n' "$work" >"$work/bin/uwsm"
 printf '#!/bin/sh\nexit 0\n' >"$work/bin/waybar"
 chmod +x "$work/bin/uwsm" "$work/bin/waybar"
-printf '1\twaybar\tuwsm app -- waybar\n' >"$autostart_home/.local/state/dotfiles/autostart.tsv"
+printf '1\twaybar\tuwsm app -- waybar\n' >"$autostart_home/.local/state/dill-do-ts/autostart.tsv"
 
 rm -f "$work/uwsm.args"
 : >"$marker"

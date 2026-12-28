@@ -10,20 +10,20 @@ fail() { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$*"; }
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-export DOTFILES_DIR="$ROOT"
+export DILL_DO_TS_DIR="$ROOT"
 export REAL_HOME="$work/home"
-export DOTFILES_BACKUP_DIR="$work/backups"
+export DILL_DO_TS_BACKUP_DIR="$work/backups"
 export BACKUP_DIR="$work/prerestore"
 export ASSUME_YES=1
 export DRY_RUN=0
 date="2026-01-01_000000"
-mkdir -p "$REAL_HOME/.config" "$DOTFILES_BACKUP_DIR/$date/.config" "$BACKUP_DIR"
-printf 'user content\n' >"$DOTFILES_BACKUP_DIR/$date/.config/demo.conf"
+mkdir -p "$REAL_HOME/.config" "$DILL_DO_TS_BACKUP_DIR/$date/.config" "$BACKUP_DIR"
+printf 'user content\n' >"$DILL_DO_TS_BACKUP_DIR/$date/.config/demo.conf"
 printf 'other file content\n' >"$work/other.conf"
 ln -s "$work/other.conf" "$REAL_HOME/.config/demo.conf"
-printf 'target\tbackup\n' >"$DOTFILES_BACKUP_DIR/$date/manifest.tsv"
+printf 'target\tbackup\n' >"$DILL_DO_TS_BACKUP_DIR/$date/manifest.tsv"
 printf '%s\t%s\n' "$REAL_HOME/.config/demo.conf" \
-    "$DOTFILES_BACKUP_DIR/$date/.config/demo.conf" >>"$DOTFILES_BACKUP_DIR/$date/manifest.tsv"
+    "$DILL_DO_TS_BACKUP_DIR/$date/.config/demo.conf" >>"$DILL_DO_TS_BACKUP_DIR/$date/manifest.tsv"
 
 # shellcheck source=/dev/null
 source "$ROOT/lib/common.sh"

@@ -18,7 +18,7 @@ mkdir -p "$work/bin" "$work/home/.config/systemd/user" "$work/backup"
 # The harness sources the libs around lib/install.sh (the waybar-restart
 # pattern): REAL_HOME points at the fake tree, MODULES at the selection.
 cat >"$work/harness.sh" <<EOF
-DOTFILES_DIR="$ROOT"
+DILL_DO_TS_DIR="$ROOT"
 REAL_HOME="$work/home"
 BACKUP_DIR="$work/backup"
 DRY_RUN="\${DRY_RUN:-0}"

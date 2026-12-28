@@ -4,8 +4,8 @@
 # Firefox installs its profile in one of three places depending on how it was
 # installed. The chrome CSS must land in the profile that exists, so the caller
 # discovers it instead of assuming a directory name.
-[[ -n ${_DOTFILES_FIREFOX:-} ]] && return 0
-_DOTFILES_FIREFOX=1
+[[ -n ${_DILL_DO_TS_FIREFOX:-} ]] && return 0
+_DILL_DO_TS_FIREFOX=1
 
 # Candidate profile roots, most likely first.
 firefox_profile_roots() {

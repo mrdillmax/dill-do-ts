@@ -4,7 +4,7 @@
 # Listens to power_supply udev events instead of polling.
 set -uo pipefail
 
-CONFIG="${BATTERY_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/battery.conf}"
+CONFIG="${BATTERY_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/dill-do-ts/battery.conf}"
 LOW=20
 CRITICAL=10
 POWER_SAVE=1

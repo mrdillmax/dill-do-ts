@@ -48,7 +48,7 @@ export HOME="$REAL_HOME" # stow reads ~/.stow-global-ignore from here
 export STATE_DIR="$work/state"
 export STATE_FILE="$STATE_DIR/managed.tsv"
 export BACKUP_DIR="$work/backup"
-export DOTFILES_DIR="$work/repo"
+export DILL_DO_TS_DIR="$work/repo"
 export VERBOSE=0 ASSUME_YES=1 UI_FONT="TestFont" DRY_RUN=0
 export CURSOR_THEME="" CURSOR_SIZE="" CONTROL_CENTER_BIND="" UI_SIZE=""
 export MONO_FONT="" MONO_SIZE="" ICON_THEME="" GTK_THEME="" QT_UI_FONT5=""

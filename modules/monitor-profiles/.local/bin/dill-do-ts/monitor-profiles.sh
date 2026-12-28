@@ -11,24 +11,24 @@
 #
 # NOT VERIFIED ON REAL DOCK HARDWARE. Run `monitor-profiles.sh apply --dry-run`
 # first and keep a copy of `hyprctl monitors -j` (the script also writes one
-# under ~/.local/state/dotfiles/monitor-profiles/ before applying).
+# under ~/.local/state/dill-do-ts/monitor-profiles/ before applying).
 set -uo pipefail
 
 REAL_HOME="${HOME:?HOME is not set}"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$REAL_HOME/.config}"
-STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dotfiles/monitor-profiles"
+STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dill-do-ts/monitor-profiles"
 LIVE_CONFIG="$CONFIG_HOME/hypr/monitor-profiles.conf"
 DEBOUNCE="${MONITOR_PROFILES_DEBOUNCE:-0.5}"
 
 # Resolve the repository through the installed symlink (like
-# dotfiles-monitor-layout.sh): the override helper lives in the repo libs.
+# dill-do-ts-monitor-layout.sh): the override helper lives in the repo libs.
 SELF="$(readlink -f -- "${BASH_SOURCE[0]}")"
-ROOT="$(cd -- "$(dirname -- "$SELF")/../../../.." 2>/dev/null && pwd || true)"
+ROOT="$(cd -- "$(dirname -- "$SELF")/../../../../.." 2>/dev/null && pwd || true)"
 if [[ -z $ROOT || ! -r $ROOT/lib/override.sh ]]; then
-    printf 'monitor-profiles: no dotfiles repository (lib/override.sh) next to %s\n' "$SELF" >&2
+    printf 'monitor-profiles: no dill-do-ts repository (lib/override.sh) next to %s\n' "$SELF" >&2
     exit 1
 fi
-export DOTFILES_DIR="$ROOT"
+export DILL_DO_TS_DIR="$ROOT"
 # shellcheck source=/dev/null
 source "$ROOT/lib/override.sh"
 HOST_NAME="${HOST_NAME:-$(override_host)}"

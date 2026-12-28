@@ -31,7 +31,7 @@ Pitfalls hit in tests and shell scripts, plus the shellcheck fixes that keep
   (`env: 'bash': No such file or directory`). To test a "command missing"
   guard, build a directory containing only a bash symlink.
 - "Command missing" assertions need an explicit `PATH`: the host's
-  `~/.local/bin` is on the default PATH and provides repo module scripts,
+  `~/.local/bin/dill-do-ts` is on the PATH and provides repo module scripts,
   masking the dead reference. Use an explicit `PATH` (`tests/firewall.sh`,
   `tests/gamemode.sh`).
 - Associative-array subscript with spaces: literal

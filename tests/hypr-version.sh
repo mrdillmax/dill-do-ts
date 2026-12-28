@@ -24,7 +24,7 @@ gate() {
     local version="$1" missing="${2:-}"
     (
         export PATH="$stub_dir:$PATH"
-        export DOTFILES_DIR="$ROOT"
+        export DILL_DO_TS_DIR="$ROOT"
         export FAKE_HYPRLAND_VERSION="$version"
         [[ -n $missing ]] && export FAKE_HYPRLAND_MISSING=1
         # shellcheck source=/dev/null

@@ -12,8 +12,8 @@
 #   * laptops are treated conservatively in the interactive menu (no xanmod
 #     offered there); the unattended path installs the level kernel on every
 #     host, because it is the base of the system and cannot be skipped.
-[[ -n ${_DOTFILES_KERNEL:-} ]] && return 0
-_DOTFILES_KERNEL=1
+[[ -n ${_DILL_DO_TS_KERNEL:-} ]] && return 0
+_DILL_DO_TS_KERNEL=1
 
 FALLBACK_KERNEL_PACKAGE="linux-lts"
 

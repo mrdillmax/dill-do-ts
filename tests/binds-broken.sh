@@ -5,7 +5,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CHEATSHEET="$ROOT/modules/binds-cheatsheet/.local/bin/binds-cheatsheet.sh"
+CHEATSHEET="$ROOT/modules/binds-cheatsheet/.local/bin/dill-do-ts/binds-cheatsheet.sh"
 HYPR="$ROOT/modules/hypr/.config/hypr/hyprland.lua"
 BINDS="$ROOT/modules/hypr/.config/hypr/binds.lua"
 LID_LUA="$ROOT/modules/lid/.config/hypr/lid.lua"
@@ -46,7 +46,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 home="$work/desktop"
-mkdir -p "$home/.config/hypr" "$home/.local/bin" "$work/bin"
+mkdir -p "$home/.config/hypr" "$home/.local/bin/dill-do-ts" "$work/bin"
 cp "$HYPR" "$home/.config/hypr/hyprland.lua"
 cp "$BINDS" "$home/.config/hypr/binds.lua"
 
@@ -55,7 +55,7 @@ cp "$BINDS" "$home/.config/hypr/binds.lua"
 # lid-handler.sh is deliberately NOT stubbed here: on a desktop render it must
 # stay missing so a re-added lid bind fails the test. Binds resolve
 # theme-menu.sh and friends through PATH, powermenu.sh and dunst-history.sh
-# through $HOME/.local/bin (hyprland.lua local vars).
+# through $HOME/.local/bin/dill-do-ts (hyprland.lua local vars).
 stub() {
     printf '#!/usr/bin/env bash\nexit 0\n' >"$1"
     chmod +x "$1"
@@ -64,7 +64,7 @@ stub() {
 stub_home_bins() {
     local cmd
     for cmd in powermenu.sh dunst-history.sh; do
-        stub "$1/.local/bin/$cmd"
+        stub "$1/.local/bin/dill-do-ts/$cmd"
     done
 }
 
@@ -97,7 +97,7 @@ fi
 
 # --- rendered laptop config ---------------------------------------------------
 lhome="$work/laptop"
-mkdir -p "$lhome/.config/hypr" "$lhome/.local/bin" "$work/laptopbin"
+mkdir -p "$lhome/.config/hypr" "$lhome/.local/bin/dill-do-ts" "$work/laptopbin"
 cp "$HYPR" "$lhome/.config/hypr/hyprland.lua"
 cp "$BINDS" "$lhome/.config/hypr/binds.lua"
 stub_home_bins "$lhome"
@@ -132,7 +132,7 @@ fi
 # carry SUPER + C (binds.lua); the fake overlay re-binds the same combo with
 # no unbind, the without-unbind case the report exists for.
 dhome="$work/dup"
-mkdir -p "$dhome/.config/hypr" "$dhome/.local/bin"
+mkdir -p "$dhome/.config/hypr" "$dhome/.local/bin/dill-do-ts"
 cp "$HYPR" "$dhome/.config/hypr/hyprland.lua"
 cp "$BINDS" "$dhome/.config/hypr/binds.lua"
 stub_home_bins "$dhome"

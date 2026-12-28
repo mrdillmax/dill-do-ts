@@ -15,10 +15,10 @@ Sources, by trust order when they disagree:
 - **upstream**: NetworkManager `src/nmcli/general.c` — the exact
   `enabled`/`disabled` strings `nmcli radio` prints (main branch);
   `NEWS` — the 1.34 `device up|down` alias entry.
-- **repo**: `modules/control-center/.local/bin/dotfiles-control-center`
+- **repo**: `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center`
   (`wifi_hardware_present`, `wifi_connect`, `wifi_radio_on`,
   `wifi_radio_toggle`, `wifi_page`, `network_status_notify`,
-  `config_check_cmd`), `modules/waybar/.local/bin/waybar-network.sh`,
+  `config_check_cmd`), `modules/waybar/.local/bin/dill-do-ts/waybar-network.sh`,
   `modules/hypr/.config/hypr/hyprland.lua` (floating-terminal comment).
 
 Stamp format: `[version | date | source]`, see `INDEX.md`.
@@ -224,7 +224,7 @@ on the installed version. `[host nmcli -f bogusfield ... | 1.58.1-3 |
 ## Repo usage
 
 - **Hardware detection** (`wifi_hardware_present`,
-  `dotfiles-control-center`): sysfs first (`/sys/class/net/*/wireless`
+  `dill-do-ts-control-center`): sysfs first (`/sys/class/net/*/wireless`
   glob — instant, no daemon), then `nmcli -t -f TYPE device` behind
   `timeout 5` as a last resort because nmcli has no native timeout for
   `device`. Process substitution instead of a pipe: under `pipefail`,

@@ -13,7 +13,7 @@ fail() { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$*"; }
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-mkdir -p "$work/bin" "$work/home/.config" "$work/state/dotfiles"
+mkdir -p "$work/bin" "$work/home/.config" "$work/state/dill-do-ts"
 
 # shellcheck disable=SC2016 # the stub expands its own $FAKE_HOME
 printf '#!/bin/sh\nprintf "user:x:1000:1000::%s:/bin/bash\\n" "$FAKE_HOME"\n' \
@@ -29,14 +29,14 @@ chmod +x "$work/bin"/*
 # stale row whose file is gone, like a unit whose module was later deselected.
 printf 'link\t%s\t%s\t-\t-\n' "$work/home/udiskie.service" \
     "$ROOT/modules/udisks/.config/systemd/user/udiskie.service" \
-    >"$work/state/dotfiles/managed.tsv"
+    >"$work/state/dill-do-ts/managed.tsv"
 printf 'link\t%s\t%s\t-\t-\n' "$work/home/removed-unit" \
-    "$ROOT/modules/battery/.local/bin/battery-alert.sh" \
-    >>"$work/state/dotfiles/managed.tsv"
+    "$ROOT/modules/battery/.local/bin/dill-do-ts/battery-alert.sh" \
+    >>"$work/state/dill-do-ts/managed.tsv"
 # idle ships a rendered template; verify must see it under a stripped name.
 printf 'link\t%s\t%s\t-\t-\n' "$work/home/hypridle.service" \
     "$ROOT/modules/idle/.config/systemd/user/hypridle.service.in" \
-    >>"$work/state/dotfiles/managed.tsv"
+    >>"$work/state/dill-do-ts/managed.tsv"
 : >"$work/home/udiskie.service"
 : >"$work/home/hypridle.service"
 
@@ -83,7 +83,7 @@ else
 fi
 
 # --- no install state at all --------------------------------------------------------
-rm -f "$work/state/dotfiles/managed.tsv" "$work/analyze.log"
+rm -f "$work/state/dill-do-ts/managed.tsv" "$work/analyze.log"
 run_audit "$work/out2"
 if grep -q 'no installed modules detected' "$work/out2" && [[ ! -e $work/analyze.log ]]; then
     pass "without any install state the unit check skips itself"

@@ -11,47 +11,47 @@
 #   packages          compare installed explicit packages with packages/catalog.tsv
 #
 # A pre-pull copy of every repository file is stored under
-# ~/.local/state/dotfiles/sync-backup/<timestamp>/ and listed in manifest.tsv.
+# ~/.local/state/dill-do-ts/sync-backup/<timestamp>/ and listed in manifest.tsv.
 set -uo pipefail
 
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export DOTFILES_DIR
+DILL_DO_TS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export DILL_DO_TS_DIR
 
 DRY_RUN=0
 ASSUME_YES=0
 
 # shellcheck source=lib/common.sh
-source "$DOTFILES_DIR/lib/common.sh"
+source "$DILL_DO_TS_DIR/lib/common.sh"
 # shellcheck source=lib/secrets.sh
-source "$DOTFILES_DIR/lib/secrets.sh"
+source "$DILL_DO_TS_DIR/lib/secrets.sh"
 # The stow ignore tails: sync must skip the same repo-only files the
 # installer never links. Sourcing lib/install.sh only defines functions
 # (plus its own source guard).
 # shellcheck source=lib/install.sh
-source "$DOTFILES_DIR/lib/install.sh"
+source "$DILL_DO_TS_DIR/lib/install.sh"
 # shellcheck source=lib/tui.sh
-source "$DOTFILES_DIR/lib/tui.sh"
+source "$DILL_DO_TS_DIR/lib/tui.sh"
 # Host and GPU detection for the package comparison: the required list
 # matches the real host and GPU, like the installer does.
 # shellcheck source=lib/monitors.sh
-source "$DOTFILES_DIR/lib/monitors.sh"
+source "$DILL_DO_TS_DIR/lib/monitors.sh"
 # Catalog applicability for the package comparison: sync must filter rows
 # exactly like the installer picker does (host + gpu columns), so it reuses
 # catalog_applicable instead of its own copy of the filter.
 # shellcheck source=lib/packages.sh
-source "$DOTFILES_DIR/lib/packages.sh"
+source "$DILL_DO_TS_DIR/lib/packages.sh"
 
 # The live tree is normally the passwd home. Tests (and unusual setups) can
 # point it elsewhere without touching anything outside that temporary tree.
-if [[ -n ${DOTFILES_SYNC_HOME:-} ]]; then
-    REAL_HOME="$DOTFILES_SYNC_HOME"
+if [[ -n ${DILL_DO_TS_SYNC_HOME:-} ]]; then
+    REAL_HOME="$DILL_DO_TS_SYNC_HOME"
 else
     REAL_HOME="$(real_home)"
 fi
 [[ -n $REAL_HOME ]] || die "cannot determine home directory"
 export REAL_HOME
 
-STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dotfiles"
+STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dill-do-ts"
 
 COMMAND=""
 TARGET=""
@@ -85,8 +85,8 @@ Options:
   -h, --help        this help
 
 Environment:
-  DOTFILES_SYNC_HOME   override the live home directory (tests only)
-  XDG_STATE_HOME       where sync-backup/<timestamp>/ is created
+  DILL_DO_TS_SYNC_HOME  override the live home directory (tests only)
+  XDG_STATE_HOME        where sync-backup/<timestamp>/ is created
 EOF
 }
 
@@ -117,7 +117,7 @@ done
 
 if [[ $COMMAND == packages ]]; then
     [[ -z $TARGET ]] || die "the packages command takes no target"
-elif [[ -n $TARGET && $TARGET != all && ! -d $DOTFILES_DIR/modules/$TARGET ]]; then
+elif [[ -n $TARGET && $TARGET != all && ! -d $DILL_DO_TS_DIR/modules/$TARGET ]]; then
     die "unknown module: $TARGET (try status all)"
 fi
 
@@ -125,7 +125,7 @@ fi
 
 sync_modules() {
     local dir
-    for dir in "$DOTFILES_DIR"/modules/*/; do
+    for dir in "$DILL_DO_TS_DIR"/modules/*/; do
         basename "$dir"
     done | sort
 }
@@ -167,7 +167,7 @@ sync_live_rel() {
 # Print "module<TAB>repo_rel<TAB>live_rel<TAB>template" for every pullable file.
 sync_entries() {
     local module="$1"
-    local root="$DOTFILES_DIR/modules/$module"
+    local root="$DILL_DO_TS_DIR/modules/$module"
     local src rel repo_rel template
 
     [[ -d $root ]] || return 0
@@ -202,7 +202,7 @@ sync_selected_modules() {
         return 0
     fi
 
-    if [[ ! -d $DOTFILES_DIR/modules/$TARGET ]]; then
+    if [[ ! -d $DILL_DO_TS_DIR/modules/$TARGET ]]; then
         die "unknown module: $TARGET (try status all)"
     fi
     printf '%s\n' "$TARGET"
@@ -283,7 +283,7 @@ sync_changes() {
     while IFS= read -r module; do
         while IFS=$'\t' read -r _ repo_rel live_rel template; do
             live="$REAL_HOME/$live_rel"
-            state="$(sync_state "$live" "$DOTFILES_DIR/$repo_rel" "$template")"
+            state="$(sync_state "$live" "$DILL_DO_TS_DIR/$repo_rel" "$template")"
             case "$state" in
                 clean|clean-copy) continue ;;
             esac
@@ -321,7 +321,7 @@ show_diff() {
 
     while IFS=$'\t' read -r module repo_rel live_rel state; do
         live="$REAL_HOME/$live_rel"
-        repo="$DOTFILES_DIR/$repo_rel"
+        repo="$DILL_DO_TS_DIR/$repo_rel"
         template=0
         [[ $repo_rel == *.in ]] && template=1
 
@@ -382,7 +382,7 @@ pull_changes() {
         esac
 
         live="$REAL_HOME/$live_rel"
-        repo="$DOTFILES_DIR/$repo_rel"
+        repo="$DILL_DO_TS_DIR/$repo_rel"
         template=0
         [[ $repo_rel == *.in ]] && template=1
 
@@ -408,7 +408,7 @@ pull_changes() {
     fi
 
     for i in "${!p_repo_rel[@]}"; do
-        repo="$DOTFILES_DIR/${p_repo_rel[$i]}"
+        repo="$DILL_DO_TS_DIR/${p_repo_rel[$i]}"
         printf '\n== %s: %s ==\n' "${p_module[$i]}" "${p_repo_rel[$i]}"
         diff -u --label "repo/${p_repo_rel[$i]}" --label "live/~/${p_live_rel[$i]}" \
             -- "$repo" "${p_content[$i]}" || true
@@ -425,7 +425,7 @@ pull_changes() {
     ((blocked)) && return 1
 
     if ((DRY_RUN)); then
-        printf '\n[dry-run] would write %d file(s) back to %s\n' "$count" "$DOTFILES_DIR"
+        printf '\n[dry-run] would write %d file(s) back to %s\n' "$count" "$DILL_DO_TS_DIR"
         return 0
     fi
 
@@ -440,7 +440,7 @@ pull_changes() {
     printf 'target\tbackup\n' >"$manifest"
 
     for i in "${!p_repo_rel[@]}"; do
-        repo="$DOTFILES_DIR/${p_repo_rel[$i]}"
+        repo="$DILL_DO_TS_DIR/${p_repo_rel[$i]}"
         mkdir -p -- "$(dirname "$repo")"
         if [[ -e $repo ]]; then
             mkdir -p -- "$backup_dir/$(dirname "${p_repo_rel[$i]}")"
@@ -458,7 +458,7 @@ pull_changes() {
 # --------------------------------------------------------------- packages ----
 
 sync_packages() {
-    local catalog="$DOTFILES_DIR/packages/catalog.tsv"
+    local catalog="$DILL_DO_TS_DIR/packages/catalog.tsv"
     local line pkg _category _role default host gpu _description _aur
     local -A listed_all=() listed_required=()
     local -a installed=() missing_repo=() missing_system=()

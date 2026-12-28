@@ -5,7 +5,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SCRIPT="$ROOT/modules/autostart/.local/bin/autostart.sh"
+SCRIPT="$ROOT/modules/autostart/.local/bin/dill-do-ts/autostart.sh"
 PASS=0
 FAIL=0
 pass() { PASS=$((PASS + 1)); printf 'PASS %s\n' "$*"; }
@@ -32,7 +32,7 @@ export XDG_STATE_HOME="$work/state"
 export XDG_RUNTIME_DIR="$work/run"
 export UWSM_LOG="$work/uwsm.log"
 
-STATE="$XDG_STATE_HOME/dotfiles/autostart.tsv"
+STATE="$XDG_STATE_HOME/dill-do-ts/autostart.tsv"
 
 # --- defaults -----------------------------------------------------------------
 

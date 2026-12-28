@@ -13,10 +13,10 @@ fail() { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$*"; }
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-mkdir -p "$work/bin" "$work/home/.config" "$work/state/dotfiles" \
+mkdir -p "$work/bin" "$work/home/.config" "$work/state/dill-do-ts" \
     "$work/no-backlight" "$work/panel/intel_backlight"
 
-DOTFILES_DIR="$ROOT"
+DILL_DO_TS_DIR="$ROOT"
 # shellcheck source=lib/modules.sh
 source "$ROOT/lib/modules.sh"
 
@@ -72,7 +72,7 @@ fi
 # lists osd:brightnessctl.
 ln -s "$ROOT/modules/osd/.config/hypr/osd.lua" "$work/home/.config/osd.lua"
 printf 'link\t%s\t%s\t-\t-\n' "$work/home/.config/osd.lua" \
-    "$ROOT/modules/osd/.config/hypr/osd.lua" >"$work/state/dotfiles/managed.tsv"
+    "$ROOT/modules/osd/.config/hypr/osd.lua" >"$work/state/dill-do-ts/managed.tsv"
 
 # shellcheck disable=SC2016 # the stub expands its own $FAKE_HOME
 printf '#!/bin/sh\nprintf "user:x:1000:1000::%s:/bin/bash\\n" "$FAKE_HOME"\n' \

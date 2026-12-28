@@ -6,17 +6,17 @@
 # wrong machine. Non-interactive runs select nothing and install nothing.
 # spicetify-cli and hyprsnow are installed by their repo scripts, not by the
 # package manager.
-[[ -n ${_DOTFILES_PACKAGES:-} ]] && return 0
-_DOTFILES_PACKAGES=1
+[[ -n ${_DILL_DO_TS_PACKAGES:-} ]] && return 0
+_DILL_DO_TS_PACKAGES=1
 
 # shellcheck source=lib/modules.sh
-source "$DOTFILES_DIR/lib/modules.sh"
+source "$DILL_DO_TS_DIR/lib/modules.sh"
 
 SELECTED_CATEGORIES=()
 SELECTED_APPLICATIONS=()
 declare -gA PACKAGE_INSTALLED=()
 
-CATALOG="$DOTFILES_DIR/packages/catalog.tsv"
+CATALOG="$DILL_DO_TS_DIR/packages/catalog.tsv"
 
 # The order is the order of the category tabs in the installer.
 CATEGORY_ORDER=(
@@ -286,11 +286,11 @@ install_packages() {
     for pkg in "${script_packages[@]}"; do
         case "$pkg" in
             spicetify-cli)
-                run bash "$DOTFILES_DIR/scripts/install-spicetify.sh" --yes ||
+                run bash "$DILL_DO_TS_DIR/scripts/install-spicetify.sh" --yes ||
                     script_failures+=("$pkg")
                 ;;
             hyprsnow)
-                run bash "$DOTFILES_DIR/scripts/install-hyprsnow.sh" --yes ||
+                run bash "$DILL_DO_TS_DIR/scripts/install-hyprsnow.sh" --yes ||
                     script_failures+=("$pkg")
                 ;;
         esac

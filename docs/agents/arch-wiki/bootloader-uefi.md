@@ -26,12 +26,12 @@ NOT fetched 2026-12-19 (rate limit).
 - `grub-mkconfig -o /boot/grub/grub.cfg` regenerates the menu from
   `/etc/default/grub` plus drop-ins.
   [2:2.16-1 | 2026-12-19 | wiki/GRUB#Generate the main configuration file]
-- Repo drop-in: `/etc/default/grub.d/99-dotfiles.cfg` — grub-mkconfig
+- Repo drop-in: `/etc/default/grub.d/99-dill-do-ts.cfg` — grub-mkconfig
   reads it after `/etc/default/grub`, so "every value here wins"; it
   carries GRUB_TIMEOUT and the kernel parameters for the nvidia/hybrid
   profiles plus the GRUB theme, and the installer copies it only for those
   two profiles. [repo lib/system.sh:72-80;
-  /etc/default/grub.d/99-dotfiles.cfg header]
+  /etc/default/grub.d/99-dill-do-ts.cfg header]
 - Kernel changes: the unattended kernel path (`install_kernel_auto`)
   regenerates both GRUB and mkinitcpio so the new kernel stays bootable,
   warning on failure ("the new kernel may be missing from the boot menu");

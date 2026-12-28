@@ -1,7 +1,7 @@
 # Unified rofi settings and a TUI installer wizard
 
 Settings stay a rofi shell over existing module helpers/state, and the
-dotfiles installer stays a terminal wizard built on the existing `lib/`
+dill-do-ts installer stays a terminal wizard built on the existing `lib/`
 stages — no separate GTK/Python applications. Decided 2026-12-28 with the
 user, knowing the UI layer is planned to migrate to Quickshell later.
 
@@ -26,7 +26,7 @@ through a user overlay (ADR 0010), so settings must not duplicate it.
 
 ## Decision
 
-- `dotfiles-control-center` becomes one Settings menu with six sections
+- `dill-do-ts-control-center` becomes one Settings menu with six sections
   (Network, Display & Sound, Appearance, Desktop, Modules, System), a single
   action registry, live state rows, and a `Search settings…` flat index with
   section paths. Hyprland rows launch HyprMod; never duplicate its options,

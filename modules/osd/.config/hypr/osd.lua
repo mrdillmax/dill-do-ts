@@ -1,8 +1,8 @@
 -- Optional: swayosd volume, microphone and brightness overlay.
--- Control-center toggle: dotfiles/osd.conf in the state dir with ENABLED=0
+-- Control-center toggle: dill-do-ts/osd.conf in the state dir with ENABLED=0
 -- skips these binds while the file stays linked (absent file = enabled).
 local state = os.getenv("XDG_STATE_HOME") or ((os.getenv("HOME") or "") .. "/.local/state")
-local conf = io.open(state .. "/dotfiles/osd.conf")
+local conf = io.open(state .. "/dill-do-ts/osd.conf")
 if conf then
     local body = conf:read("a")
     conf:close()

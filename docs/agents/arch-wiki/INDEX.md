@@ -45,7 +45,7 @@ Same contract as `../tool-docs/INDEX.md`: every non-obvious fact carries
 | `db.lck` locking, "unable to lock database", stale-lock recovery | `pacman-database.md` |
 | what the AUR is, yay/paru path, which catalog packages are AUR (58/278) | `aur-yay.md` |
 | multilib repo, `lib32-*` purpose, installer enablement stage | `multilib.md` |
-| GRUB on UEFI, efibootmgr NVRAM entries, grub-mkconfig regeneration, 99-dotfiles.cfg | `bootloader-uefi.md` |
+| GRUB on UEFI, efibootmgr NVRAM entries, grub-mkconfig regeneration, 99-dill-do-ts.cfg | `bootloader-uefi.md` |
 | GPU profiles (6), nvidia-open vs 580xx-dkms, mesa/vulkan/lib32-vulkan | `gpu-drivers.md` |
 | Hyprland package deps, uwsm sessions, portals, libseat absence | `hyprland-prereqs.md` |
 | microcode loading methods (built-in/early/late), intel-ucode state | `microcode.md` |

@@ -3,8 +3,8 @@
 #
 # The image file is never copied into the repository. The installer only
 # records its absolute path in a generated, untracked file under $HOME.
-[[ -n ${_DOTFILES_WALLPAPER:-} ]] && return 0
-_DOTFILES_WALLPAPER=1
+[[ -n ${_DILL_DO_TS_WALLPAPER:-} ]] && return 0
+_DILL_DO_TS_WALLPAPER=1
 
 wallpaper_state_file() {
     printf '%s\n' "$REAL_HOME/.config/hypr/wallpaper.path"
@@ -23,7 +23,7 @@ wallpaper_from_state() {
 # The theme menu records its choice in $XDG_STATE_HOME. That file is written
 # last, so it is the truth; wallpaper.path is kept in sync for older readers.
 wallpaper_theme_state_file() {
-    printf '%s\n' "${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dotfiles/theme.conf"
+    printf '%s\n' "${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dill-do-ts/theme.conf"
 }
 
 wallpaper_current_image() {
@@ -46,7 +46,7 @@ wallpaper_card_key() {
 }
 
 default_wallpaper_source() {
-    printf '%s\n' "$DOTFILES_DIR/assets/wallpapers/example.jpg"
+    printf '%s\n' "$DILL_DO_TS_DIR/assets/wallpapers/example.jpg"
 }
 
 # Install the repository wallpaper on a first run. An existing choice wins.
@@ -55,7 +55,7 @@ install_default_wallpaper() {
 
     src="$(default_wallpaper_source)"
     [[ -f $src ]] || return 1
-    dest="$REAL_HOME/.local/share/wallpapers/dotfiles/example.jpg"
+    dest="$REAL_HOME/.local/share/wallpapers/dill-do-ts/example.jpg"
 
     # The asset is always available in the picker, even when the user already
     # chose a different wallpaper. Only the state file is conditional.

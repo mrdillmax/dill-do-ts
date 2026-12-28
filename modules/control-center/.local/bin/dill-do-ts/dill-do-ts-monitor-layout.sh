@@ -7,7 +7,7 @@
 # before applying does not protect against a black screen, the timer is the
 # guarantee and the ask is best-effort.
 #
-# Usage: dotfiles-monitor-layout.sh [layout|watchdog <saved> <keep-file> <seconds>]
+# Usage: dill-do-ts-monitor-layout.sh [layout|watchdog <saved> <keep-file> <seconds>]
 #   layout    the picker + apply flow; rofi-native with no terminal (task 164
 #             replaced configure_monitors' TUI with a rofi picker), which is
 #             how the control center launches it (directly, as a child)
@@ -18,15 +18,15 @@ set -uo pipefail
 
 REAL_HOME="${HOME:?HOME is not set}"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$REAL_HOME/.config}"
-STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dotfiles"
+STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dill-do-ts"
 LAYOUT_KEEP_SECONDS=15
 
 # Resolve the repository through the installed symlink, like the control
 # center does: the helper drives the installer libs from the repo.
 SELF="$(readlink -f -- "${BASH_SOURCE[0]}")"
-ROOT="$(cd -- "$(dirname -- "$SELF")/../../../.." 2>/dev/null && pwd || true)"
+ROOT="$(cd -- "$(dirname -- "$SELF")/../../../../.." 2>/dev/null && pwd || true)"
 if [[ -z $ROOT || ! -x $ROOT/install.sh ]]; then
-    printf 'monitor-layout: no dotfiles repository found next to %s\n' "$SELF" >&2
+    printf 'monitor-layout: no dill-do-ts repository found next to %s\n' "$SELF" >&2
     exit 1
 fi
 
@@ -46,10 +46,10 @@ notify() {
 # and the setup globals below stand in for what install.sh's init_setup
 # provides. The watchdog re-sources them in its own process.
 backup_ts="$(date +%Y-%m-%d_%H%M%S)"
-export DOTFILES_DIR="$ROOT" REAL_HOME \
+export DILL_DO_TS_DIR="$ROOT" REAL_HOME \
     DRY_RUN=0 ASSUME_YES=0 VERBOSE=0 \
     STATE_FILE="$STATE_DIR/managed.tsv" \
-    BACKUP_DIR="$REAL_HOME/.dotfiles-backup/$backup_ts"
+    BACKUP_DIR="$REAL_HOME/.dill-do-ts-backup/$backup_ts"
 # shellcheck source=/dev/null
 source "$ROOT/lib/common.sh"
 # shellcheck source=/dev/null
@@ -158,7 +158,7 @@ pick_layout() {
             build_layout "${names[*]}" auto
             ;;
         Preset*)
-            local preset="$DOTFILES_DIR/hosts/desktop/monitors.conf.sh"
+            local preset="$DILL_DO_TS_DIR/hosts/desktop/monitors.conf.sh"
             if [[ ! -r $preset ]]; then
                 notify "preset not found: $preset"
                 return 1

@@ -1,20 +1,20 @@
 # shellcheck shell=bash
 # Backup listing and snapshot-chain restore. Never touches services.
 #
-# Snapshots live in ~/.dotfiles-backup (DOTFILES_BACKUP_DIR overrides), one
+# Snapshots live in ~/.dill-do-ts-backup (DILL_DO_TS_BACKUP_DIR overrides), one
 # directory per run with a manifest.tsv. Choosing date X undoes every run from
 # the newest down to X; already-undone runs are skipped. /etc and /usr/local
 # rows restore in a separate confirmed sudo process, while home rows stay with
 # the desktop user. The current state is journaled into a marked safety
 # snapshot before writing. Also hosts the pre-install snapper offer
 # (maybe_create_snapshot), which never creates snapper configs.
-[[ -n ${_DOTFILES_RESTORE:-} ]] && return 0
-_DOTFILES_RESTORE=1
+[[ -n ${_DILL_DO_TS_RESTORE:-} ]] && return 0
+_DILL_DO_TS_RESTORE=1
 
-: "${DOTFILES_DIR:?DOTFILES_DIR must be set}"
+: "${DILL_DO_TS_DIR:?DILL_DO_TS_DIR must be set}"
 
 restore_backup_root() {
-    printf '%s\n' "${DOTFILES_BACKUP_DIR:-$REAL_HOME/.dotfiles-backup}"
+    printf '%s\n' "${DILL_DO_TS_BACKUP_DIR:-$REAL_HOME/.dill-do-ts-backup}"
 }
 
 restore_dates() {
@@ -41,9 +41,9 @@ restore_module_for_target() {
     esac
 
     rel="${target#"$REAL_HOME"/}"
-    for m in "$DOTFILES_DIR"/modules/*/; do
+    for m in "$DILL_DO_TS_DIR"/modules/*/; do
         m="$(basename "$m")"
-        if [[ -e "$DOTFILES_DIR/modules/$m/$rel" ]]; then
+        if [[ -e "$DILL_DO_TS_DIR/modules/$m/$rel" ]]; then
             printf '%s' "$m"
             return 0
         fi
@@ -256,7 +256,7 @@ _restore_scope() {
 # System rows under sudo get a separate confirmed root process that touches
 # only /etc and /usr/local rows; home rows stay with the desktop user.
 restore_run_system_via_sudo() {
-    local date="$1" modules_csv="${2:-}" installer="$DOTFILES_DIR/install.sh"
+    local date="$1" modules_csv="${2:-}" installer="$DILL_DO_TS_DIR/install.sh"
     local sudo_bin="${SUDO_BIN:-sudo}"
 
     if (( DRY_RUN )); then
@@ -265,7 +265,7 @@ restore_run_system_via_sudo() {
     fi
     "$sudo_bin" env RESTORE_CONFIRMED=1 \
         HOST_NAME="${HOST_NAME:-desktop}" GPU_PROFILE="${GPU_PROFILE:-software}" \
-        DOTFILES_BACKUP_DIR="${DOTFILES_BACKUP_DIR:-}" \
+        DILL_DO_TS_BACKUP_DIR="${DILL_DO_TS_BACKUP_DIR:-}" \
         bash -c '
             source "$1"
             init_setup
@@ -351,7 +351,7 @@ maybe_create_snapshot() {
     fi
 
     if ((DRY_RUN)); then
-        info "[dry-run] would offer: snapper -c $config create -d \"dotfiles pre-install\""
+        info "[dry-run] would offer: snapper -c $config create -d \"dill-do-ts pre-install\""
         return 0
     fi
 
@@ -360,10 +360,10 @@ maybe_create_snapshot() {
         return 0
     fi
 
-    info "creating snapshot: snapper -c $config create -d \"dotfiles pre-install\""
+    info "creating snapshot: snapper -c $config create -d \"dill-do-ts pre-install\""
     if ((EUID == 0)); then
-        snapper -c "$config" create -d "dotfiles pre-install" || warn "snapper snapshot failed; continuing"
+        snapper -c "$config" create -d "dill-do-ts pre-install" || warn "snapper snapshot failed; continuing"
     else
-        sudo snapper -c "$config" create -d "dotfiles pre-install" || warn "snapper snapshot failed or was cancelled; continuing"
+        sudo snapper -c "$config" create -d "dill-do-ts pre-install" || warn "snapper snapshot failed or was cancelled; continuing"
     fi
 }

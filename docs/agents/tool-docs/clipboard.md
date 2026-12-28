@@ -23,8 +23,8 @@ Sources, by trust order when they disagree:
   wl-clip-persist `src/main.rs` is byte-identical between the v0.5.0
   tag and main (md5 match 2026-12-17), so main-branch readings apply
   to the installed git package.
-- **repo**: `modules/autostart/.local/bin/autostart.sh` (watchers +
-  persist daemon), `modules/rofi/.local/bin/clipboard-menu.sh`
+- **repo**: `modules/autostart/.local/bin/dill-do-ts/autostart.sh` (watchers +
+  persist daemon), `modules/rofi/.local/bin/dill-do-ts/clipboard-menu.sh`
   (history picker), `modules/hypr/.config/hypr/hyprland.lua:149`
   (bind), `modules/hypr/module.conf` (PACKAGES).
 
@@ -172,14 +172,14 @@ the tool they belong to, e.g. `[wl-clipboard man | 1:2.3.0-1 |
 
 ## Repo usage
 
-- Autostart (`modules/autostart/.local/bin/autostart.sh:35-37`), all
+- Autostart (`modules/autostart/.local/bin/dill-do-ts/autostart.sh:35-37`), all
   wrapped in `uwsm app --`:
   - `wl-paste --type text --watch cliphist store` (entry
     `cliphist-text`)
   - `wl-paste --type image --watch cliphist store` (entry
     `cliphist-image`)
   - `wl-clip-persist --clipboard regular` (entry `wl-clip-persist`)
-- History picker `modules/rofi/.local/bin/clipboard-menu.sh`, bound
+- History picker `modules/rofi/.local/bin/dill-do-ts/clipboard-menu.sh`, bound
   to `SUPER + V` (`modules/hypr/.config/hypr/hyprland.lua:149`):
   `cliphist list | rofi -dmenu` (launcher.rasi theme, placeholder
   "Clipboard"), then `printf '%s' "$entry" | cliphist decode |

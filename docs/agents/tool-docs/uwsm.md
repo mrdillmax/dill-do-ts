@@ -29,7 +29,7 @@ Sources, by trust order when they disagree:
 - **archwiki**: https://wiki.archlinux.org/title/Hyprland, fetched
   2026-12-17 (oldid 891753, edited 2026-12-05).
 - **repo**: `modules/uwsm/`, `modules/fish/`, `modules/autostart/`,
-  `modules/rofi/.local/bin/powermenu.sh`,
+  `modules/rofi/.local/bin/dill-do-ts/powermenu.sh`,
   `modules/control-center/`, `lib/install.sh`,
   `lib/restore.sh`, `docs/arch-install.md` (what this repo actually
   configures).
@@ -179,7 +179,7 @@ All templated on the compositor ID (`%I`). `[man uwsm(1); source
 - If complex dependencies make a destructive transaction, set
   `UWSM_STOP_JOB_MODE=replace-irreversibly` (default job mode:
   `replace`). `[man]`
-- Repo: `modules/rofi/.local/bin/powermenu.sh` logout runs `uwsm
+- Repo: `modules/rofi/.local/bin/dill-do-ts/powermenu.sh` logout runs `uwsm
   stop`; shutdown/reboot go through hyprshutdown (or plain
   `systemctl poweroff/reboot`), not uwsm. `[repo]`
 
@@ -247,7 +247,7 @@ All templated on the compositor ID (`%I`). `[man uwsm(1); source
 
 ### Repo app usage
 
-- `modules/autostart/.local/bin/autostart.sh` wraps nearly every
+- `modules/autostart/.local/bin/dill-do-ts/autostart.sh` wraps nearly every
   default entry in `uwsm app -- ` (waybar, dunst, awww-daemon,
   hyprpolkitagent, the two cliphist watchers, wl-clip-persist,
   per-window-layout, kbuildsycoca, kopia-ui, vesktop, obsidian, firefox,
@@ -261,7 +261,7 @@ All templated on the compositor ID (`%I`). `[man uwsm(1); source
   win. `[repo autostart.sh; docs/agents/tool-docs/waybar.md]`
 - `entry_command_available()` in autostart.sh strips a leading
   `uwsm app -- ` before checking the command exists. `[repo]`
-- `modules/control-center/.local/bin/dotfiles-control-center`
+- `modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center`
   `waybar_start` uses `uwsm app -- waybar ...` when uwsm exists, else
   plain waybar. `lib/install.sh` `refresh_waybar` restarts waybar via
   `(setsid uwsm app -- waybar -c "$conf" -s "$style" &)`.

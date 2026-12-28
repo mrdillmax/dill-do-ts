@@ -1,9 +1,9 @@
 # shellcheck shell=bash
 # Shared helpers for install.sh and the maintenance scripts.
-[[ -n ${_DOTFILES_COMMON:-} ]] && return 0
-_DOTFILES_COMMON=1
+[[ -n ${_DILL_DO_TS_COMMON:-} ]] && return 0
+_DILL_DO_TS_COMMON=1
 
-: "${DOTFILES_DIR:?DOTFILES_DIR must be set}"
+: "${DILL_DO_TS_DIR:?DILL_DO_TS_DIR must be set}"
 : "${DRY_RUN:=0}"
 : "${ASSUME_YES:=0}"
 : "${VERBOSE:=0}"
@@ -103,7 +103,7 @@ detach_symlinked_parents() {
     rest="${rel%/*}"
     IFS=/ read -r -a parts <<<"$rest"
 
-    repo_root="$(cd -P -- "$DOTFILES_DIR" 2>/dev/null && pwd -P)" || repo_root=""
+    repo_root="$(cd -P -- "$DILL_DO_TS_DIR" 2>/dev/null && pwd -P)" || repo_root=""
     home_uid="$(stat -c %u -- "$REAL_HOME" 2>/dev/null || true)"
 
     for part in "${parts[@]}"; do

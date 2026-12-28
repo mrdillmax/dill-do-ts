@@ -2,7 +2,7 @@
 Type=Application
 Name=Control Center
 Comment=Appearance, desktop, session and system settings
-Exec=dotfiles-control-center
+Exec=dill-do-ts-control-center
 Icon=preferences-system
 Terminal=false
 StartupNotify=false

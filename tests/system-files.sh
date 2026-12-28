@@ -11,8 +11,8 @@ pass() { PASS=$((PASS + 1)); printf 'PASS %s\n' "$*"; }
 fail() { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$*"; }
 
 # shellcheck source=/dev/null
-DOTFILES_DIR="$ROOT"
-export DOTFILES_DIR
+DILL_DO_TS_DIR="$ROOT"
+export DILL_DO_TS_DIR
 source "$ROOT/lib/system.sh"
 
 work="$(mktemp -d)"
@@ -20,19 +20,19 @@ trap 'rm -rf "$work"' EXIT
 
 map_for() {
     local gpu="$1"
-    DOTFILES_DIR="$ROOT" GPU_PROFILE="$gpu" DRY_RUN=1 bash -c '
+    DILL_DO_TS_DIR="$ROOT" GPU_PROFILE="$gpu" DRY_RUN=1 bash -c '
         unset UNBOUND_PI_HOLE_CONF
         SYSTEM_COMPONENTS=()
-        source "$DOTFILES_DIR/lib/system.sh"
+        source "$DILL_DO_TS_DIR/lib/system.sh"
         system_file_map
     ' 2>&1
 }
 
 nvidia_map="$(map_for nvidia)"
 for dst in \
-    /etc/default/grub.d/99-dotfiles.cfg \
-    /etc/mkinitcpio.conf.d/99-dotfiles.conf \
-    /etc/systemd/zram-generator.conf.d/99-dotfiles.conf; do
+    /etc/default/grub.d/99-dill-do-ts.cfg \
+    /etc/mkinitcpio.conf.d/99-dill-do-ts.conf \
+    /etc/systemd/zram-generator.conf.d/99-dill-do-ts.conf; do
     if grep -q "$dst" <<<"$nvidia_map"; then
         pass "nvidia profile installs $dst"
     else
@@ -52,26 +52,26 @@ if grep -q '/etc/default/grub.d/' <<<"$amd_map" || grep -q '/etc/mkinitcpio.conf
 else
     pass "non-NVIDIA profile skips the boot drop-ins"
 fi
-if grep -q '/etc/systemd/zram-generator.conf.d/99-dotfiles.conf' <<<"$amd_map"; then
+if grep -q '/etc/systemd/zram-generator.conf.d/99-dill-do-ts.conf' <<<"$amd_map"; then
     pass "zram drop-in is independent of the GPU profile"
 else
     fail "zram drop-in is missing on a non-NVIDIA profile"
 fi
 
 # --- content stays minimal ------------------------------------------------
-grub="$ROOT/system/grub/99-dotfiles.cfg"
+grub="$ROOT/system/grub/99-dill-do-ts.cfg"
 if grep -q 'GRUB_CMDLINE_LINUX_DEFAULT' "$grub" && ! grep -q 'mitigations=off' "$grub"; then
     pass "GRUB drop-in sets the cmdline without the unsafe flags"
 else
     fail "GRUB drop-in is missing the cmdline or enables unsafe flags"
 fi
-if grep -q '^MODULES=' "$ROOT/system/mkinitcpio/99-dotfiles.conf" &&
-    grep -q '^HOOKS=' "$ROOT/system/mkinitcpio/99-dotfiles.conf"; then
+if grep -q '^MODULES=' "$ROOT/system/mkinitcpio/99-dill-do-ts.conf" &&
+    grep -q '^HOOKS=' "$ROOT/system/mkinitcpio/99-dill-do-ts.conf"; then
     pass "mkinitcpio drop-in sets MODULES and HOOKS"
 else
     fail "mkinitcpio drop-in is incomplete"
 fi
-if grep -q '^\[zram0\]' "$ROOT/system/zram/99-dotfiles.conf"; then
+if grep -q '^\[zram0\]' "$ROOT/system/zram/99-dill-do-ts.conf"; then
     pass "zram drop-in keeps the [zram0] section"
 else
     fail "zram drop-in has no [zram0] section"
@@ -117,8 +117,8 @@ prompt_log="$work/prompts.log"
 
 stage_dry() {
     MITIGATIONS_ANSWER="$1" ASSUME_YES_AFTER="${2:-0}" PROMPT_LOG="$prompt_log" \
-        LOG_DEST="$work/stage.log" GPU_PROFILE=nvidia DOTFILES_DIR="$ROOT" bash -c '
-        source "$DOTFILES_DIR/install.sh"
+        LOG_DEST="$work/stage.log" GPU_PROFILE=nvidia DILL_DO_TS_DIR="$ROOT" bash -c '
+        source "$DILL_DO_TS_DIR/install.sh"
         DRY_RUN=1
         ASSUME_YES="$ASSUME_YES_AFTER"
         tui_confirm() {
@@ -156,7 +156,7 @@ fi
 out="$(stage_dry 1)"
 total_prompts="$(grep -c 'PROMPT' "$prompt_log")"
 theme_installs="$(grep -c 'install.*-> /boot/grub/themes/win-tux-dualboot-fullscreen/' <<<"$out")"
-dropin_installs="$(grep -c 'install.*-> /etc/default/grub.d/99-dotfiles.cfg' <<<"$out")"
+dropin_installs="$(grep -c 'install.*-> /etc/default/grub.d/99-dill-do-ts.cfg' <<<"$out")"
 if (( total_prompts == 1 )) && (( theme_installs == theme_files )) && (( dropin_installs == 1 )); then
     pass "declining mitigations still installs every file"
 else
@@ -218,10 +218,10 @@ fi
 # Helper, config, sudoers drop-in and udev rule ship through the map with
 # their modes, and follow the hdd component filter like every other area.
 hdd_rows=(
-    "/usr/local/sbin/dotfiles-hdd-power	0755"
-    "/etc/dotfiles/hdd-power.conf	0644"
-    "/etc/sudoers.d/90-dotfiles-hdd-power	0440"
-    "/etc/udev/rules.d/69-hdparm-dotfiles.rules	0644"
+    "/usr/local/sbin/dill-do-ts-hdd-power	0755"
+    "/etc/dill-do-ts/hdd-power.conf	0644"
+    "/etc/sudoers.d/90-dill-do-ts-hdd-power	0440"
+    "/etc/udev/rules.d/69-hdparm-dill-do-ts.rules	0644"
 )
 missing=0
 for row in "${hdd_rows[@]}"; do
@@ -232,14 +232,14 @@ for row in "${hdd_rows[@]}"; do
 done
 ((missing == 0)) && pass "map installs the HDD power helper, config, sudoers and udev rule with modes"
 
-hdd_map="$(GPU_PROFILE=nvidia DOTFILES_DIR="$ROOT" DRY_RUN=1 bash -c '
+hdd_map="$(GPU_PROFILE=nvidia DILL_DO_TS_DIR="$ROOT" DRY_RUN=1 bash -c '
     SYSTEM_COMPONENTS=(hdd)
-    source "$DOTFILES_DIR/lib/system.sh"
+    source "$DILL_DO_TS_DIR/lib/system.sh"
     system_file_map
 ' 2>&1)"
-dns_map="$(GPU_PROFILE=nvidia DOTFILES_DIR="$ROOT" DRY_RUN=1 bash -c '
+dns_map="$(GPU_PROFILE=nvidia DILL_DO_TS_DIR="$ROOT" DRY_RUN=1 bash -c '
     SYSTEM_COMPONENTS=(dns)
-    source "$DOTFILES_DIR/lib/system.sh"
+    source "$DILL_DO_TS_DIR/lib/system.sh"
     system_file_map
 ' 2>&1)"
 filtered=1

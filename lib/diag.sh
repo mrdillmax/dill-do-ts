@@ -6,8 +6,8 @@
 # output formats differ (doctor pads levels to 7 columns and records every
 # result for its JSON and gum-table modes, audit prints unpadded, dns-check
 # pads to 5). Everything identical across them lives here.
-[[ -n ${_DOTFILES_DIAG:-} ]] && return 0
-_DOTFILES_DIAG=1
+[[ -n ${_DILL_DO_TS_DIAG:-} ]] && return 0
+_DILL_DO_TS_DIAG=1
 
 # Machine-readable mode gates. A script that emits JSON sets DIAG_JSON=1;
 # one that ends in a gum table sets DIAG_GUM=1. section and diag_record

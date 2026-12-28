@@ -4,7 +4,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SCRIPT="$ROOT/modules/gamemode/.local/bin/gamemode.sh"
+SCRIPT="$ROOT/modules/gamemode/.local/bin/dill-do-ts/gamemode.sh"
 PASS=0
 FAIL=0
 pass() { PASS=$((PASS + 1)); printf 'PASS %s\n' "$*"; }
@@ -123,7 +123,7 @@ export PATH="$gm_work/bin:$PATH"
 export HOME="$gm_home" XDG_STATE_HOME="$gm_state"
 export HYPRLAND_INSTANCE_SIGNATURE=fake-session
 
-gm_state_file="$gm_state/dotfiles/gamemode.conf"
+gm_state_file="$gm_state/dill-do-ts/gamemode.conf"
 gm_eval_log() { cat "$HYPRCTL_EVAL_LOG" 2>/dev/null; }
 gm_reset() { rm -f "$HYPRCTL_EVAL_LOG"; }
 

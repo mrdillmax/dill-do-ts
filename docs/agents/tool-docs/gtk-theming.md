@@ -212,7 +212,7 @@ Stamp format: `[version | date | source]`, see `INDEX.md`.
   **GUI dropdown entry only**; the plugins never read it because
   `color_scheme_path` points at `Matugen.colors`. `[repo matugen
   config.toml.in + task 115 notes | 2026-12-17]`
-- `modules/theming/.local/bin/qt5-app` (`export
+- `modules/theming/.local/bin/dill-do-ts/qt5-app` (`export
   QT_QPA_PLATFORMTHEME=qt5ct; exec "$@"`) is wired into 4 `.desktop`
   files (carla, carla-control, hardinfo2, rclone-browser) for apps that
   misbehave under qt6ct; redundant under the dual-key registration but

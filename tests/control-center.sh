@@ -4,7 +4,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CC="$ROOT/modules/control-center/.local/bin/dotfiles-control-center"
+CC="$ROOT/modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center"
 PASS=0
 FAIL=0
 
@@ -280,15 +280,15 @@ else
 fi
 
 # shellcheck disable=SC2016 # the stub expands $1 at its own runtime
-printf '#!/bin/sh\ncase "$1" in --refresh) echo "up to date" ;; *) echo "3 commits behind" ;; esac\n' >"$stub/dotfiles-update-check.sh"
-chmod +x "$stub/dotfiles-update-check.sh"
+printf '#!/bin/sh\ncase "$1" in --refresh) echo "up to date" ;; *) echo "3 commits behind" ;; esac\n' >"$stub/dill-do-ts-update-check.sh"
+chmod +x "$stub/dill-do-ts-update-check.sh"
 (
     # pick_icon runs in a command substitution, so the marker lives on disk.
     # shellcheck disable=SC2329 # both functions are called by update_page
     pick_icon() {
         [[ -e $stub/picked ]] && return 1
         : >"$stub/picked"
-        printf '%s\n' "dotfiles: 3 commits behind"
+        printf '%s\n' "dill-do-ts: 3 commits behind"
     }
     # shellcheck disable=SC2329
     notify() { printf '%s\n' "$*" >>"$stub/notify"; }
@@ -296,7 +296,7 @@ chmod +x "$stub/dotfiles-update-check.sh"
     rofi_pick() { printf '%s\n' "up to date" >"$stub/update-rofi"; return 0; }
     update_page
 )
-if grep -q 'dotfiles: up to date' "$stub/notify" 2>/dev/null; then
+if grep -q 'dill-do-ts: up to date' "$stub/notify" 2>/dev/null; then
     pass "selecting the update row refreshes the status"
 else
     fail "update row did not refresh the status"
@@ -486,7 +486,7 @@ if [[ $(config_check_cmd Sound) == pavucontrol &&
     $(config_check_cmd "Night light") == nightlight.sh &&
     $(config_check_cmd Monitors) == monitor-profiles.sh &&
     $(config_check_cmd Display) == ddcutil &&
-    $(config_check_cmd "System info") == dotfiles-system-info ]]; then
+    $(config_check_cmd "System info") == dill-do-ts-system-info ]]; then
     pass "Configuration knows the tool each entry needs"
 else
     fail "Configuration dependency map is incomplete"
@@ -1152,8 +1152,8 @@ case "$1" in
     --cached) echo "5 commits behind" ;;
     *) printf "full-check\\n" >>"%s/update-warm-full"; exit 1 ;;
 esac
-' "$stub" >"$stub/dotfiles-update-check.sh"
-chmod +x "$stub/dotfiles-update-check.sh"
+' "$stub" >"$stub/dill-do-ts-update-check.sh"
+chmod +x "$stub/dill-do-ts-update-check.sh"
 rm -f "$stub/update-warm-rows" "$stub/update-warm-full"
 (
     # shellcheck disable=SC2329
@@ -1165,7 +1165,7 @@ rm -f "$stub/update-warm-rows" "$stub/update-warm-full"
 # Give a wrongly spawned background probe a moment to write its marker
 # before the negative assertions.
 sleep 0.5
-if grep -q 'dotfiles: 5 commits behind' "$stub/update-warm-rows" &&
+if grep -q 'dill-do-ts: 5 commits behind' "$stub/update-warm-rows" &&
     ! grep -q 'checking' "$stub/update-warm-rows" && [[ ! -e $stub/update-warm-full ]]; then
     pass "the Update page serves a warm cache without a full check"
 else
@@ -1178,8 +1178,8 @@ case "$1" in
     --cached) exit 1 ;;
     *) sleep 0.3; echo "2 commits behind" ;;
 esac
-' >"$stub/dotfiles-update-check.sh"
-chmod +x "$stub/dotfiles-update-check.sh"
+' >"$stub/dill-do-ts-update-check.sh"
+chmod +x "$stub/dill-do-ts-update-check.sh"
 rm -f "$stub/update-cold-rows" "$stub/update-cold-notify"
 (
     # shellcheck disable=SC2329
@@ -1194,8 +1194,8 @@ for _ in {1..50}; do
     [[ -s $stub/update-cold-notify ]] && break
     sleep 0.1
 done
-if grep -q 'dotfiles: checking' "$stub/update-cold-rows" &&
-    grep -q 'dotfiles: 2 commits behind' "$stub/update-cold-notify"; then
+if grep -q 'dill-do-ts: checking' "$stub/update-cold-rows" &&
+    grep -q 'dill-do-ts: 2 commits behind' "$stub/update-cold-notify"; then
     pass "a cold cache shows checking… and the background check notifies"
 else
     fail "cold update: rows=$(cat "$stub/update-cold-rows" 2>/dev/null) notify=$(cat "$stub/update-cold-notify" 2>/dev/null)"
@@ -1206,8 +1206,8 @@ fi
 # page never shells out to install.sh (056: the control center installs
 # nothing — the Installer row opens the menu).
 # shellcheck disable=SC2016 # the stub expands $1 at its own runtime
-printf '#!/bin/sh\ncase "$1" in\n  --cached) echo "5 commits behind" ;;\n  *) exit 1 ;;\nesac\n' >"$stub/dotfiles-update-check.sh"
-chmod +x "$stub/dotfiles-update-check.sh"
+printf '#!/bin/sh\ncase "$1" in\n  --cached) echo "5 commits behind" ;;\n  *) exit 1 ;;\nesac\n' >"$stub/dill-do-ts-update-check.sh"
+chmod +x "$stub/dill-do-ts-update-check.sh"
 # The stubs live in their own bin dir so prepending it cannot shadow git or
 # spicetify for the rest of the file.
 mkdir -p "$stub/pullbin"
@@ -1245,7 +1245,7 @@ if grep -q '|Pull repo' "$stub/update-pull-rows" &&
     ! grep -q 'Apply configs' "$stub/update-pull-rows" &&
     grep -q 'pull --ff-only' "$stub/update-pull-calls" &&
     ! grep -q 'install.sh' "$stub/update-pull-calls" &&
-    grep -q 'Dotfiles repo pulled' "$stub/update-pull-notify" &&
+    grep -q 'Dill-do-ts repo pulled' "$stub/update-pull-notify" &&
     [[ ! -e $stub/update-pull-terminal ]]; then
     pass "the Update page pulls the repo headless and notifies"
 else
@@ -2185,7 +2185,7 @@ rm -f "$stub/hdd-sudo-calls" "$stub/hdd-notes" "$stub/hdd-picked-standby"
     disks_page
 ) >/dev/null
 sudo_calls="$(cat "$stub/hdd-sudo-calls" 2>/dev/null)"
-if grep -qxF -- '-n /usr/local/sbin/dotfiles-hdd-power sleep ata-Fake_HDD_1' <<<"$sudo_calls" &&
+if grep -qxF -- '-n /usr/local/sbin/dill-do-ts-hdd-power sleep ata-Fake_HDD_1' <<<"$sudo_calls" &&
     grep -qF 'HDD standby: disks spun down (1 skipped, no drive id)' "$stub/hdd-notes" 2>/dev/null; then
     pass "the Standby now row commands each drive id over sudo -n and notifies"
 else
@@ -2205,7 +2205,7 @@ rm -f "$stub/hdd-sudo-calls" "$stub/hdd-notes" "$stub/hdd-picked-state"
     disks_page
 ) >/dev/null
 sudo_calls="$(cat "$stub/hdd-sudo-calls" 2>/dev/null)"
-if grep -qxF -- '-n /usr/local/sbin/dotfiles-hdd-power status all' <<<"$sudo_calls" &&
+if grep -qxF -- '-n /usr/local/sbin/dill-do-ts-hdd-power status all' <<<"$sudo_calls" &&
     grep -qF 'HDD power state: /dev/sda: standby; /dev/sdb: active/idle' "$stub/hdd-notes" 2>/dev/null; then
     pass "the Power state row notifies the helper's states"
 else
@@ -2313,9 +2313,9 @@ fi
 
 # The config the settings page reads: the default record plus one own record
 # for sda's drive id. sdb has no by-id link, sdc is not listed at all.
-mkdir -p "$hdd_root/etc/dotfiles"
+mkdir -p "$hdd_root/etc/dill-do-ts"
 printf 'default 1 242\nata-Fake_HDD_1 1 240\n' \
-    >"$hdd_root/etc/dotfiles/hdd-power.conf"
+    >"$hdd_root/etc/dill-do-ts/hdd-power.conf"
 # The disks section left a failing sudo stub behind; the settings tests need
 # the logging success one again.
 # shellcheck disable=SC2016 # the stub expands $* and %s at its own runtime
@@ -2430,7 +2430,7 @@ rm -f "$stub/hdd-cfg-sudo" "$stub/hdd-notes" "$stub/hdd-cfg-seq"
     pick_icon() { hdd_cfg_pick sda; }
     disks_page
 ) >/dev/null
-if grep -qxF -- '-n /usr/local/sbin/dotfiles-hdd-power set ata-Fake_HDD_1 0 240' "$stub/hdd-cfg-sudo" 2>/dev/null &&
+if grep -qxF -- '-n /usr/local/sbin/dill-do-ts-hdd-power set ata-Fake_HDD_1 0 240' "$stub/hdd-cfg-sudo" 2>/dev/null &&
     grep -qF 'HDD settings saved: Fake HDD 1 (sda)' "$stub/hdd-notes" 2>/dev/null; then
     pass "the disabled toggle saves through sudo -n and notifies"
 else
@@ -2445,7 +2445,7 @@ rm -f "$stub/hdd-cfg-sudo" "$stub/hdd-notes" "$stub/hdd-cfg-seq"
     pick_icon() { hdd_cfg_pick preset; }
     disks_page
 ) >/dev/null
-if grep -qxF -- '-n /usr/local/sbin/dotfiles-hdd-power set ata-Fake_HDD_1 1 241' "$stub/hdd-cfg-sudo" 2>/dev/null; then
+if grep -qxF -- '-n /usr/local/sbin/dill-do-ts-hdd-power set ata-Fake_HDD_1 1 241' "$stub/hdd-cfg-sudo" 2>/dev/null; then
     pass "the preset row saves the chosen timer over sudo -n"
 else
     fail "preset row: calls=$(cat "$stub/hdd-cfg-sudo" 2>/dev/null)"
@@ -2459,7 +2459,7 @@ rm -f "$stub/hdd-cfg-sudo" "$stub/hdd-notes" "$stub/hdd-cfg-seq"
     pick_icon() { hdd_cfg_pick default; }
     disks_page
 ) >/dev/null
-if grep -qxF -- '-n /usr/local/sbin/dotfiles-hdd-power set default 0 242' "$stub/hdd-cfg-sudo" 2>/dev/null &&
+if grep -qxF -- '-n /usr/local/sbin/dill-do-ts-hdd-power set default 0 242' "$stub/hdd-cfg-sudo" 2>/dev/null &&
     grep -qF 'HDD settings saved: Default' "$stub/hdd-notes" 2>/dev/null; then
     pass "the default row saves the global record over sudo -n"
 else
@@ -2827,26 +2827,26 @@ ml_repo="$stub/ml-repo"
 ml_home="$stub/ml-home"
 ml_state="$stub/ml-state"
 mkdir -p "$ml_repo/hosts/test" \
-    "$ml_repo/modules/control-center/.local/bin" \
+    "$ml_repo/modules/control-center/.local/bin/dill-do-ts" \
     "$ml_home" "$ml_state"
 cp -R "$ml_src/lib" "$ml_repo/lib"
 printf '#!/bin/sh\nexit 0\n' >"$ml_repo/install.sh"
 chmod +x "$ml_repo/install.sh"
-cp "$ml_src/modules/control-center/.local/bin/dotfiles-monitor-layout.sh" \
-    "$ml_repo/modules/control-center/.local/bin/"
-ml_helper="$ml_repo/modules/control-center/.local/bin/dotfiles-monitor-layout.sh"
+cp "$ml_src/modules/control-center/.local/bin/dill-do-ts/dill-do-ts-monitor-layout.sh" \
+    "$ml_repo/modules/control-center/.local/bin/dill-do-ts/"
+ml_helper="$ml_repo/modules/control-center/.local/bin/dill-do-ts/dill-do-ts-monitor-layout.sh"
 
 # The Configuration page lists Monitor layout on desktop and laptop hosts
 # (the entry is not laptop-gated) and hides it without a repository. The row
 # runs the helper directly (task 164: the picker is rofi-native, no terminal
 # hop); a stub helper at the installed path records how the row calls it.
 ml_route_repo="$stub/ml-route-repo"
-mkdir -p "$ml_route_repo/modules/control-center/.local/bin"
+mkdir -p "$ml_route_repo/modules/control-center/.local/bin/dill-do-ts"
 cp "$ml_repo/install.sh" "$ml_route_repo/install.sh"
 # shellcheck disable=SC2016 # the stub expands $ML_HELPER_LOG at run time
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"${ML_HELPER_LOG:-/dev/null}"\n' \
-    >"$ml_route_repo/modules/control-center/.local/bin/dotfiles-monitor-layout.sh"
-chmod +x "$ml_route_repo/modules/control-center/.local/bin/dotfiles-monitor-layout.sh"
+    >"$ml_route_repo/modules/control-center/.local/bin/dill-do-ts/dill-do-ts-monitor-layout.sh"
+chmod +x "$ml_route_repo/modules/control-center/.local/bin/dill-do-ts/dill-do-ts-monitor-layout.sh"
 export ML_HELPER_LOG="$stub/ml-helper-log"
 
 rm -f "$stub/ml-cfg-rows" "$stub/ml-cfg-rows-laptop" "$stub/ml-cfg-rows-norepo" \
@@ -2940,12 +2940,12 @@ fi
 ml_wd_repo="$stub/ml-wd-repo"
 ml_wd_home="$stub/ml-wd-home"
 mkdir -p "$ml_wd_repo/hosts/test" \
-    "$ml_wd_repo/modules/control-center/.local/bin" \
+    "$ml_wd_repo/modules/control-center/.local/bin/dill-do-ts" \
     "$ml_wd_home" "$stub/ml-state2"
 cp -R "$ml_src/lib" "$ml_wd_repo/lib"
 cp "$ml_repo/install.sh" "$ml_wd_repo/install.sh"
-cp "$ml_helper" "$ml_wd_repo/modules/control-center/.local/bin/"
-ml_wd_helper="$ml_wd_repo/modules/control-center/.local/bin/dotfiles-monitor-layout.sh"
+cp "$ml_helper" "$ml_wd_repo/modules/control-center/.local/bin/dill-do-ts/"
+ml_wd_helper="$ml_wd_repo/modules/control-center/.local/bin/dill-do-ts/dill-do-ts-monitor-layout.sh"
 ml_preset="$ml_wd_repo/hosts/test/monitors.conf.sh"
 cat >"$ml_preset" <<'EOF'
 MON_COUNT=2
@@ -3032,12 +3032,12 @@ fi
 ml_l_repo="$stub/ml-l-repo"
 ml_l_home="$stub/ml-l-home"
 mkdir -p "$ml_l_repo/hosts/test" \
-    "$ml_l_repo/modules/control-center/.local/bin" \
+    "$ml_l_repo/modules/control-center/.local/bin/dill-do-ts" \
     "$ml_l_home" "$stub/ml-state3"
 cp -R "$ml_src/lib" "$ml_l_repo/lib"
 cp "$ml_repo/install.sh" "$ml_l_repo/install.sh"
-cp "$ml_helper" "$ml_l_repo/modules/control-center/.local/bin/"
-ml_l_helper="$ml_l_repo/modules/control-center/.local/bin/dotfiles-monitor-layout.sh"
+cp "$ml_helper" "$ml_l_repo/modules/control-center/.local/bin/dill-do-ts/"
+ml_l_helper="$ml_l_repo/modules/control-center/.local/bin/dill-do-ts/dill-do-ts-monitor-layout.sh"
 ml_l_preset="$ml_l_repo/hosts/test/monitors.conf.sh"
 cat >"$ml_l_preset" <<'EOF'
 # Hand-written note that must survive in the backup.
@@ -3120,7 +3120,7 @@ if grep -q 'hand-written notes' "$stub/ml-notify" &&
 else
     fail "layout keep: notify=$(cat "$stub/ml-notify") out=$(cat "$stub/ml-l-out") preset=$(head -2 "$ml_l_preset")"
 fi
-ml_backup="$(find "$ml_l_home/.dotfiles-backup" -name monitors.conf.sh -print -quit 2>/dev/null)"
+ml_backup="$(find "$ml_l_home/.dill-do-ts-backup" -name monitors.conf.sh -print -quit 2>/dev/null)"
 if [[ -n $ml_backup ]] && grep -q 'Hand-written note' "$ml_backup"; then
     pass "the previous preset with its hand-written note is backed up before the rewrite"
 else
@@ -3588,20 +3588,20 @@ fi
 
 # A first save with no file writes exactly the four managed keys (no stray
 # blank line from the empty kept-buffer).
-rm -f "$XDG_CONFIG_HOME/dotfiles/record.conf"
+rm -f "$XDG_CONFIG_HOME/dill-do-ts/record.conf"
 (
     record_config_values
     record_save
 )
-if [[ $(cat "$XDG_CONFIG_HOME/dotfiles/record.conf") == $'MODE=region\nAUDIO=system\nFPS=60\nOUTPUT=' ]]; then
+if [[ $(cat "$XDG_CONFIG_HOME/dill-do-ts/record.conf") == $'MODE=region\nAUDIO=system\nFPS=60\nOUTPUT=' ]]; then
     pass "record_save with no existing file writes the four managed keys"
 else
-    fail "fresh record_save: $(cat "$XDG_CONFIG_HOME/dotfiles/record.conf" 2>/dev/null)"
+    fail "fresh record_save: $(cat "$XDG_CONFIG_HOME/dill-do-ts/record.conf" 2>/dev/null)"
 fi
 
 # Drive the page: change the audio source, then cancel. The hand-set lines
 # must survive the rewrite, and the rewritten managed key must be new.
-rec_conf="$XDG_CONFIG_HOME/dotfiles/record.conf"
+rec_conf="$XDG_CONFIG_HOME/dill-do-ts/record.conf"
 printf 'MODE=region\n# hand note\nNO_DMABUF=1\nAUDIO=system\nFPS=60\nOUTPUT=\n' \
     >"$rec_conf"
 (

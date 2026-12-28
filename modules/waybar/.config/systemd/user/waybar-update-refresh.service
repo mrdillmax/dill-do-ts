@@ -4,4 +4,4 @@ Description=Recount pending updates for the Waybar update badge
 
 [Service]
 Type=oneshot
-ExecStart=%h/.local/bin/waybar-update.sh --refresh
+ExecStart=%h/.local/bin/dill-do-ts/waybar-update.sh --refresh

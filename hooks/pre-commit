@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pre-commit guard for this dotfiles repository.
+# Pre-commit guard for this dill-do-ts repository.
 #
 # Blocks:
 #   * forbidden secret paths (pihole.toml, personal/, keys, rclone.conf, ...)
@@ -33,16 +33,16 @@ done
 HOOK_REPO="$(cd -P "$(dirname "$SOURCE")/.." && pwd)"
 
 if [[ -r $HOOK_REPO/lib/secrets.sh ]]; then
-    DOTFILES_DIR="$HOOK_REPO"
+    DILL_DO_TS_DIR="$HOOK_REPO"
 elif [[ -r $REPO_ROOT/lib/secrets.sh ]]; then
-    DOTFILES_DIR="$REPO_ROOT"
+    DILL_DO_TS_DIR="$REPO_ROOT"
 else
     printf 'pre-commit: cannot find lib/secrets.sh\n' >&2
     exit 1
 fi
-export DOTFILES_DIR
+export DILL_DO_TS_DIR
 # shellcheck source=/dev/null
-source "$DOTFILES_DIR/lib/secrets.sh"
+source "$DILL_DO_TS_DIR/lib/secrets.sh"
 
 if [[ -t 1 ]]; then
     C_RED=$'\033[31m' C_YELLOW=$'\033[33m' C_GREEN=$'\033[32m' C_RESET=$'\033[0m'

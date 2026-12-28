@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Manage the applications started by Hyprland.
 #
-# Entries live in ~/.local/state/dotfiles/autostart.tsv:
+# Entries live in ~/.local/state/dill-do-ts/autostart.tsv:
 #   <enabled 0|1><TAB><name><TAB><command>
 # The file is seeded from the defaults below on the first `run`. Hyprland calls
 # `autostart.sh run` from its start handler, so disabling an entry here keeps it
@@ -12,7 +12,7 @@
 set -uo pipefail
 
 REAL_HOME="${HOME:?HOME is not set}"
-STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dotfiles"
+STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dill-do-ts"
 STATE_FILE="$STATE_DIR/autostart.tsv"
 LOG_FILE="$STATE_DIR/autostart.log"
 SELF="$(readlink -f -- "${BASH_SOURCE[0]}")"
@@ -65,8 +65,8 @@ Usage: autostart.sh <list|status|enable NAME|disable NAME|toggle NAME|
 Options:
   --dry-run       print what would change; do not write or start anything
 
-State: ~/.local/state/dotfiles/autostart.tsv
-Log:   ~/.local/state/dotfiles/autostart.log
+State: ~/.local/state/dill-do-ts/autostart.tsv
+Log:   ~/.local/state/dill-do-ts/autostart.log
 EOF
 }
 
@@ -93,7 +93,7 @@ run_in_terminal_wait() {
     local command="$1" workdir
     workdir="$(printf '%q' "$REAL_HOME")"
     if command -v kitty >/dev/null 2>&1; then
-        kitty --class dotfiles-control-center -e bash -lc "cd $workdir && $command"
+        kitty --class dill-do-ts-control-center -e bash -lc "cd $workdir && $command"
     elif command -v x-terminal-emulator >/dev/null 2>&1; then
         x-terminal-emulator -e bash -lc "cd $workdir && $command"
     else
@@ -337,7 +337,7 @@ migrate_entries() {
 run_entries() {
     # The optional greeter keeps the desktop behind hyprlock; do not launch
     # bars or apps until it is unlocked (the marker disappears with hyprlock).
-    local greeter_marker="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-greeter.lock"
+    local greeter_marker="${XDG_RUNTIME_DIR:-/tmp}/dill-do-ts-greeter.lock"
     local greeter_lua="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/greeter.lua"
     # The Lua start handler creates the marker; give it a moment to win the race.
     if [[ -e $greeter_lua ]]; then

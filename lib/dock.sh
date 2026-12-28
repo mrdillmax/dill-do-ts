@@ -2,11 +2,11 @@
 # Repository copy of the external/dock monitor layout: the choice is stored
 # in hosts/<host>/monitor-profiles.conf (or an override of it) and
 # published to ~/.config/hypr/monitor-profiles.conf for monitor-profiles.sh.
-[[ -n ${_DOTFILES_DOCK:-} ]] && return 0
-_DOTFILES_DOCK=1
+[[ -n ${_DILL_DO_TS_DOCK:-} ]] && return 0
+_DILL_DO_TS_DOCK=1
 
 repo_dock_conf() {
-    printf '%s/hosts/%s/monitor-profiles.conf' "$DOTFILES_DIR" "$HOST_NAME"
+    printf '%s/hosts/%s/monitor-profiles.conf' "$DILL_DO_TS_DIR" "$HOST_NAME"
 }
 
 # Publish the winning dock layout to ~/.config/hypr/monitor-profiles.conf.

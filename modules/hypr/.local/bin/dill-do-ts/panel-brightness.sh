@@ -18,7 +18,7 @@ MAX_PERCENT=100
 VCP_BRIGHTNESS=10
 
 have() { command -v "$1" >/dev/null 2>&1; }
-state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dill-do-ts"
 internal_marker="$state_dir/panel-brightness-internal"
 
 internal_available() {

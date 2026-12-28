@@ -36,7 +36,7 @@ HOST_NAME=""
 MODULES_ARG=""
 export HOST_NAME MODULES_ARG
 
-export DOTFILES_DIR="$work/repo"
+export DILL_DO_TS_DIR="$work/repo"
 # shellcheck source=/dev/null
 source "$ROOT/lib/common.sh"
 # shellcheck source=/dev/null

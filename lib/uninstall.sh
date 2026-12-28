@@ -1,8 +1,8 @@
 # shellcheck shell=bash
 # Manifest-driven uninstall. Removes what this repository installed and puts
 # back the recorded original files. Packages are never removed.
-[[ -n ${_DOTFILES_UNINSTALL:-} ]] && return 0
-_DOTFILES_UNINSTALL=1
+[[ -n ${_DILL_DO_TS_UNINSTALL:-} ]] && return 0
+_DILL_DO_TS_UNINSTALL=1
 
 # Remove the packages listed by the selected modules. Only packages that are
 # installed and not used by another module are touched; pacman keeps its own
@@ -17,7 +17,7 @@ uninstall_remove_packages() {
     [[ -n $modules_csv ]] || { warn "package removal requires a module list"; return 1; }
     IFS=, read -r -a selected <<<"$modules_csv"
 
-    for conf in "$DOTFILES_DIR"/modules/*/module.conf; do
+    for conf in "$DILL_DO_TS_DIR"/modules/*/module.conf; do
         mod="$(basename "$(dirname "$conf")")"
         [[ " ${selected[*]} " == *" $mod "* ]] && continue
         while IFS= read -r pkg; do
@@ -30,7 +30,7 @@ uninstall_remove_packages() {
     done
 
     for mod in "${selected[@]}"; do
-        conf="$DOTFILES_DIR/modules/$mod/module.conf"
+        conf="$DILL_DO_TS_DIR/modules/$mod/module.conf"
         [[ -r $conf ]] || { warn "unknown module: $mod"; continue; }
         while IFS= read -r pkg; do
             [[ -n $pkg && -z ${keep[$pkg]:-} ]] || continue
@@ -296,10 +296,10 @@ uninstall_run() {
     info "uninstall: $removed removed, $restored restored, $kept kept, $skipped skipped"
 
     for mod in "${!handled_mods[@]}"; do
-        [[ -r $DOTFILES_DIR/modules/$mod/module.conf ]] || continue
+        [[ -r $DILL_DO_TS_DIR/modules/$mod/module.conf ]] || continue
         pkgs+="$( (
             # shellcheck source=/dev/null
-            source "$DOTFILES_DIR/modules/$mod/module.conf"
+            source "$DILL_DO_TS_DIR/modules/$mod/module.conf"
             printf '%s ' "${PACKAGES[@]:-}"
         ) )"
     done

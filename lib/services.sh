@@ -5,8 +5,8 @@
 # only units that exist on this machine. Interactive runs offer a checklist;
 # a non-interactive run enables nothing unless MODULES_ARG names modules,
 # whose services are then enabled without further prompts.
-[[ -n ${_DOTFILES_SERVICES:-} ]] && return 0
-_DOTFILES_SERVICES=1
+[[ -n ${_DILL_DO_TS_SERVICES:-} ]] && return 0
+_DILL_DO_TS_SERVICES=1
 
 user_unit_exists() {
     local unit="$1"
@@ -26,7 +26,7 @@ enable_services() {
     [[ -n ${MODULES_ARG:-} ]] && explicit=1
 
     for name in "${MODULES[@]}"; do
-        conf="$DOTFILES_DIR/modules/$name/module.conf"
+        conf="$DILL_DO_TS_DIR/modules/$name/module.conf"
         [[ -r $conf ]] || continue
         while IFS= read -r service; do
             [[ -n $service ]] || continue

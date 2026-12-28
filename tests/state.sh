@@ -11,7 +11,7 @@ fail() { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$*"; }
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-export DOTFILES_DIR="$ROOT"
+export DILL_DO_TS_DIR="$ROOT"
 REAL_HOME="$work/home"
 STATE_DIR="$work/state"
 STATE_FILE="$STATE_DIR/managed.tsv"

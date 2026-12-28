@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Report whether the installed dotfiles are behind GitHub.
+# Report whether the installed dill-do-ts are behind GitHub.
 #
 # Read-only: this never fetches and never touches the working tree. It asks the
 # public API for the latest commit, caches the answer for six hours, and uses
 # the compare endpoint for an exact count.
 #
-# Usage: dotfiles-update-check.sh [--refresh] [--cached] [--json]
+# Usage: dill-do-ts-update-check.sh [--refresh] [--cached] [--json]
 set -uo pipefail
 
-GITHUB_REPO="${GITHUB_REPO:-mrdillmax/dotfiles}"
+GITHUB_REPO="${GITHUB_REPO:-mrdillmax/dill-do-ts}"
 CACHE_TTL="${UPDATE_CACHE_TTL:-21600}"
-CACHE="${UPDATE_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/update-check}"
+CACHE="${UPDATE_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/dill-do-ts/update-check}"
 CURL="${CURL_BIN:-curl}"
 GIT="${GIT_BIN:-git}"
 
@@ -37,7 +37,7 @@ while (($#)); do
 done
 
 SCRIPT_DIR="$(cd "$(dirname "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
-REPO="${DOTFILES_REPO:-$("$GIT" -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null || true)}"
+REPO="${DILL_DO_TS_REPO:-$("$GIT" -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null || true)}"
 
 cache_fetched="" cache_etag="" cache_local="" cache_remote=""
 cache_result="" cache_behind="" cache_ahead="" cache_status=""
@@ -153,7 +153,7 @@ fetch() {
     shift
     "$CURL" -sS -L --max-time 10 -o "$body" -D "$headers" \
         -H 'Accept: application/vnd.github+json' \
-        -H 'User-Agent: dotfiles-update-check' \
+        -H 'User-Agent: dill-do-ts-update-check' \
         "$@" -w '%{http_code}' "$url" 2>/dev/null || true
 }
 

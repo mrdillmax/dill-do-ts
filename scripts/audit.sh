@@ -3,17 +3,17 @@
 # It never edits files, never restarts services and never requires root.
 set -uo pipefail
 
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export DOTFILES_DIR
+DILL_DO_TS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export DILL_DO_TS_DIR
 
 # shellcheck source=lib/secrets.sh
-source "$DOTFILES_DIR/lib/secrets.sh"
+source "$DILL_DO_TS_DIR/lib/secrets.sh"
 # shellcheck source=lib/common.sh
-source "$DOTFILES_DIR/lib/common.sh"
+source "$DILL_DO_TS_DIR/lib/common.sh"
 # shellcheck source=lib/diag.sh
-source "$DOTFILES_DIR/lib/diag.sh"
+source "$DILL_DO_TS_DIR/lib/diag.sh"
 # shellcheck source=lib/kernel.sh
-source "$DOTFILES_DIR/lib/kernel.sh"
+source "$DILL_DO_TS_DIR/lib/kernel.sh"
 
 PASS=0
 WARN=0
@@ -37,22 +37,22 @@ IN_SANDBOX=0
 section "Repository"
 
 for path in install.sh Makefile README.md README.uk.md lib/common.sh; do
-    if [[ -e $DOTFILES_DIR/$path ]]; then
+    if [[ -e $DILL_DO_TS_DIR/$path ]]; then
         pass "present: $path"
     else
         fail "missing: $path"
     fi
 done
 
-if has git && git -C "$DOTFILES_DIR" rev-parse --git-dir >/dev/null 2>&1; then
-    if git -C "$DOTFILES_DIR" check-ignore -q "$DOTFILES_DIR/pihole.toml"; then
+if has git && git -C "$DILL_DO_TS_DIR" rev-parse --git-dir >/dev/null 2>&1; then
+    if git -C "$DILL_DO_TS_DIR" check-ignore -q "$DILL_DO_TS_DIR/pihole.toml"; then
         pass "pihole.toml is git-ignored"
     else
         fail "pihole.toml is NOT git-ignored"
     fi
 
     # Templates under matugen/templates/ are the source files, not generated output.
-    tracked_generated="$(git -C "$DOTFILES_DIR" ls-files | grep -v '/matugen/templates/' | grep -E \
+    tracked_generated="$(git -C "$DILL_DO_TS_DIR" ls-files | grep -v '/matugen/templates/' | grep -E \
         '(^|/)(colors\.lua|colors\.css|colors\.rasi|Matugen\.conf|dunstrc)$' || true)"
     if [[ -z $tracked_generated ]]; then
         pass "no generated matugen output is tracked"
@@ -63,21 +63,21 @@ else
     warn "not a git repository; skipping ignore checks"
 fi
 
-if check_forbidden_paths "$DOTFILES_DIR"; then
+if check_forbidden_paths "$DILL_DO_TS_DIR"; then
     pass "no forbidden secret/config paths inside the repository"
 else
     fail "forbidden paths are present (see above)"
 fi
 
 # Task file layout: NNN-slug.md names, "# <title>" headings, unique ids.
-if "$DOTFILES_DIR/scripts/check-task-files.sh" >/dev/null 2>&1; then
+if "$DILL_DO_TS_DIR/scripts/check-task-files.sh" >/dev/null 2>&1; then
     pass "task files follow the .tasks/ layout"
 else
     fail "task files break the .tasks/ layout"
 fi
 
 section "Secrets"
-if scan_secrets "$DOTFILES_DIR"; then
+if scan_secrets "$DILL_DO_TS_DIR"; then
     pass "no high-confidence secret patterns found"
 else
     fail "possible secrets found (see above)"
@@ -129,7 +129,7 @@ section "Monitor portability"
 # also skip a shipped modules/<name>/.../docs/ subtree (module trees are
 # stowed wholesale). docs/ itself never ships: nothing links it into $HOME.
 monitor_hits="$(grep -rnE 'HDMI-A-[0-9]|DP-[0-9]|eDP-[0-9]|HEADLESS-[0-9]' \
-    "$DOTFILES_DIR" \
+    "$DILL_DO_TS_DIR" \
     --exclude-dir=.git \
     --exclude-dir=.superpowers \
     --exclude-dir=personal \
@@ -138,7 +138,7 @@ monitor_hits="$(grep -rnE 'HDMI-A-[0-9]|DP-[0-9]|eDP-[0-9]|HEADLESS-[0-9]' \
     --exclude=monitors.conf.sh \
     --exclude=README.md \
     --exclude=README.uk.md 2>/dev/null \
-    | grep -v "^$DOTFILES_DIR/docs/" \
+    | grep -v "^$DILL_DO_TS_DIR/docs/" \
     | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(#|--|\*)' || true)"
 if [[ -z $monitor_hits ]]; then
     pass "no hardcoded monitor names outside the host preset and docs"
@@ -161,7 +161,7 @@ section "Hardcoded paths"
 # its own scan; skip
 # it here too — its comments document the regex with example paths.
 home_hits="$(grep -rnP '(?<![A-Za-z0-9._/*{}-])(?<![a-z]>)/home/[A-Za-z0-9._-]+/' \
-    "$DOTFILES_DIR" \
+    "$DILL_DO_TS_DIR" \
     --exclude-dir=.git \
     --exclude-dir=.superpowers \
     --exclude-dir=personal \
@@ -187,7 +187,7 @@ section "systemd"
 # managed.tsv rows whose recorded file still exists (doctor's detection plus
 # a liveness check), then live symlinks into modules/ when nothing is recorded.
 REAL_HOME="$(real_home)"
-STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dotfiles"
+STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dill-do-ts"
 STATE_FILE="$STATE_DIR/managed.tsv"
 
 declare -A installed_modules=()
@@ -196,8 +196,8 @@ if [[ -r $STATE_FILE ]]; then
         [[ -n ${kind:-} ]] || continue
         [[ -e $path ]] || continue
         case "$source" in
-            "$DOTFILES_DIR"/modules/*)
-                rel="${source#"$DOTFILES_DIR"/modules/}"
+            "$DILL_DO_TS_DIR"/modules/*)
+                rel="${source#"$DILL_DO_TS_DIR"/modules/}"
                 installed_modules["${rel%%/*}"]=1
                 ;;
         esac
@@ -209,8 +209,8 @@ if ((${#installed_modules[@]} == 0)); then
         while IFS= read -r link; do
             target="$(readlink -f -- "$link" 2>/dev/null || true)"
             case "$target" in
-                "$DOTFILES_DIR"/modules/*)
-                    rel="${target#"$DOTFILES_DIR"/modules/}"
+                "$DILL_DO_TS_DIR"/modules/*)
+                    rel="${target#"$DILL_DO_TS_DIR"/modules/}"
                     installed_modules["${rel%%/*}"]=1
                     ;;
             esac
@@ -220,9 +220,9 @@ fi
 
 unit_files=()
 while IFS= read -r unit; do
-    rel="${unit#"$DOTFILES_DIR"/modules/}"
+    rel="${unit#"$DILL_DO_TS_DIR"/modules/}"
     [[ -n ${installed_modules[${rel%%/*}]:-} ]] && unit_files+=("$unit")
-done < <(find "$DOTFILES_DIR/modules" -type f \
+done < <(find "$DILL_DO_TS_DIR/modules" -type f \
     \( -name '*.service' -o -name '*.timer' \
        -o -name '*.service.in' -o -name '*.timer.in' \) | sort)
 
@@ -242,7 +242,7 @@ else
     verify_files=()
     for unit in "${unit_files[@]}"; do
         if [[ $unit == *.in ]]; then
-            rel="${unit#"$DOTFILES_DIR"/modules/}"
+            rel="${unit#"$DILL_DO_TS_DIR"/modules/}"
             mkdir -p -- "$verify_dir/$(dirname "$rel")"
             cp -- "$unit" "$verify_dir/${rel%.in}"
             unit="$verify_dir/${rel%.in}"

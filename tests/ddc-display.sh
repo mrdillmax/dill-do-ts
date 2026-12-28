@@ -4,7 +4,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-HELPER="$ROOT/modules/hypr/.local/bin/ddc-display.sh"
+HELPER="$ROOT/modules/hypr/.local/bin/dill-do-ts/ddc-display.sh"
 PASS=0
 FAIL=0
 pass() { PASS=$((PASS + 1)); printf 'PASS %s\n' "$*"; }
@@ -86,7 +86,7 @@ else
     fail "cache miss on second run: calls=$(cat "$DDC_CALLS")"
 fi
 
-rm -f "$work/runtime/dotfiles-ddc.d/displays"
+rm -f "$work/runtime/dill-do-ts-ddc.d/displays"
 : >"$work/brief"
 if run available; then
     fail "available with an empty brief report"

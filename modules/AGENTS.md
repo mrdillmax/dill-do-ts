@@ -14,7 +14,7 @@ installs.
 
 The module directory is a GNU Stow package: its plain files link into `$HOME`
 as relative symlinks via one `stow --no-folding` run (`-d modules -t $HOME
-<name>`). Executables land in `~/.local/bin`, configs in `~/.config`.
+<name>`). Executables land in `~/.local/bin/dill-do-ts`, configs in `~/.config`.
 
 Kept off stow (generated content and links outside the repo):
 
@@ -29,17 +29,17 @@ Kept off stow (generated content and links outside the repo):
 
 Scripts resolving the repo root or a sibling module through fixed `../` chains
 encode layout depth in their path math, so a grep for a layout string misses
-them: `dotfiles-control-center` and `dotfiles-monitor-layout.sh` (4 levels up
-from `modules/<name>/.local/bin`), `idle-dim.sh` (3 levels to `modules/`),
-`waybar-update.sh` (4 levels up through the stow symlink; its test asserts
-the resolved root). After a layout change, re-check each resolved root with
-its test: `tests/control-center.sh`, `tests/idle.sh`,
+them: `dill-do-ts-control-center` and `dill-do-ts-monitor-layout.sh` (5 levels up
+from `modules/<name>/.local/bin/dill-do-ts`), `idle-dim.sh` (4 levels to
+`modules/`), `waybar-update.sh` (5 levels up through the stow symlink; its
+test asserts the resolved root). After a layout change, re-check each
+resolved root with its test: `tests/control-center.sh`, `tests/idle.sh`,
 `tests/waybar-update.sh`.
 
 ## New module or package
 
 1. `modules/<name>/module.conf` + config files.
-2. Menu entry in `lib/menu.sh` / `dotfiles-control-center` if needed.
+2. Menu entry in `lib/menu.sh` / `dill-do-ts-control-center` if needed.
 3. Packages in `packages/catalog.tsv` (TSV, keep the column order).
 4. `tests/<name>.sh`.
 

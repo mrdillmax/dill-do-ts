@@ -4,8 +4,8 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-HELPER="$ROOT/modules/hyprsnow/.local/bin/snow.sh"
-CC="$ROOT/modules/control-center/.local/bin/dotfiles-control-center"
+HELPER="$ROOT/modules/hyprsnow/.local/bin/dill-do-ts/snow.sh"
+CC="$ROOT/modules/control-center/.local/bin/dill-do-ts/dill-do-ts-control-center"
 PASS=0
 FAIL=0
 pass() { PASS=$((PASS + 1)); printf 'PASS %s\n' "$*"; }
@@ -18,7 +18,7 @@ export HOME="$work/home"
 export XDG_STATE_HOME="$work/state"
 export XDG_CONFIG_HOME="$work/home/.config"
 export XDG_CACHE_HOME="$work/home/.cache"
-STATE="$work/state/dotfiles"
+STATE="$work/state/dill-do-ts"
 STATE_FILE="$STATE/hyprsnow.conf"
 CONFIG_LUA="$XDG_CONFIG_HOME/hypr/hyprsnow.lua"
 CONFIG_LEGACY="$XDG_CONFIG_HOME/hypr/hyprsnow.conf"
@@ -85,7 +85,7 @@ run() { "$HELPER" "$@"; }
 # --- module wiring ------------------------------------------------------------
 
 mod="$ROOT/modules/hyprsnow"
-if [[ -x $mod/.local/bin/snow.sh ]] && [[ -r $mod/module.conf ]] &&
+if [[ -x $mod/.local/bin/dill-do-ts/snow.sh ]] && [[ -r $mod/module.conf ]] &&
     grep -qx 'OPTIONAL=1' "$mod/module.conf" &&
     grep -qx 'PACKAGES=(hyprsnow)' "$mod/module.conf"; then
     pass "hyprsnow module ships the helper and the optional marker"

@@ -47,7 +47,7 @@ expect_not_in() { # expect_not_in <haystack> <needle> <description>
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-mkdir -p "$work/bin" "$work/home" "$work/state/dotfiles"
+mkdir -p "$work/bin" "$work/home" "$work/state/dill-do-ts"
 
 # --- stubs ----------------------------------------------------------------------
 # The stubs answer at run time (FAKE_HOME, DIG_FAIL), so no repo path or

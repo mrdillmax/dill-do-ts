@@ -4,8 +4,8 @@
 # Default themes live under assets/cursors/ so a fresh clone works out of the
 # box. Custom archives go into personal/cursor/ (git-ignored) as a fallback.
 # The host configuration only records the theme name and size.
-[[ -n ${_DOTFILES_CURSOR:-} ]] && return 0
-_DOTFILES_CURSOR=1
+[[ -n ${_DILL_DO_TS_CURSOR:-} ]] && return 0
+_DILL_DO_TS_CURSOR=1
 
 CURSOR_THEME="${CURSOR_THEME:-win11-concept-cursors}"
 CURSOR_SIZE="${CURSOR_SIZE:-24}"
@@ -16,7 +16,7 @@ CURSOR_SIZE_MIN=16
 CURSOR_SIZE_MAX=128
 
 load_cursor_conf() {
-    local conf="$DOTFILES_DIR/hosts/${HOST_NAME:-desktop}/cursor.conf"
+    local conf="$DILL_DO_TS_DIR/hosts/${HOST_NAME:-desktop}/cursor.conf"
 
     CURSOR_THEME="win11-concept-cursors"
     CURSOR_SIZE=24
@@ -54,7 +54,7 @@ cursor_theme_exists() {
 
 # The theme is committed under assets/cursors so a fresh clone needs no archive.
 cursor_repo_theme_dir() {
-    local dir="$DOTFILES_DIR/assets/cursors/${CURSOR_THEME:-win11-concept-cursors}"
+    local dir="$DILL_DO_TS_DIR/assets/cursors/${CURSOR_THEME:-win11-concept-cursors}"
     [[ -d $dir ]] || return 1
     printf '%s\n' "$dir"
 }
@@ -86,7 +86,7 @@ cursor_install_repo_theme() {
 }
 
 cursor_archive_default() {
-    local dir="$DOTFILES_DIR/personal/cursor"
+    local dir="$DILL_DO_TS_DIR/personal/cursor"
     local candidate
     [[ -d $dir ]] || return 1
     for candidate in "$dir"/*.7z "$dir"/*.zip "$dir"/*.tar.gz "$dir"/*.tgz "$dir"/*.tar.xz; do
@@ -244,7 +244,7 @@ cursor_offer_packages() {
 
 cursor_write_conf() {
     local theme="$1" size="$2"
-    local target="$DOTFILES_DIR/hosts/$HOST_NAME/cursor.conf"
+    local target="$DILL_DO_TS_DIR/hosts/$HOST_NAME/cursor.conf"
     local tmp
 
     tmp="$(mktemp)"

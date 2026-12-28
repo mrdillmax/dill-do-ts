@@ -2,7 +2,7 @@
 # Interactive pointer (mouse/touchpad) tuner for Hyprland.
 #
 # Applies changes to the running session immediately (temporary), and can save
-# them to hosts/<host>/input.lua in the dotfiles repository. The live
+# them to hosts/<host>/input.lua in the dill-do-ts repository. The live
 # hyprland.lua is never modified.
 #
 # Runtime API (Hyprland 0.57 Lua config):
@@ -15,7 +15,7 @@ set -euo pipefail
 # valid Lua. Keep every number in this script locale-independent.
 export LC_NUMERIC=C
 
-DOTFILES_DIR="${DOTFILES_DIR:-}"
+DILL_DO_TS_DIR="${DILL_DO_TS_DIR:-}"
 HOST_OVERRIDE=""
 SHOW_ONLY=0
 
@@ -24,7 +24,7 @@ usage() {
 Usage: mouse-tune.sh [options]
 
 Options:
-  --repo DIR        dotfiles repository (default: autodetect)
+  --repo DIR        dill-do-ts repository (default: autodetect)
   --host desktop|laptop
   --show            print current values and exit (read-only)
   -h, --help        this help
@@ -46,7 +46,7 @@ EOF
 
 while (($#)); do
     case "$1" in
-        --repo)   DOTFILES_DIR="${2:?missing value for --repo}"; shift ;;
+        --repo)   DILL_DO_TS_DIR="${2:?missing value for --repo}"; shift ;;
         --host)   HOST_OVERRIDE="${2:?missing value for --host}"; shift ;;
         --show)   SHOW_ONLY=1 ;;
         -h|--help) usage; exit 0 ;;
@@ -78,7 +78,7 @@ need_hyprland() {
 
 detect_repo() {
     local candidate path
-    for candidate in "${DOTFILES_DIR:-}" "$HOME/Projects/dotfiles" "$HOME/.dotfiles" "$HOME/dotfiles"; do
+    for candidate in "${DILL_DO_TS_DIR:-}" "$HOME/Projects/dill-do-ts" "$HOME/.dill-do-ts" "$HOME/dill-do-ts"; do
         if [[ -n $candidate && -d $candidate/hosts && -d $candidate/modules ]]; then
             printf '%s\n' "$candidate"
             return 0
@@ -354,7 +354,7 @@ render_state() {
 backup_file() {
     local target="$1" label="$2" stamp dir
     stamp="$(date +%Y-%m-%d_%H%M%S)"
-    dir="$HOME/.dotfiles-backup/$stamp"
+    dir="$HOME/.dill-do-ts-backup/$stamp"
     mkdir -p "$dir/$(dirname "$label")"
     cp -a -- "$target" "$dir/$label"
     printf '%s\n' "$dir/$label"
@@ -611,9 +611,9 @@ apply_gestures() {
     # Any gesture change marks the gesture keys for the saved managed block.
     GESTURES_DIRTY=1
     lua="hl.config({ gestures = { workspace_swipe_distance = $GDISTANCE, workspace_swipe_cancel_ratio = $GCANCEL, workspace_swipe_min_speed_to_force = $GMINSPEED } })"
-    lua+="; if _dotfiles_ws_gesture then _dotfiles_ws_gesture:set_enabled(false) end"
+    lua+="; if _dill_do_ts_ws_gesture then _dill_do_ts_ws_gesture:set_enabled(false) end"
     if [[ $GSWIPE == true ]]; then
-        lua+="; _dotfiles_ws_gesture = hl.gesture({ fingers = $GFINGERS, direction = \"horizontal\", action = \"workspace\" })"
+        lua+="; _dill_do_ts_ws_gesture = hl.gesture({ fingers = $GFINGERS, direction = \"horizontal\", action = \"workspace\" })"
     fi
     hyprctl eval "$lua" >/dev/null 2>&1 || warn "failed to apply gesture settings"
 }
