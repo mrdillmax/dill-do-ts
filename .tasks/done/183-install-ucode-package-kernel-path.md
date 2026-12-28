@@ -24,10 +24,11 @@ per vendor, and some CPU models have no blob in the package firmware dir
 /boot/intel-ucode.img, which is still enough for GRUB early loading).
 
 ---
-date: 2026-12-22
+date: 2026-12-28
 commit: `820639f`
 files: `lib/kernel.sh tests/kernel.sh`
 check: 1. ./install.sh -> kernel install menu: ucode step passes (intel-ucode already present, --needed no-op, no error). 2. ls /boot/intel-ucode.img exists; grep intel-ucode /boot/grub/grub.cfg shows early-loading reference.
+done: Kernel path installs the vendor ucode package: step passes as a no-op when present, /boot/intel-ucode.img exists and grub.cfg references it.
 notes: Implemented 2026-12-21: lib/kernel.sh gains kernel_ucode_package (vendor_id from /proc/cpuinfo, optional cpuinfo-path arg for tests) + kernel_install_ucode (warn-and-continue on unknown vendor); called in kernel_offer_menu after the kernel loop and in install_kernel_auto BEFORE mkinitcpio/grub-mkconfig (they pick the image up at generation time); --needed via kernel_install_package. tests/kernel.sh: unit mapping checks (fixture cpuinfo files), ucode-before-regeneration order check via SUDO_LOG line numbers, unknown-vendor check (UCODE_UNKNOWN stub knob in run_auto). make lint ok; ./tests/run.sh kernel: 11 passed 0 failed.
   Mutation check (Check subagent): M1 removed 'kernel_install_ucode || return 1' from install_kernel_auto -> red 'FAIL ucode check: ucode=0 ucode_line= mkinit_line=1'; M2 swapped vendor case branches -> red 'FAIL ucode mapping: intel=amd-ucode amd=intel-ucode'. Restored from backup, diff-of-diffs clean, tests 11 passed 0 failed. Both mutations killed.
   code-review: Spec axis — 'kernel_install_ucode || return 1' would abort install_kernel_auto after kernel/headers but before boot-config regeneration; fixed to warn-and-continue inside kernel_install_ucode (symmetric with the menu path and the unknown-vendor path); new UCODE_FAIL test covers the failure path. Standards axis — comment claims (GRUB_EARLY_INITRD_LINUX_STOCK, mkinitcpio microcode hook) verified against /usr/bin/grub-mkconfig:156-157 and /usr/lib/initcpio/install/microcode; duplicated call-site comment trimmed to a pointer; unit-test fail-branch re-call fixed. Mutation 3: kernel_install_ucode propagating failure -> red 'FAIL ucode failure check: rc=1', restored byte-identical (cmp), 12 passed 0 failed. Full gate: make lint ok; tests kernel 12/0.
