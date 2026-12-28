@@ -25,10 +25,11 @@ failed `make check` names the offending file.
       unverified.
 
 ---
-date: 2026-12-19
+date: 2026-12-28
 commit: `4969974`
 files: `lib/secrets.sh tests/audit-secrets.sh`
 check: make audit stays green; to see the fix, plant a secret-like line (e.g. password = "<test-value>") in any tracked shipped file and run make audit: the fail list must print file:line:match naming that file; remove the fixture afterwards.
+done: make audit stays green and a planted secret-like line now appears in the fail list as file:line:match.
 notes: 2026-12-19: added -H to scan_secrets() grep in lib/secrets.sh (comment kept); extended tests/audit-secrets.sh shipped-docs assertion to require docs/system.md:<line>:<match> path form. Baseline before mutation: bash tests/audit-secrets.sh green (3 passed, rc=0). Mutation check (drop -H) delegated to Check subagent.
   2026-12-19: mutation check (Check subagent) — drop -H from scan_secrets grep -> tests/audit-secrets.sh RED (FAIL 'shipped docs hit not reported with its path', rc=1, 2 passed/1 failed); restore -H -> GREEN (3 passed, rc=0), clean diff vs HEAD (only -H + comment), trailing newline intact. make lint: ok.
   2026-12-19: make audit green (16 passed, 3 warnings, 0 failures; warnings are sandbox env: pacnew/unbound). ./tests/run.sh green (83 files, 1296 passed, 0 failed). Standards review: no hard violations; Duplicated Code judgement (scan_secrets vs scan_secret_content loops) left as-is per spec ('leave scan_secret_content alone'). Spec review pending.
