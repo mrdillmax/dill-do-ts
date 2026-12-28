@@ -23,8 +23,9 @@ Related: 116 built the harness
 host-compatibility gap in its environment recipe, not in the assertions.
 
 ---
-date: 2026-12-17
+date: 2026-12-28
 commit: `67e3976`
 files: `tests/hypr-headless.sh`
 check: On this host (nvidia-drm as the only render node): ./tests/run.sh hypr-headless skips green with the nvidia reason and the make check test target is green. On a host with an open GPU driver the test must still start the real compositor and never skip.
+done: Verified live: hypr-headless skips green with the nvidia reason on this host and make check is green.
 notes: Fixed 2026-12-17: skip green when the render node driver (sysfs device/driver) is nvidia. Option B (start without LIBGL_ALWAYS_SOFTWARE on nvidia) was probed and rejected: the same CBackend::create() failure with and without the flag while a live session runs on the GTX 1060. Mutation check: a never-true driver condition turns the test red (CBackend fail), restore byte-identical (diff) -> green skip. Related unverified task 163 (renumber of the duplicate 133) is unrelated to this fix.
