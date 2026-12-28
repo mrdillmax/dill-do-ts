@@ -32,6 +32,25 @@ Ukrainian line (5–8 words) in the same turn as your tool call saying what
 you are doing, and keep going. Speak longer only for interview/plan
 pauses, blockers, or the final report.
 
+## Worktrees
+
+Run each task or standalone request in its own git worktree on persistent
+disk (never `/tmp`), created from `master`, so no two tasks share
+uncommitted changes:
+
+    git worktree add -b task/<slug> ../dill-do-ts-<slug> master
+
+For a `.tasks/` task, move it to `doing/`, append the worktree path and
+branch to `notes:`, commit that move, and fast-forward `master` to it
+before starting work, so a fresh session sees the task and where to
+resume. Commit checkpoints on the task branch after each verified subtask;
+squash temporary checkpoint commits before fast-forwarding `master` so the
+final history passes `make check`. Then remove the worktree
+(`git worktree remove <path>`). If a session starts with a task in
+`doing/`, resume its recorded worktree (`git worktree list`) instead of
+starting a second task. Leave the stable live clone (`~/dill-do-ts`) and
+its links out of this loop.
+
 ## Subagents
 
 The main agent keeps decisions, the task file, and commits. A subagent
