@@ -2,6 +2,9 @@
 
 [English](README.md) | **Українська**
 
+[![CI](https://img.shields.io/github/actions/workflow/status/mrdillmax/dill-do-ts/ci.yml?branch=master&label=CI&style=flat-square&labelColor=261e19&color=b35f22)](https://github.com/mrdillmax/dill-do-ts/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/mrdillmax/dill-do-ts?label=license&style=flat-square&labelColor=261e19&color=b35f22)](LICENSE)
+
 ![Банер dill-do-ts: робочий стіл Arch Linux із Hyprland, waybar, rofi, fish, kitty та інсталятором](docs/images/readme-banner.png)
 
 dill-do-ts — це повноцінний робочий стіл Arch Linux. Репозиторій містить
