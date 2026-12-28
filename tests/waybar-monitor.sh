@@ -158,8 +158,13 @@ if jq -e '."modules-right" | index("mpris") | not' >/dev/null <<<"$config_json" 
     jq -e '."mpris"."title-len" == 40' >/dev/null <<<"$config_json" &&
     jq -e '."mpris"."dynamic-len" == 64' >/dev/null <<<"$config_json" &&
     jq -e '."mpris"."enable-tooltip-len-limits" == true' >/dev/null <<<"$config_json" &&
-    jq -e '."mpris" | has("on-click") | not' >/dev/null <<<"$config_json"; then
-    pass "the media pill is icon-only with a compact tooltip and built-in actions"
+    jq -e '."mpris"."on-click" == "swayosd-client --playerctl play-pause || playerctl play-pause"' \
+        >/dev/null <<<"$config_json" &&
+    jq -e '."mpris"."on-click-middle" == "swayosd-client --playerctl prev || playerctl previous"' \
+        >/dev/null <<<"$config_json" &&
+    jq -e '."mpris"."on-click-right" == "swayosd-client --playerctl next || playerctl next"' \
+        >/dev/null <<<"$config_json"; then
+    pass "the media pill is icon-only with a compact tooltip and swayosd click delegation"
 else
     fail "the media module is missing or misconfigured"
 fi

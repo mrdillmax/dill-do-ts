@@ -38,6 +38,9 @@ printf '#!/bin/sh\nif [ "$1" = "-c" ] && [ "$2" = "%%Y" ]; then\necho stat >>"$S
 # shellcheck disable=SC2016 # the stub expands $STUB_NOW at run time
 printf '#!/bin/sh\nif [ "$1" = "+%%s" ]; then\nprintf "%%s\\n" "$STUB_NOW"\nelse\nexec %s "$@"\nfi\n' \
     "$REAL_DATE" >"$work/bin/date"
+# ramcache status invokes psd preview, which calls pgrep on its own and
+# would pollute the stub counts below.
+printf '#!/bin/sh\nexit 0\n' >"$work/bin/ramcache"
 chmod +x "$work/bin"/*
 
 printf '{}\n' >"$work/home/.config/waybar/config.jsonc"
