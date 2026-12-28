@@ -72,8 +72,12 @@ cursor_install_repo_theme() {
     elif [[ -d $dest ]] && diff -qr -- "$src" "$dest" >/dev/null 2>&1; then
         info "cursor theme already up to date: $dest"
     else
+        detach_symlinked_parents "$dest"
+        if [[ -e $dest || -L $dest ]]; then
+            backup_path "$dest"
+        fi
         mkdir -p -- "$REAL_HOME/.local/share/icons"
-        rm -rf -- "$dest"
+        rm -rf -- "$dest" || die "cannot remove existing cursor theme: $dest"
         cp -a -- "$src" "$dest"
         chmod -R u+rwX,go+rX -- "$dest"
         ok "installed $dest"

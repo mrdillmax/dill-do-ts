@@ -134,14 +134,51 @@ backup_path() {
         return 0
     fi
 
-    ensure_backup_dir || return 1
+    if ! ensure_backup_dir; then
+        die "cannot back up $target; aborting without changing it"
+    fi
     LAST_BACKUP="$dest"
 
     (( VERBOSE )) && log "${C_DIM}[cmd]${C_RESET} $(trace_cmd cp -a -- "$target" "$dest")"
-    mkdir -p "$(dirname "$dest")"
-    cp -a "$target" "$dest"
-    printf '%s\t%s\n' "$target" "$dest" >>"$BACKUP_DIR/manifest.tsv"
+    if ! mkdir -p "$(dirname "$dest")" ||
+        ! cp -a -- "$target" "$dest" ||
+        ! printf '%s\t%s\n' "$target" "$dest" >>"$BACKUP_DIR/manifest.tsv"; then
+        LAST_BACKUP=""
+        die "backup failed for $target; aborting without changing it"
+    fi
     log "backup: $target -> $dest"
+}
+
+# A symlink directory above a target is dangerous: cp, install, rm -rf and
+# stow all follow it, so writing or deleting through it would touch files
+# outside $REAL_HOME (the repository's own source tree, for example). Back up
+# the link itself, remove only the link, and create a real directory in its
+# place. One link is enough: everything below the new directory is real.
+detach_symlinked_parents() {
+    local target="$1"
+    local rel rest path="$REAL_HOME" part
+    local -a parts=()
+
+    [[ $target == "$REAL_HOME"/* ]] || return 0
+    rel="${target#"$REAL_HOME"/}"
+    [[ $rel == */* ]] || return 0
+    rest="${rel%/*}"
+    IFS=/ read -r -a parts <<<"$rest"
+
+    for part in "${parts[@]}"; do
+        [[ -n $part ]] || continue
+        path="$path/$part"
+        [[ -L $path ]] || continue
+
+        warn "replacing symlinked directory: $path"
+        backup_path "$path"
+        run rm -f -- "$path" || die "cannot remove symlinked directory: $path"
+        if (( !DRY_RUN )) && [[ -L $path ]]; then
+            die "symlinked directory still present: $path"
+        fi
+        run mkdir -p -- "$path" || die "cannot create directory: $path"
+        break
+    done
 }
 
 file_digest() {
@@ -194,6 +231,8 @@ record_managed() {
 link_path() {
     local src="$1" dst="$2"
 
+    detach_symlinked_parents "$dst"
+
     if [[ -L $dst ]] && [[ "$(readlink -f -- "$dst" 2>/dev/null || true)" == "$(readlink -f -- "$src" 2>/dev/null || true)" ]]; then
         log "already linked: $dst"
         return 0
@@ -220,6 +259,8 @@ link_path() {
 # fourth argument records where the content came from when src is a temp file.
 copy_file() {
     local src="$1" dst="$2" mode="${3:-0644}" recorded_source="${4:-$1}"
+
+    detach_symlinked_parents "$dst"
 
     if [[ -f $dst ]] && cmp -s -- "$src" "$dst"; then
         log "up to date: $dst"

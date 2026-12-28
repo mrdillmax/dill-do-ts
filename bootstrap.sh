@@ -120,7 +120,7 @@ missing_packages() {
         || ! command -v fakeroot >/dev/null 2>&1; then
         MISSING+=("base-devel")
     fi
-    for pkg in git curl jq gum; do
+    for pkg in git curl jq gum stow; do
         command -v "$pkg" >/dev/null 2>&1 || MISSING+=("$pkg")
     done
     # The catalogue no longer carries NetworkManager, so bootstrap keeps a

@@ -385,6 +385,34 @@ else
     fail "missing-stow case: rc=$rc out=$out user=$(cat "$REAL_HOME/.config/demo/user.conf" 2>&1)"
 fi
 
+# --- a symlinked parent directory into the repo never loses repo source ----------
+# A legacy folder symlink made the prepass see the target file through the link
+# and rm -rf the repository's own source file. The link itself is backed up and
+# replaced with a real directory before stow links the files.
+mkdir -p "$work/repo/modules/symlinkdemo/.config/symlinkdemo"
+printf 'DESCRIPTION="symlink demo"\nPACKAGES=()\nSERVICES=()\nREQUIRES=()\n' \
+    >"$work/repo/modules/symlinkdemo/module.conf"
+printf 'repo symlink source\n' \
+    >"$work/repo/modules/symlinkdemo/.config/symlinkdemo/plain.conf"
+ln -s "$work/repo/modules/symlinkdemo/.config/symlinkdemo" \
+    "$REAL_HOME/.config/symlinkdemo"
+out="$(install_module_files symlinkdemo 2>&1)"
+rc=$?
+backup_link="$(awk -F'\t' -v p="$REAL_HOME/.config/symlinkdemo" \
+    '$1 == p { print $2 }' "$BACKUP_DIR/manifest.tsv" | tail -1)"
+if ((rc == 0)) &&
+    [[ -f $work/repo/modules/symlinkdemo/.config/symlinkdemo/plain.conf ]] &&
+    [[ "$(cat "$work/repo/modules/symlinkdemo/.config/symlinkdemo/plain.conf")" == "repo symlink source" ]] &&
+    [[ -d $REAL_HOME/.config/symlinkdemo && ! -L $REAL_HOME/.config/symlinkdemo ]] &&
+    [[ -L $REAL_HOME/.config/symlinkdemo/plain.conf ]] &&
+    [[ "$(readlink -f "$REAL_HOME/.config/symlinkdemo/plain.conf")" == "$work/repo/modules/symlinkdemo/.config/symlinkdemo/plain.conf" ]] &&
+    [[ -n $backup_link && -L $backup_link ]] &&
+    [[ "$(readlink "$backup_link")" == "$work/repo/modules/symlinkdemo/.config/symlinkdemo" ]]; then
+    pass "a symlinked parent is backed up and detached without touching repo source"
+else
+    fail "symlink parent: rc=$rc out=$out source=$(ls -l "$work/repo/modules/symlinkdemo/.config/symlinkdemo/plain.conf" 2>&1) target=$(ls -ld "$REAL_HOME/.config/symlinkdemo" 2>&1) backup=$backup_link"
+fi
+
 # --- a conflict the prepass cannot clear aborts the install -----------------------
 mkdir -p "$work/repo/modules/demo/.config/demo/deep"
 printf 'deep\n' >"$work/repo/modules/demo/.config/demo/deep/deep.conf"

@@ -108,6 +108,10 @@ stow_module_files() {
         dst="$REAL_HOME/$rel"
         original="-"
 
+        # Never write or delete through a symlinked parent: a legacy folder
+        # link into the repo would make the prepass delete the repo source.
+        detach_symlinked_parents "$dst"
+
         dst_target=""
         src_target=""
         if [[ -L $dst ]]; then
@@ -133,7 +137,7 @@ stow_module_files() {
             LAST_BACKUP=""
             backup_path "$dst"
             original="$LAST_BACKUP"
-            run rm -rf -- "$dst"
+            run rm -rf -- "$dst" || die "cannot clear conflict: $dst"
         fi
 
         plan_src+=("$src")
@@ -368,10 +372,11 @@ cleanup_legacy_waybar_config() {
 
     [[ -d $dir ]] || return 0
     for legacy in config config.json; do
+        detach_symlinked_parents "$dir/$legacy"
         [[ -e $dir/$legacy || -L $dir/$legacy ]] || continue
         LAST_BACKUP=""
         backup_path "$dir/$legacy"
-        run rm -f -- "$dir/$legacy"
+        run rm -f -- "$dir/$legacy" || die "cannot remove legacy Waybar $legacy"
         warn "removed legacy Waybar $legacy (backup: ${LAST_BACKUP:-none})"
     done
 }
@@ -382,10 +387,11 @@ cleanup_legacy_waybar_config() {
 cleanup_split_monitor_plugin() {
     local dst="$REAL_HOME/.config/hypr/plugins/split-monitor-workspaces"
 
+    detach_symlinked_parents "$dst"
     [[ -L $dst ]] || return 0
     LAST_BACKUP=""
     backup_path "$dst"
-    run rm -f -- "$dst"
+    run rm -f -- "$dst" || die "cannot remove split-monitor-workspaces plugin symlink"
     warn "removed split-monitor-workspaces plugin symlink (backup: ${LAST_BACKUP:-none})"
 }
 
@@ -428,11 +434,12 @@ cleanup_deselected_module_units() {
         mod="${rel%%/*}"
         [[ " ${MODULES[*]} " == *" $mod "* ]] && continue
 
+        detach_symlinked_parents "$unit"
         if [[ -L $unit ]]; then
             LAST_BACKUP=""
             backup_path "$unit"
             (( DRY_RUN )) || systemctl --user disable --now "$unit_name" >/dev/null 2>&1 || true
-            run rm -f -- "$unit"
+            run rm -f -- "$unit" || die "cannot remove stale unit: $unit"
             warn "removed stale unit of deselected module $mod: $unit (backup: ${LAST_BACKUP:-none})"
             daemon_reload=1
         else

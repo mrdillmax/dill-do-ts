@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+# Data-loss guards: a failed backup aborts the menu action before any target
+# is replaced, and a cursor theme that already exists is backed up instead of
+# being deleted unrecorded.
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PASS=0
+FAIL=0
+pass() { PASS=$((PASS + 1)); printf 'PASS %s\n' "$*"; }
+fail() { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$*"; }
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+# --- backup failure through the real menu action path -----------------------
+# menu_loop calls `menu_action "$choice" || warn ...`, which disables errexit
+# for the whole action. backup_path must still abort before deleting the
+# conflicting file, not merely signal a nonzero status callers can ignore.
+mkdir -p "$work/repo/modules/kitty/.config/kitty" \
+    "$work/home/.config/kitty" "$work/state"
+printf 'DESCRIPTION="kitty"\nPACKAGES=()\nSERVICES=()\nREQUIRES=()\n' \
+    >"$work/repo/modules/kitty/module.conf"
+printf 'repo kitty\n' >"$work/repo/modules/kitty/.config/kitty/kitty.conf"
+printf 'precious user config\n' >"$work/home/.config/kitty/kitty.conf"
+printf 'blocker\n' >"$work/blocker"
+
+cat >"$work/menu-backup-fail.sh" <<'EOF'
+set -euo pipefail
+ROOT="$1"
+WORK="$2"
+# shellcheck source=/dev/null
+source "$ROOT/install.sh"
+export DOTFILES_DIR="$WORK/repo"
+export REAL_HOME="$WORK/home" HOME="$WORK/home"
+export STATE_DIR="$WORK/state" STATE_FILE="$WORK/state/managed.tsv"
+export BACKUP_DIR="$WORK/blocker/backup"
+export ASSUME_YES=1 DRY_RUN=0 VERBOSE=0 HOST_NAME=desktop GPU_PROFILE=software
+mkdir -p "$STATE_DIR"
+select_modules() { MODULES=(kitty); }
+resolve_module_requirements() { :; }
+run_migrations() { :; }
+maybe_create_snapshot() { :; }
+load_module_conf() {
+    DESCRIPTION=""
+    PACKAGES=()
+    SERVICES=()
+    REQUIRES=()
+    SYMLINKS=()
+    # shellcheck source=/dev/null
+    source "$1"
+}
+menu_action modules || warn "action finished with status $?"
+EOF
+out="$(bash "$work/menu-backup-fail.sh" "$ROOT" "$work" 2>&1)"
+rc=$?
+if ((rc != 0)) &&
+    grep -q 'cannot create backup directory' <<<"$out" &&
+    [[ "$(cat "$work/home/.config/kitty/kitty.conf")" == "precious user config" ]] &&
+    [[ ! -L $work/home/.config/kitty/kitty.conf ]] &&
+    [[ ! -e $work/blocker/backup ]]; then
+    pass "a failed backup aborts the menu action without replacing the file"
+else
+    fail "menu backup failure: rc=$rc target=$(ls -l "$work/home/.config/kitty/kitty.conf" 2>&1) out=$out"
+fi
+
+# --- cursor theme replacement backs up the existing theme -------------------
+cursor_repo="$work/cursor-repo"
+mkdir -p "$cursor_repo/assets/cursors/demo" "$work/cursor-home/.local/share/icons/demo"
+printf '[Icon Theme]\nName=Repo\n' >"$cursor_repo/assets/cursors/demo/index.theme"
+printf '[Icon Theme]\nName=User\n' >"$work/cursor-home/.local/share/icons/demo/index.theme"
+printf 'user file\n' >"$work/cursor-home/.local/share/icons/demo/extra.txt"
+
+cursor_script="$work/cursor-check.sh"
+cat >"$cursor_script" <<'EOF'
+set -uo pipefail
+ROOT="$1"
+WORK="$2"
+export DOTFILES_DIR="$WORK/cursor-repo"
+export REAL_HOME="$WORK/cursor-home"
+export HOME="$REAL_HOME"
+export BACKUP_DIR="$WORK/cursor-backup"
+export STATE_DIR="$WORK/cursor-state"
+export STATE_FILE="$STATE_DIR/managed.tsv"
+export DRY_RUN=0 ASSUME_YES=1 VERBOSE=0 HOST_NAME=desktop
+# shellcheck source=/dev/null
+source "$ROOT/lib/common.sh"
+# shellcheck source=/dev/null
+source "$ROOT/lib/cursor.sh"
+if ! cursor_install_repo_theme demo; then
+    exit 1
+fi
+if ! grep -q '^Name=Repo$' "$REAL_HOME/.local/share/icons/demo/index.theme"; then
+    exit 1
+fi
+backup="$(awk -F'\t' -v p="$REAL_HOME/.local/share/icons/demo" \
+    '$1 == p { print $2 }' "$BACKUP_DIR/manifest.tsv" | tail -1)"
+[[ -n $backup && -f $backup/index.theme && -f $backup/extra.txt ]] || exit 1
+EOF
+out="$(bash "$cursor_script" "$ROOT" "$work" 2>&1)"
+rc=$?
+if ((rc == 0)); then
+    pass "an existing cursor theme is backed up before replacement"
+else
+    fail "cursor theme backup: rc=$rc out=$out"
+fi
+
+# A failed backup keeps the existing cursor theme untouched.
+mkdir -p "$work/cursor-repo/assets/cursors/demo2"
+printf '[Icon Theme]\nName=User2\n' >"$work/cursor-repo/assets/cursors/demo2/index.theme"
+mkdir -p "$work/cursor-home/.local/share/icons/demo2"
+printf '[Icon Theme]\nName=Keep\n' >"$work/cursor-home/.local/share/icons/demo2/index.theme"
+# shellcheck disable=SC2016 # values expand inside the child shell
+out="$( ( export DOTFILES_DIR="$work/cursor-repo" REAL_HOME="$work/cursor-home" \
+    HOME="$work/cursor-home" BACKUP_DIR="$work/blocker/cursor-backup" \
+    STATE_DIR="$work/cursor-state" \
+    STATE_FILE="$work/cursor-state/managed.tsv" \
+    DRY_RUN=0 ASSUME_YES=1 VERBOSE=0 HOST_NAME=desktop
+    # shellcheck source=/dev/null
+    source "$ROOT/lib/common.sh"
+    # shellcheck source=/dev/null
+    source "$ROOT/lib/cursor.sh"
+    cursor_install_repo_theme demo2 ) 2>&1 )"
+rc=$?
+if ((rc != 0)) &&
+    [[ "$(cat "$work/cursor-home/.local/share/icons/demo2/index.theme")" == *Name=Keep* ]]; then
+    pass "a failed backup keeps the existing cursor theme in place"
+else
+    fail "cursor backup failure: rc=$rc theme=$(cat "$work/cursor-home/.local/share/icons/demo2/index.theme" 2>&1) out=$out"
+fi
+
+printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"
+((FAIL == 0))

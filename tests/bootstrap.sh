@@ -60,5 +60,42 @@ else
     fail "bootstrap --help failed"
 fi
 
+# stow is a hard install.sh requirement, so a fresh machine missing it must
+# be reported by missing_packages (the dry run prints the pacman plan).
+bin="$fake/missing-bin"
+mkdir -p "$bin"
+for tool in bash dirname id makepkg gcc fakeroot git curl jq gum; do
+    real="$(command -v "$tool" 2>/dev/null || true)"
+    if [[ -n $real && -x $real && $tool != id ]]; then
+        ln -s "$real" "$bin/$tool"
+    else
+        # id must report a normal user: check_host refuses root.
+        case "$tool" in
+            id) printf '#!/bin/sh\nprintf "1000\\n"\n' >"$bin/id" ;;
+            *)  printf '#!/bin/sh\nexit 0\n' >"$bin/$tool" ;;
+        esac
+        chmod +x "$bin/$tool"
+    fi
+done
+# Prefer the real id when available, but keep it non-root through a wrapper.
+# shellcheck disable=SC2016 # the stub expands "$1" and "$@" at its own runtime
+printf '#!/bin/sh\nif [ "$1" = "-u" ]; then printf "1000\\n"; else exec /usr/bin/id "$@"; fi\n' \
+    >"$bin/id"
+chmod +x "$bin/id"
+# nmcli is present and stow is intentionally absent.
+printf '#!/bin/sh\nexit 0\n' >"$bin/nmcli"
+chmod +x "$bin/nmcli"
+if out="$(PATH="$bin" BOOTSTRAP_ARCH_RELEASE="$fake/arch-release" \
+    BOOTSTRAP_INSTALLER="$fake/installer" \
+    bash "$fake/bootstrap.sh" --dry-run --yes --skip-network --no-aur 2>&1)"; then
+    if grep -q 'missing bootstrap packages:.*stow' <<<"$out"; then
+        pass "bootstrap reports a missing stow package"
+    else
+        fail "bootstrap missed stow: $out"
+    fi
+else
+    fail "bootstrap dry run failed: $out"
+fi
+
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"
 ((FAIL == 0))
