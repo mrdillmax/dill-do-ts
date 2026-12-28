@@ -32,8 +32,8 @@ return function(ctx)
     hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("clipboard-menu.sh"))
     -- Secondary clipboard buffer: copy the selection into the slot / paste
     -- the slot back (Ctrl+V is not paste in terminals).
-    hl.bind(mainMod .. " + CTRL + C", hl.dsp.exec_cmd("secondary-clipboard.sh copy"))
-    hl.bind(mainMod .. " + CTRL + V", hl.dsp.exec_cmd("secondary-clipboard.sh paste"))
+    hl.bind(mainMod .. " + CTRL + C", hl.dsp.exec_cmd("secondary-clipboard.sh copy"), { release = true })
+    hl.bind(mainMod .. " + CTRL + V", hl.dsp.exec_cmd("secondary-clipboard.sh paste"), { release = true })
     hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(powermenu))
     hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("lock-screen.sh"))
     hl.bind(mainMod .. " + H", hl.dsp.exec_cmd(history))
