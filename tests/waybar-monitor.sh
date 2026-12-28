@@ -121,7 +121,9 @@ if jq -e '."group/hardware".modules == ["cpu", "memory", "temperature", "power-p
         >/dev/null <<<"$config_json" &&
     jq -e '."group/hardware".drawer."transition-duration" == 200' >/dev/null <<<"$config_json" &&
     jq -e '."group/hardware".drawer."empty-if-drawer-empty" | not' >/dev/null <<<"$config_json" &&
-    jq -e '."group/zvuk".modules == ["pulseaudio#output", "pulseaudio#input", "custom/brightness"]' \
+    jq -e '."group/zvuk".modules == ["group/media", "pulseaudio#input", "custom/brightness"]' \
+        >/dev/null <<<"$config_json" &&
+    jq -e '."group/media".modules == ["mpris", "pulseaudio#output"]' \
         >/dev/null <<<"$config_json" &&
     jq -e '."group/zvuk".drawer."empty-if-drawer-empty" == true' >/dev/null <<<"$config_json" &&
     jq -e '."group/link".modules == ["custom/network", "bluetooth"]' >/dev/null <<<"$config_json" &&
@@ -144,9 +146,10 @@ if jq -e '."custom/battery" | has("on-click") | not' >/dev/null <<<"$config_json
 else
     fail "Waybar click actions are wrong"
 fi
-if jq -e '."modules-right" | index("mpris") != null' >/dev/null <<<"$config_json" &&
-    jq -e '."modules-right" | index("group/zvuk") != null' >/dev/null <<<"$config_json" &&
-    jq -e '(."modules-right" | index("mpris")) < (."modules-right" | index("group/zvuk"))' \
+if jq -e '."modules-right" | index("mpris") | not' >/dev/null <<<"$config_json" &&
+    jq -e '."modules-right" | index("group/zvuk")' >/dev/null <<<"$config_json" &&
+    jq -e '."group/zvuk".modules[0] == "group/media"' >/dev/null <<<"$config_json" &&
+    jq -e '."group/media".modules == ["mpris", "pulseaudio#output"]' \
         >/dev/null <<<"$config_json" &&
     jq -e '."mpris".format == "{status_icon}"' >/dev/null <<<"$config_json" &&
     jq -e '."mpris"."status-icons" | has("playing")' >/dev/null <<<"$config_json" &&
@@ -196,10 +199,13 @@ else
     fail "a drawer leader island can collapse when its children hide"
 fi
 single_block="$(grep -B3 -A2 '^#custom-battery {$' "$STYLE")"
+single_rhythm="$(grep -A6 '^#language,$' "$STYLE")"
 taskbar_block="$(grep -A4 '#workspaces .taskbar-window {' "$STYLE")"
 if [[ $single_block == *'padding: 4px 12px;'* ]] &&
+    [[ $single_rhythm == *'#tray,'* ]] &&
+    [[ $single_rhythm == *'padding: 4px 12px;'* ]] &&
     [[ $taskbar_block == *'margin: 0 0 0 4px;'* ]]; then
-    pass "single-module islands and workspace icons keep the 12px rhythm"
+    pass "single-module islands (incl. tray) and workspace icons keep the 12px rhythm"
 else
     fail "the island edge rhythm or workspace icon spacing is wrong"
 fi

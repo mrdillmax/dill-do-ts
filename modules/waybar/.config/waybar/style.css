@@ -35,7 +35,6 @@ window#waybar {
 #custom-battery,
 #hardware,
 #language,
-#mpris,
 #zvuk,
 #link,
 #status,
@@ -61,7 +60,7 @@ window#waybar {
  * the island and the 8px element rhythm land on the same selector. A
  * descendant selector such as `#language label` never matches. */
 #language,
-#mpris,
+#tray,
 #custom-mic,
 #custom-battery {
   padding: 4px 12px;
@@ -71,6 +70,7 @@ window#waybar {
  * flat. Group children carry their own module id (waybar addresses them by
  * id, not by node path). */
 #workspaces button,
+#mpris,
 #pulseaudio,
 #custom-brightness,
 #power-profiles-daemon,

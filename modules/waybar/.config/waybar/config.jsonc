@@ -3,9 +3,9 @@
 // Left:   workspaces, battery, the hardware drawer (CPU leads; RAM,
 //         temperature, power profile inside), then the alert instances.
 // Centre: date and the 24-hour clock on the primary fill.
-// Right:  keyboard layout, media, the volume and link drawers (sink and
-//         network lead; mic, brightness, bluetooth inside), units, updates,
-//         notifications, tray.
+// Right:  keyboard layout, the media+volume drawer (media and sink lead;
+//         mic, brightness inside), the link drawer (network leads; bluetooth
+//         inside), units, updates, notifications, tray.
 //
 // Clicking the keyboard layout switches it. The dunst module greys out when
 // notifications are paused. Module details live below the layout lists.
@@ -38,13 +38,13 @@
     "group/time"
   ],
 
-  // Right: layout, media, the volume and link drawers, the status island
-  // (units, updates, notifications), mic alert, tray. The privacy module is
-  // intentionally absent: the built-in instance leaves an empty island when
-  // idle (no background-free collapse), which the island design forbids.
+  // Right: layout, the media+volume drawer, the link drawer, the status
+  // island (units, updates, notifications), mic alert, tray. The privacy
+  // module is intentionally absent: the built-in instance leaves an empty
+  // island when idle (no background-free collapse), which the island design
+  // forbids.
   "modules-right": [
     "hyprland/language",
-    "mpris",
     "group/zvuk",
     "custom/mic",
     "group/link",
@@ -262,15 +262,23 @@
 
 
 
-  // Volume drawer: the sink leads; the mic and brightness hide until the
-  // drawer is revealed.
+  // Media+volume drawer: the nested media group (media control and sink)
+  // leads as one island; the mic and brightness hide until the drawer is
+  // revealed.
   "group/zvuk": {
     "orientation": "horizontal",
-    "modules": ["pulseaudio#output", "pulseaudio#input", "custom/brightness"],
+    "modules": ["group/media", "pulseaudio#input", "custom/brightness"],
     "drawer": {
       "transition-duration": 200,
       "empty-if-drawer-empty": true
     }
+  },
+  // Media control and volume share the leader island: the player icon sits
+  // next to the sink percentage, 16px apart inside the same 4px-padded
+  // island. Not a drawer; group/zvuk owns the reveal.
+  "group/media": {
+    "orientation": "horizontal",
+    "modules": ["mpris", "pulseaudio#output"]
   },
   "pulseaudio#output": {
     "format": "{icon} {volume}%",

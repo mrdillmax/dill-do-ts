@@ -76,7 +76,7 @@ are strokes (hairline, critical frame), not spacing.
 
 | Context | Values |
 |---|---|
-| Waybar | 8 margin from the top and screen edges, bar 36 tall, island padding 4, every element padding `0 8` (12px island edge to content, 16px between elements and islands), inner item height 28 / radius 8, tray spacing 16 |
+| Waybar | 8 margin from the top and screen edges, bar 36 tall, island padding 4, every element padding `0 8` (12px island edge to content, 16px between elements and islands), single-module islands pad `4 12` to the same 12px inset, inner item height 28 / radius 8, tray spacing 16 |
 | Rofi | 4 window padding, 8×12 row padding, 4 between rows, 12×16 inputbar |
 | Dunst, OSD | 12 padding, 8 between elements |
 | Hyprland | `gaps_in = 4`, `gaps_out = 8` (matches the bar margin) |
@@ -172,8 +172,10 @@ One row each; every interactive element uses the same vocabulary.
 - Islands: opaque `@surface_container`, radius 12, padding 4, 16px apart
   (4 + 8 margin + 4). One spacing rhythm everywhere: every element inside an
   island carries padding `0 8px` — workspace chips included — so the island
-  edge sits 12px from the content and neighbours sit 16px apart. Tray icons
-  use the same 16px. No stray margins, spacing or
+  edge sits 12px from the content and neighbours sit 16px apart.
+  Single-module islands (language, mic alert, battery, tray) pad `4 12` so
+  their content keeps the same 12px inset. Tray icons use the same 16px.
+  No stray margins, spacing or
   padding anywhere else. Inner items: 28px tall, radius 8 (4 + 28 + 4 = the
   36px island). A single-icon island is never narrower than 32px.
 - Exactly one space between an icon and its value in every format (config
@@ -191,7 +193,7 @@ One row each; every interactive element uses the same vocabulary.
   the clock width never shifts.
 - Layout: left `[workspaces] [battery] [drawer: CPU leader; RAM, temperature,
   power-profiles inside] [cpu alert] [ram alert] [temp alert]`; right
-  `[language] [mpris] [drawer: volume leader; mic, brightness
+  `[language] [drawer: media control + volume leader; mic, brightness
   inside] [mic alert] [drawer: network leader; bluetooth inside] [status
   island: units, update, dunst] [tray]`. No window-title module. Existing
   modules are regrouped, never deleted (the privacy module is the one
