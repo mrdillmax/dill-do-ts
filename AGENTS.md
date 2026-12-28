@@ -64,23 +64,22 @@ report's finding in `notes:` when a later step needs it.
 1. Run `install.sh` only with `--dry-run`. Apply `/etc` files through the
    `lib/` functions or scripts directly, one file at a time, after showing a
    diff and getting user confirmation.
-2. Never run `git push`.
-3. Commit templates and `$HOME`-relative paths only — keep generated output
+2. Commit templates and `$HOME`-relative paths only — keep generated output
    (matugen colors, rendered configs), `/home/<user>` paths, and disk UUIDs
    out of commits.
-4. Keep tests genuine: investigate failures rather than weakening or
+3. Keep tests genuine: investigate failures rather than weakening or
    faking checks. Every new or changed test must be proven by a mutation
    check (red on the target break, green after restore) and recorded in
    `notes:`.
-5. `personal/` is git-ignored private data: never stage it. The agent docs
+4. `personal/` is git-ignored private data: never stage it. The agent docs
    (`AGENTS.md` files, `docs/agents/`, `.opencode/skills/`) and the task
    files (`.tasks/`) are tracked and ship in a commit, so a citation inside
    them must resolve in a fresh clone — no path that only exists on this
    machine.
-6. Tests and probes never touch the live `$HOME` configs, `/etc`, or the
+5. Tests and probes never touch the live `$HOME` configs, `/etc`, or the
    live Wayland session; use temp trees and private compositors. Edit repo
    files, not live copies or Stow symlink targets.
-7. Installer changes keep the snapshot safety model: `--dry-run` changes
+6. Installer changes keep the snapshot safety model: `--dry-run` changes
    nothing; every mutating run journals each path in `manifest.tsv` before
    touching it (the first row per path wins); restore undoes snapshots
    newest-first; every applied `/etc` file is validated and restored on

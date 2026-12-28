@@ -7,6 +7,7 @@
 #   * shell-script detection: *.sh or a FIRST-line bash/sh/zsh/ksh/dash
 #     shebang; shebang-looking lines elsewhere and non-shell shebangs (the
 #     .desktop xdg-open case) are not shell scripts
+#   * shellcheck warnings block, matching make lint severity
 #   * the machine-specific WARN regex: repo-relative glob and placeholder
 #     paths pass; /home/<user> paths and redirects to them block off-tty
 #   * the task-file layout check (scripts/check-task-files.sh) on .tasks/:
@@ -47,7 +48,7 @@ command -v shellcheck >/dev/null 2>&1 || HAVE_SHELLCHECK=0
 FIXTURE="$REPO/fixture.txt"
 FIXTURES=(
     fixture.txt fixture.md fixture.dat
-    tool clean-tool app.desktop notes.txt bad.sh
+    tool clean-tool app.desktop notes.txt bad.sh warn.sh
     warn-glob.txt warn-home.txt
 )
 out="" rc=0
@@ -147,16 +148,17 @@ expect_ok "passes a binary file without the final newline"
 clean_case
 
 # --- shell-script detection ----------------------------------------------------
-# The hook runs shellcheck -S error, so a block fixture is a parse error, not
-# a mere warning. Every new fixture ends with a final newline: the hook blocks
-# staged text files without one, or a pass scenario fails for the wrong reason.
+# The hook runs shellcheck with the same severity as `make lint`, so both
+# parse errors and warnings block. Every new fixture ends with a final newline:
+# the hook blocks staged text files without one, or a pass scenario fails for
+# the wrong reason.
 
 # An extensionless script whose first line is a shell shebang is checked.
 if ((HAVE_SHELLCHECK)); then
     printf '#!/usr/bin/env bash\necho "unterminated\n' >"$REPO/tool"
     git -C "$REPO" add tool
     run_hook
-    expect_block "shellcheck errors in tool" "blocks an extensionless script with a first-line shell shebang"
+    expect_block "shellcheck findings in tool" "blocks an extensionless script with a first-line shell shebang"
     clean_case
 else
     pass "extensionless shebang block skipped (shellcheck is not installed)"
@@ -185,10 +187,22 @@ if ((HAVE_SHELLCHECK)); then
     printf 'echo "unterminated\n' >"$REPO/bad.sh"
     git -C "$REPO" add bad.sh
     run_hook
-    expect_block "shellcheck errors in bad.sh" "blocks a *.sh file with a shellcheck error"
+    expect_block "shellcheck findings in bad.sh" "blocks a *.sh file with a shellcheck error"
     clean_case
 else
     pass "*.sh block skipped (shellcheck is not installed)"
+fi
+
+# A shellcheck warning (valid syntax) blocks too, matching make lint.
+if ((HAVE_SHELLCHECK)); then
+    # shellcheck disable=SC2016 # the single quotes keep $undefined_var literal
+    printf '#!/usr/bin/env bash\necho $undefined_var\n' >"$REPO/warn.sh"
+    git -C "$REPO" add warn.sh
+    run_hook
+    expect_block "shellcheck findings in warn.sh" "blocks a *.sh file with a shellcheck warning"
+    clean_case
+else
+    pass "*.sh warning block skipped (shellcheck is not installed)"
 fi
 
 # --- machine-specific WARN regex ------------------------------------------------
@@ -210,7 +224,7 @@ clean_case
 
 # A redirect to /home/<user>/ must still WARN and, with no terminal to confirm
 # on, block. The username is synthetic: real /home/<user> paths stay out of
-# commits (root AGENTS.md hard rule 3).
+# commits (root AGENTS.md hard rule 2).
 printf 'sync >/home/testuser/x\n' >"$REPO/warn-home.txt"
 git -C "$REPO" add warn-home.txt
 run_hook_notty

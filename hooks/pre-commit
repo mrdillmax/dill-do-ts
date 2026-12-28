@@ -4,7 +4,8 @@
 # Blocks:
 #   * forbidden secret paths (pihole.toml, personal/, keys, rclone.conf, ...)
 #   * high-confidence secret patterns in the staged content
-#   * shellcheck errors in staged shell scripts (*.sh or a shell shebang)
+#   * shellcheck findings in staged shell scripts (*.sh or a shell shebang),
+#     at the same severity as `make lint`
 #   * staged text files without a final newline (the tests/style.sh rule)
 #   * generated matugen output (templates are the source of truth)
 #   * task-file layout violations in .tasks/ (scripts/check-task-files.sh)
@@ -127,9 +128,9 @@ if command -v shellcheck >/dev/null 2>&1; then
         tmp="$tmpdir/$idx.sh"
         git -C "$REPO_ROOT" show ":$path" >"$tmp" 2>/dev/null || continue
 
-        if ! output="$(shellcheck -x -S error -f gcc "$tmp" 2>&1)"; then
+        if ! output="$(shellcheck -x -f gcc "$tmp" 2>&1)"; then
             printf '%s\n' "$output" | sed "s|$tmp|$path|g"
-            block "shellcheck errors in $path"
+            block "shellcheck findings in $path"
         fi
     done
 else

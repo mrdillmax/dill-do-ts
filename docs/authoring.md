@@ -127,8 +127,8 @@ files and blocks:
 
 - forbidden secret paths and high-confidence secret patterns in staged
   content;
-- shellcheck errors in staged shell scripts (`*.sh`, or any first line that
-  is a shell shebang);
+- shellcheck findings in staged shell scripts (`*.sh`, or any first line that
+  is a shell shebang), at the same severity as `make lint`;
 - staged text files without a final newline;
 - generated matugen output — the templates are the source of truth;
 - task-file layout violations (`scripts/check-task-files.sh`).

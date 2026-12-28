@@ -37,7 +37,7 @@ run a subset: `./tests/run.sh nightlight`. Each file runs standalone:
 - Never touch the live Wayland session or real configs; a test needing a
   compositor starts a private one, never the host's.
 - Fixture home paths use a synthetic username (`/home/testuser/...`), never
-  the live one: root AGENTS.md hard rule 3 keeps user-home paths out of
+  the live one: root AGENTS.md hard rule 2 keeps user-home paths out of
   commits, and scanners skip `tests/` without waiving it.
 - Guard optional interpreters with `command -v`: record a pass and skip when
   missing.
