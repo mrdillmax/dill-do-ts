@@ -17,7 +17,7 @@ request of the original author.
 | Path | Source | Copyright |
 |------|--------|-----------|
 | `modules/matugen/.config/matugen/templates/`: btop.theme, firefox-colors.css, kde_scheme.colors, micro.micro, obsidian.css, qt_palette.conf, rofi.rasi, spicetify.ini, telegram.tdesktop-palette, waybar.css | [InioX/matugen-themes](https://github.com/InioX/matugen-themes) @ 81dbb64 | Copyright (c) 2011-2025 The Bootstrap Authors |
-| `modules/apps/.config/mozilla/firefox/@FIREFOX_PROFILE_DIR@/chrome/websites/`: bitwarden.css, github.css, youtube.css | [InioX/matugen-themes](https://github.com/InioX/matugen-themes) @ 81dbb64 | Copyright (c) 2011-2025 The Bootstrap Authors |
+| `modules/apps/.config/mozilla/firefox/@FIREFOX_PROFILE_DIR@/chrome/websites/`: github.css, youtube.css | [InioX/matugen-themes](https://github.com/InioX/matugen-themes) @ 81dbb64 | Copyright (c) 2011-2025 The Bootstrap Authors |
 | `modules/matugen/.config/matugen/templates/midnight.css` | [refact0r/midnight-discord](https://github.com/refact0r/midnight-discord) | Copyright (c) 2025 refact0r |
 | `modules/matugen/.config/matugen/templates/system24.css` | [refact0r/system24](https://github.com/refact0r/system24) | Copyright (c) 2025 refact0r |
 | `modules/apps/.config/spicetify/Themes/Sleek/user.css` | [spicetify/spicetify-themes](https://github.com/spicetify/spicetify-themes) | Copyright (c) 2019 morpheusthewhite |

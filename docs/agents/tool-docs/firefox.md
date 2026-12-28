@@ -57,8 +57,7 @@ Profile prefs, policies and about:config details stay in Mozilla docs.
 - `chrome/userContent.css` is the entry point; it imports:
   `[repo userContent.css.in | 2026-12-28]`
   - `colors.css` — matugen-generated palette variables;
-  - `websites/bitwarden.css`, `websites/github.css`, `websites/youtube.css`
-    — per-site restyling.
+  - `websites/github.css`, `websites/youtube.css` — per-site restyling.
 - `userContent.css` is rendered to a **real file** in the profile rather than
   symlinked there. Firefox does not load relative `@import`s from a symlinked
   `userContent.css` whose target lies outside the profile (verified headless
