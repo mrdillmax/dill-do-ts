@@ -17,10 +17,11 @@ installed version. Installed version wins on disagreement; note it.
 - [x] Update INDEX.md.
 
 ---
-date: 2026-12-17
+date: 2026-12-28
 commit: `none`
 files: `none`
 check: No live check needed — docs-only change in git-ignored docs/agents/ (commit: none). On disk: docs/agents/tool-docs/uwsm.md exists (verified 2026-12-17 against uwsm 0.27.3-1) and INDEX.md carries the three uwsm rows. Skim the Disagreements section (man-vs-code facts: 30 s waitenv timeout, XDG_CURRENT_DESKTOP order var) and the Repo usage section; correct anything that reads wrong against the live session.
+done: Documentation-only deliverable reviewed on disk; no runtime change to verify live.
 notes: Depends on: 085 (docs/agents/tool-docs layout, INDEX.md stamp format). Created 2026-12-13 from 085 split.
   2026-12-17 sources collected: uwsm 0.27.3-1 (pacman -Q; uwsm --version = 0.27.3); man uwsm(1)/uwsm-app(1)/uwsm-plugins(3) dated 2026-12-04; uwsm {subcommand} -h; installed source /usr/share/uwsm/modules/uwsm/main.py (PROJECT_VERSION=0.27.3), /usr/lib/uwsm/prepare-env.sh, /usr/share/uwsm/plugins/hyprland.sh, units in /usr/lib/systemd/user/; /usr/share/wayland-sessions/hyprland-uwsm.desktop (owned by hyprland pkg: Exec=uwsm start -e -D Hyprland hyprland.desktop); upstream https://github.com/Vladimir-csp/uwsm; Hyprland wiki wiki.hypr.land/useful-utilities/uwsm; ArchWiki Hyprland fetched 2026-12-17 (oldid 891753).
   2026-12-17 man/code disagreements (installed code wins, noted in doc): (1) man says UWSM_WAIT_VARNAMES_TIMEOUT default 10 and startup timeout 10s; code get_waitenv_timeout default=30 and both waitenv call sites pass unit TimeoutStartUSec (wayland-wm@.service and wayland-session-waitenv.service both TimeoutStartSec=30). (2) man says env-suffixed files ordered by XDG_CURRENT_SESSION; prepare-env.sh in_each_config_dir_reversed uses XDG_CURRENT_DESKTOP (lowercased, original order after reverse-prepend); XDG_CURRENT_SESSION exists nowhere in installed uwsm.

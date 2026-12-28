@@ -21,10 +21,11 @@ installed version. Installed version wins on disagreement; note it.
 - [x] Update INDEX.md.
 
 ---
-date: 2026-12-17
+date: 2026-12-28
 commit: `none`
 files: `docs/agents/tool-docs/nmcli.md docs/agents/tool-docs/bluetoothctl.md docs/agents/tool-docs/audio.md docs/agents/tool-docs/INDEX.md docs/agents/tool-docs/INVENTORY.md`
 check: 1. Файли docs/agents/tool-docs/{nmcli,bluetoothctl,audio}.md існують, у INDEX.md додано 13 рядків про них. 2. Вибіркова перевірка штамів: порівняй список полів у nmcli.md з виводом помилки `nmcli -f bogus device status`; таблицю відповідності wpctl↔pactl в audio.md з `man wpctl`/`man pactl`; terminology controller/adapter у bluetoothctl.md з `man bluetoothctl`.
+done: Documentation-only deliverable reviewed on disk; no runtime change to verify live.
 notes: Depends on: 085 (layout + stamp format). Created 2026-12-13 from 085 split.
   Versions verified 2026-12-17 via pacman -Q: networkmanager 1.58.1-3, bluez-utils 5.88-1, pipewire 1:1.6.12-1, pipewire-pulse 1:1.6.12-1, playerctl 2.4.1-5 — match the task's 2026-12-13 baseline.
   Field lists captured via nmcli client-side validation (no daemon needed): device status, device wifi list, connection show, general — see nmcli.md. pactl binary+man belong to libpulse 17.0+r134+g77d25a1e6-2, wpctl to wireplumber 0.5.21-1 (pacman -Qo); INVENTORY.md row 'pactl / wpctl | pipewire 1:1.6.12-1' misattributes them — fixing in this task. wpctl has no --version flag. bluetoothctl 5.88 CLI says 'controller', D-Bus API still org.bluez.Adapter1 (man + bluez client/main.c, terminology since >=5.40). Found, not fixing: waybar pulseaudio#output has no on-scroll binds (only #input does) despite the config comment 'scrolling changes it'.

@@ -29,10 +29,11 @@ function; one file per cluster is fine.
 - [x] Update INDEX.md.
 
 ---
-date: 2026-12-18
+date: 2026-12-28
 commit: `none`
 files: `docs/agents/tool-docs/INDEX.md docs/agents/tool-docs/INVENTORY.md docs/agents/tool-docs/screenshots.md docs/agents/tool-docs/clipboard.md docs/agents/tool-docs/storage.md docs/agents/tool-docs/input-tools.md docs/agents/tool-docs/hypr-helpers.md docs/agents/tool-docs/titlebar-stack.md docs/agents/tool-docs/misc-tools.md`
 check: On disk (docs/agents/ is git-ignored, nothing to commit): ls docs/agents/tool-docs/ shows the five new cluster files (storage.md, input-tools.md, hypr-helpers.md, titlebar-stack.md, misc-tools.md) next to screenshots.md/clipboard.md; grep INDEX.md for each file name finds its rows; INVENTORY.md shows udisks2 2.12.1-1 and kconfig 6.33.0-1 (drift fixed) and 'see storage.md'-style pointers on the tier-2 rows.
+done: Documentation-only deliverable reviewed on disk; no runtime change to verify live.
 notes: Depends on: 085 (layout + stamp format). Created 2026-12-13 from 085 split.
   Versions verified 2026-12-17 (pacman -Q): grim/slurp 1.5.0-2, grimblast-git r168.57baf31-1, swappy 1.8.0-1, wl-clipboard 1:2.3.0-1, cliphist 1:0.7.0-2, wl-clip-persist-git 0.5.0.r0.ge26fde0-1, udiskie 2.8.2-1, udisks2 2.12.1-1 (INVENTORY drift: says 2.12.0-1), ddcutil 3.0.2-1, rofimoji 6.8.0-1, hyprpicker 0.4.8-1, wtype 0.4-2, nwg-look 1.2.1-1, awww 0.12.1-1, hyprpolkitagent 0.2.0-5, hyprland-per-window-layout 2.17-1, kopia-bin+kopia-ui-bin 0.23.1-1, kconfig 6.33.0-1 (INVENTORY drift: 6.32.0-1), hyprshutdown 0.1.2-5, hyprsysteminfo 0.2.0-1, gum 2.0.2-1, fzf 0.75.0-1, jq 1.8.2-1, syncthing 2.2.0-1, vmtouch 1.3.1-1, stow 2.4.1-1; brightnessctl+powerprofilesctl not installed (as task said).
   Sandbox findings: grimblast needs HYPRLAND_INSTANCE_SIGNATURE (got 'grimblast usage' via stubbed hyprctl); hyprsysteminfo binary BROKEN on host — ldd: libhyprtoolkit.so.7 not found, host has hyprtoolkit 0.8.0-1 providing .so.8 (soname bump vs package build); hyprpolkitagent binary lives at /usr/lib/hyprpolkitagent/hyprpolkitagent; kopia-ui is an Electron app at /opt/KopiaUI/kopia-ui (kopia-ui-bin package); hyprland-per-window-layout is a daemon (no --help, 'Another instance is running.'); wtype --help wants an argument; man dumps in personal/scratch-149/ (git-ignored).

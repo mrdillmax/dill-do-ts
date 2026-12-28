@@ -28,10 +28,11 @@ repo's stack.
       ends and too-large material there too
 
 ---
-date: 2026-12-20
+date: 2026-12-28
 commit: `none`
 files: `none`
 check: Read personal/external-dotfiles/hyde.md (research-only task; no repo changes, nothing rendered to $HOME). Task checklist fully covered: stack map, ideas with verdicts, installer/presets vs install.sh menu + monitor-profiles, dead ends.
+done: Documentation-only deliverable reviewed on disk; no runtime change to verify live.
 notes: depends on 080 (inventory personal/external-dotfiles-inventory.md);
   chain 080 -> 086-098 -> 099; findings feed 099; read
   personal/rice-research-insights.md section E first so confirmed items are

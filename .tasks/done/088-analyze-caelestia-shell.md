@@ -28,10 +28,11 @@ launchers.
       record dead ends and too-large material there too
 
 ---
-date: 2026-12-20
+date: 2026-12-28
 commit: `none`
 files: `none`
 check: Read personal/external-dotfiles/caelestia-shell.md; spot-check cited caelestia paths against fresh clones (/tmp/opencode/{caelestia-shell,caelestia,caelestia-cli} are ephemeral: git clone --depth 1 https://github.com/caelestia-dots/{shell,caelestia,cli}); confirm 'already have' verdicts still match modules/, lib/, packages/catalog.tsv — especially: the hypridle renderer in idle-tune.sh has no inhibitor block, battery-alert.sh has no critical action, make lint has no Lua gate, and the PiP 'not a fit' rests on tool-docs SEGV #16291 (hyprland.md:575-578).
+done: Documentation-only deliverable reviewed on disk; no runtime change to verify live.
 notes: depends on 080 (inventory personal/external-dotfiles-inventory.md);
   chain 080 -> 086-098 -> 099; findings feed 099; read
   personal/rice-research-insights.md section E first so confirmed items are

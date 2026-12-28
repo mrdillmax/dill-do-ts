@@ -27,10 +27,11 @@ layout (074 decision).
       record dead ends and too-large material there too
 
 ---
-date: 2026-12-20
+date: 2026-12-28
 commit: `none`
 files: `none`
 check: personal/external-dotfiles/fufexan-dotfiles.md exists on disk with sections: Snapshot, Stack map, Module decomposition vs modules/ + stow (074/137 comparison), Ideas for this repo (Worth adopting / Already have / Not a fit), Corroborations and notes for 099, Dead ends and too-large material
+done: Documentation-only deliverable reviewed on disk; no runtime change to verify live.
 notes: depends on 080 (inventory personal/external-dotfiles-inventory.md);
   chain 080 -> 086-098 -> 099; findings feed 099; read
   personal/rice-research-insights.md section E first so confirmed items are

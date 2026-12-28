@@ -22,10 +22,11 @@ installed version. Installed version wins on disagreement; note it.
 - [x] Update INDEX.md.
 
 ---
-date: 2026-12-17
+date: 2026-12-28
 commit: `none`
 files: `docs/agents/tool-docs/swayosd.md docs/agents/tool-docs/wf-recorder.md docs/agents/tool-docs/systemd.md docs/agents/tool-docs/INDEX.md docs/agents/tool-docs/INVENTORY.md personal/todo/161-brightness-adjust-osd-progress-flag.md`
 check: 1) docs/agents/tool-docs/ містить swayosd.md, wf-recorder.md, systemd.md; у заголовку кожного вказано встановлену версію (swayosd 0.3.2-2, wf-recorder 0.6.0-3, systemd 262.2-1) та дату перевірки 2026-12-17; 2) INDEX.md має рядки для всіх трьох файлів; 3) personal/todo/161-brightness-adjust-osd-progress-flag.md існує (баг --progress, знайдений під час перевірки); 4) spot-check: swayosd.md має секцію D-Bus interface (org.erikreider.swayosd-server), wf-recorder.md — Signals (SIGTERM/SIGINT/SIGHUP), systemd.md — Timer basics + таблицю трьох юнітів репо
+done: Documentation-only deliverable reviewed on disk; no runtime change to verify live.
 notes: Depends on: 085 (layout + stamp format). Created 2026-12-13 from 085 split.
   2026-12-17 start (autonomous). Baseline: versions via pacman -Q — swayosd
   0.3.2-2 (matches task expectation), wf-recorder 0.6.0-3 (task said 0.6.0-2,

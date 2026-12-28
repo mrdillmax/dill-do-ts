@@ -29,10 +29,11 @@ active) — the closest analogue to this repo's matugen/theme-menu pipeline.
       and too-large material there too
 
 ---
-date: 2026-12-20
+date: 2026-12-28
 commit: `none`
 files: `none`
 check: No live check needed — research-only task, no repo files changed (commit: none). On disk: personal/external-dotfiles/hyprland-material-you.md exists with the HyprYou snapshot, stack map, idea verdicts, theming-pipeline comparison, corroborations and dead ends. Spot-check a few path:line citations (external citations need a re-clone of /tmp/opencode/hyprland-material-you — the clone is ephemeral). New 099 candidates: live Hyprland color reload on theme apply (small), lock-time notification privacy via dunstctl (small), control-center effects/decorations section (medium); bigger directions: per-role color override, crash supervision.
+done: Documentation-only deliverable reviewed on disk; no runtime change to verify live.
 notes: depends on 080 (inventory personal/external-dotfiles-inventory.md);
   chain 080 -> 086-098 -> 099; findings feed 099; read
   personal/rice-research-insights.md section E first so confirmed items are

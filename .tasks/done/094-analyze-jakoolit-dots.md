@@ -32,10 +32,11 @@ and maintenance moved to the LinuxBeginnings org (Hyprland-Dots 257★, active
       record dead ends and too-large material there too
 
 ---
-date: 2026-12-20
+date: 2026-12-28
 commit: `none`
 files: `none`
 check: No live check needed - research-only task, no repo files changed (commit: none). On disk: personal/external-dotfiles/jakoolit-dots.md exists with the JaKooLit/LB snapshot, the archived-status answer, stack map, idea verdicts, installer comparison, corroborations and dead ends. Spot-check a few path:line citations (the /tmp/opencode clones are ephemeral - re-clone JaKooLit/Hyprland-Dots + LinuxBeginnings/Hyprland-Dots + LinuxBeginnings/Arch-Hyprland to re-verify). Five new 099 candidates: live-reload fragment watcher (LuaConfigWatch), scratchpad/dropterminal toggle (E#2), Lua LSP stubs (hl.meta.lua), installer --preset, device-identity monitor detection; submaps recorded as a larger direction.
+done: Documentation-only deliverable reviewed on disk; no runtime change to verify live.
 notes: depends on 080 (inventory personal/external-dotfiles-inventory.md);
   chain 080 -> 086-098 -> 099; findings feed 099; read
   personal/rice-research-insights.md section E first so confirmed items are

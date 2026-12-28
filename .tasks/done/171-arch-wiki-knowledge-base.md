@@ -41,7 +41,7 @@ so the deliverable is verified on disk, not committed.
       and a check describing what to verify on disk.
 
 ---
-date: 2026-12-19
+date: 2026-12-28
 commit: `none`
 files: `docs/agents/arch-wiki/ (INDEX.md + 16 entries), AGENTS.md, personal/todo/178-user-doc-gaps-arch-wiki-audit.md, personal/todo/179-verify-early-microcode-loading.md`
 check: 1. ls docs/agents/arch-wiki/ shows 17 files: INDEX.md plus 16 topic entries (pacman-sync, pacman-conflicts, pacnew-pacsave, pacman-keyring, pacman-database, aur-yay, multilib, bootloader-uefi, gpu-drivers, hyprland-prereqs, microcode, locale-time-keyboard, network-dns, audio-pipewire, btrfs-snapshots, rolling-updates).
@@ -49,6 +49,7 @@ check: 1. ls docs/agents/arch-wiki/ shows 17 files: INDEX.md plus 16 topic entri
   3. Root AGENTS.md "External options and docs" has the arch-wiki pointer paragraph after the numbered source list; an Arch-level question routes to docs/agents/arch-wiki/INDEX.md first.
   4. personal/todo/178 and 179 exist with their subtask checklists.
   5. make lint passes.
+done: Documentation-only deliverable reviewed on disk; no runtime change to verify live.
 notes: audit A (user-facing docs) gap list = completeness bar:
   gap: pacman semantics (-Syu, --needed, groups, sync-first) - one-liner only at docs/arch-install.md:45
   gap: pacman conflicts/provides - nvidia stack variants catalog.tsv:223-238, warning lib/packages.sh:298

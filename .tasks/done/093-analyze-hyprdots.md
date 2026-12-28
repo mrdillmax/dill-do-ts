@@ -27,10 +27,11 @@ no repo changes. "Aesthetic, dynamic and minimal dots for Arch hyprland"
       dead ends and too-large material there too
 
 ---
-date: 2026-12-20
+date: 2026-12-28
 commit: `none`
 files: `none`
 check: No live check needed — research-only task, no repo files changed (commit: none). On disk: personal/external-dotfiles/hyprdots.md exists with the hyprdots snapshot, stack map, idea verdicts, theming comparison, corroborations and dead ends. Spot-check a few path:line citations (old-repo citations need a re-clone of /tmp/opencode/hyprdots — the clone is ephemeral); the four new 099 candidates are window-pin toggle, portal reset helper, wallpaper cycle binds, rofi geometry sync.
+done: Documentation-only deliverable reviewed on disk; no runtime change to verify live.
 notes: depends on 080 (inventory personal/external-dotfiles-inventory.md);
   chain 080 -> 086-098 -> 099; findings feed 099; read
   personal/rice-research-insights.md section E first so confirmed items are

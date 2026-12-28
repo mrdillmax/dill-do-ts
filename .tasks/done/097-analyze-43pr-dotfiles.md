@@ -26,10 +26,11 @@ MIT, active) — same distro family as this repo.
       record dead ends and too-large material there too
 
 ---
-date: 2026-12-20
+date: 2026-12-28
 commit: `none`
 files: `none`
 check: personal/external-dotfiles/43pr-dotfiles.md exists on disk with sections: Snapshot, Stack map, Ideas for this repo (Worth adopting / Already have / Not a fit), Corroborations and notes for 099, Dead ends and too-large material
+done: Documentation-only deliverable reviewed on disk; no runtime change to verify live.
 notes: depends on 080 (inventory personal/external-dotfiles-inventory.md);
   chain 080 -> 086-098 -> 099; findings feed 099; read
   personal/rice-research-insights.md section E first so confirmed items are

@@ -19,10 +19,11 @@ Each fixed test needs a mutation check per tests/AGENTS.md: put the
 "missing" command back on the test's PATH and confirm the test goes red.
 
 ---
-date: 2026-12-16
+date: 2026-12-28
 commit: `none`
 files: `none`
 check: No live check needed — audit-only task, no repo files changed (commit: none); tests/*.sh untouched (git diff empty; the only dirty file is the user's pre-existing modules/apps/home/.config/dolphinrc WIP, left unstaged). Review the zero-findings verdict and the per-test classification in this file's notes.
+done: Documentation-only deliverable reviewed on disk; no runtime change to verify live.
 notes: Retro follow-up of 069. The Standards review axis caught the
   binds-broken.sh leak; the implementation agent missed it until review.
   Scope: tests/*.sh only; no production code.
