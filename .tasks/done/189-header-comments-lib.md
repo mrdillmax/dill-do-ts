@@ -9,10 +9,11 @@ it, do not rewrite for its own sake.
 - [ ] `make lint` passes
 
 ---
-date: 2026-12-24
+date: 2026-12-28
 commit: `d6645e8`
 files: `lib/desktop.sh lib/migrate.sh lib/menu.sh lib/monitors.sh lib/packages.sh lib/restore.sh lib/secrets.sh lib/services.sh lib/theme.sh lib/tui.sh .tasks/doing/189-header-comments-lib.md`
 check: Comments-only change, nothing visible live. On the host: make lint passes and ./install.sh --dry-run completes (it sources every edited lib file).
+done: Comment-only header pass over lib/: make lint passes and ./install.sh --dry-run completes.
 notes: Blocked by: 185. Blocks: none.
   Blocker lifted: 185 in unverified/ (GLOSSARY.md present). Style reference = scripts/audit.sh + doctor.sh headers (purpose + rules inline), same treatment as 188. Inventory check: weak one-liner headers in desktop.sh, migrate.sh, menu.sh, monitors.sh, packages.sh, restore.sh, secrets.sh, services.sh, theme.sh, tui.sh; install.sh/system.sh/kernel.sh already dense — verify only.
   Header audit 2026-12-24: 15/25 files already carry purpose+rules headers (common.sh globals contract from ad4cdb6, cursor.sh already improved since the inventory — its 'weak' note is stale, install.sh/system.sh/kernel.sh dense as the task said). Rewrote 10 weak headers: desktop.sh (cache scope + dry-run skip), migrate.sh (version-precedence, subshell+replay-on-failure, dry-run lists), menu.sh (sudo re-exec exception, installer globals), monitors.sh (source of truth, auto-split fallback, outputs), packages.sh (catalog gating, non-interactive installs nothing, spicetify script), restore.sh (backup root, DO_SYSTEM+sudo gate, symlink removal, pre-restore backup, snapper offer lives here), secrets.sh (four consumers verified: audit.sh, doctor.sh, sync.sh, hooks/pre-commit; two scan modes + exclusions), services.sh (MODULES_ARG rule), theme.sh (wallpaper.path fallback to colors.lua, warn-not-abort, SIGUSR2), tui.sh (backend chain, ASSUME_YES and no-tty contracts). Verified claims: run_stage_as_root re-execs under sudo (lib/install.sh:684), detect_host_type/gpu readers (install.sh, doctor.sh, sync.sh), refresh_desktop_database caller (lib/install.sh:665).
