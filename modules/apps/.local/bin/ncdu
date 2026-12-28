@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# ncdu wrapper — remaps ncdu's fixed ANSI slots to the matugen palette for the
+# duration of an interactive run, then restores the terminal palette. The
+# rendered palette comes from modules/matugen's ncdu-palette.sh template.
+set -uo pipefail
+
+self="$(readlink -f -- "${BASH_SOURCE[0]}")"
+real=""
+IFS=: read -r -a path_dirs <<<"${PATH:-/usr/bin:/bin}"
+for dir in "${path_dirs[@]}"; do
+    [[ -n $dir ]] || continue
+    candidate="$dir/ncdu"
+    [[ -x $candidate ]] || continue
+    [[ $(readlink -f -- "$candidate") == "$self" ]] && continue
+    real="$candidate"
+    break
+done
+
+if [[ -z $real ]]; then
+    printf 'ncdu: not found in PATH outside this wrapper\n' >&2
+    exit 127
+fi
+
+palette="${XDG_CONFIG_HOME:-$HOME/.config}/ncdu/palette.sh"
+if [[ ! -t 1 || ! -r $palette ]]; then
+    exec "$real" "$@"
+fi
+
+# shellcheck source=/dev/null
+source "$palette"
+colors=()
+for index in 0 1 2 3 4 5 6 7; do
+    variable="NCDU_PALETTE_$index"
+    value="${!variable:-}"
+    if [[ ! $value =~ ^#[0-9A-Fa-f]{6}$ ]]; then
+        exec "$real" "$@"
+    fi
+    colors+=("$value")
+done
+
+restore_palette() {
+    local index
+    for index in 0 1 2 3 4 5 6 7; do
+        printf '\033]104;%s\a' "$index"
+    done
+}
+
+for index in 0 1 2 3 4 5 6 7; do
+    printf '\033]4;%s;%s\a' "$index" "${colors[$index]}"
+done
+trap restore_palette EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+"$real" "$@"
