@@ -21,10 +21,11 @@ and `set` silently stop idle handling until the next login.
       `docs/agents/tool-docs/hypridle.md` if the behavior changes.
 
 ---
-date: 2026-12-18
+date: 2026-12-28
 commit: `afdf426`
 files: `modules/idle/.local/bin/idle-tune.sh tests/idle.sh`
 check: 1. Unchanged service path: idle-tune.sh apply, then systemctl --user status hypridle shows the unit active (freshly restarted on this host's unit). 2. New fallback: systemctl --user stop hypridle.service; setsid hypridle &; note the pid (pgrep -x hypridle); remove the generated ~/.config/hypr/hypridle.conf (it re-renders from state, backups live in ~/.local/state/dotfiles/idle-backup/); idle-tune.sh apply -> pgrep -x hypridle shows a NEW pid and hypridle is still running (restarted, not killed). 3. Cleanup: pkill -x hypridle; systemctl --user start hypridle.service.
+done: Verified live: idle-tune apply restarts the user service and the SIGUSR1 fallback restarts a bare hypridle instead of killing it.
 notes: Found while writing task 141 tool docs (lock-stack references).
   Impact is narrow: on this host the Arch package ships
   hypridle.service, so the service-restart path is used; the fallback
