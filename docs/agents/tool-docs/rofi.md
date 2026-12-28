@@ -336,7 +336,7 @@ Callers and their rofi invocations `[repo | 2026-12-17]`:
 
 | Caller | Invocation |
 |---|---|
-| `hyprland.lua` | `SUPER+R` → `rofi -show drun`; `SUPER+SHIFT+R` → `rofi -show run`; `SUPER+Escape` → `powermenu.sh`; `SUPER+V` → `clipboard-menu.sh`; `SUPER+SHIFT+A` → `autostart.sh pick`; `SUPER+SHIFT+K` → `binds-cheatsheet.sh --rofi` |
+| `hyprland.lua` | `SUPER+R` → `rofi -show drun`; `SUPER+SHIFT+R` → `rofi -show run`; `SUPER+Escape` → `powermenu.sh`; `SUPER+V` → `clipboard-menu.sh` |
 | `powermenu.sh` | `rofi -dmenu -p/-mesg "Uptime: ..."` + `-theme-str` overrides (400px, `columns: 3; lines: 1`; confirm dialog 350px, `columns: 2`) + `-theme ~/.config/rofi/powermenu.rasi` |
 | `clipboard-menu.sh` | `cliphist list \| rofi -theme launcher.rasi -dmenu -i -p "" -no-fixed-num-lines -theme-str 'entry { placeholder: "Clipboard"; }'`; missing cliphist/wl-copy → `rofi -theme ... -e "..."` |
 | `dunst-history.sh` | `dunstctl history \| jq` → `rofi -dmenu -i -p "" -no-fixed-num-lines` (theme arg only when `launcher.rasi` is readable); errors via `-e` with stdout fallback |

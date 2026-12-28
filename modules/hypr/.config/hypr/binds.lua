@@ -26,19 +26,8 @@ return function(ctx)
 
     hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(dmenu))
     hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd(menu))
-    -- theme-menu is optional; the bind does nothing when it is not installed.
-    hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("theme-menu.sh"))
-    -- binds-cheatsheet is optional; same rule.
-    hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd("binds-cheatsheet.sh --rofi"))
     -- gamemode is optional; toggles animations, blur, shadows and rounding.
     hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd("gamemode.sh toggle"))
-    -- idle is optional; this does nothing when the module is not installed.
-    hl.bind(mainMod .. " + SHIFT + I", hl.dsp.exec_cmd("idle-tune.sh toggle"))
-    -- monitor-profiles is optional; re-applies the dock layout on demand.
-    hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("monitor-profiles.sh apply"))
-
-    -- autostart is optional; toggles login applications in a small menu.
-    hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("autostart.sh pick"))
 
     hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("clipboard-menu.sh"))
     -- Secondary clipboard buffer: copy the selection into the slot / paste
