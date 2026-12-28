@@ -32,11 +32,12 @@ the password when secured) using the real SSID, not the escaped form.
       move to unverified
 
 ---
-date: 2026-12-19
+date: 2026-12-28
 commit: `63a49df`
 files: `modules/control-center/.local/bin/dotfiles-control-center, tests/control-center.sh`
 check: 1. After ./install.sh: control center -> Wi-Fi -> Connect -> pick a normal network still connects (or asks for the password when secured) — no regression on the plain path.
   2. If a network whose SSID contains : or \ appears in the list: picking it connects under the real SSID (a secured one asks for the password); before the fix nmcli looked for the escaped name and failed.
+done: Verified live: plain Wi-Fi connect still works and an SSID containing : or \ connects under its real name.
 notes: Found during the task 072 code review (Standards and Spec subagents
        both flagged the awk -F: lookup). Kept out of 072: fixing only the
        lookup has no user-visible effect while the picker/connect path stays
