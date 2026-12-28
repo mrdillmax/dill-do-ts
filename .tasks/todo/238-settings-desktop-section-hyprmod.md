@@ -29,3 +29,7 @@ Facts:
   `workspaces_page`, `focus_mouse_page`, `snow_page`, `keybinds_page`,
   `hyprmod_launch`, `autostart.sh pick`, `gamemode.sh`, `hypr-float.sh`.
 - ADR 0010 defines the HyprMod user-overlay boundary.
+
+---
+date: 2026-12-28
+notes: Scope update 2026-12-28: task 243 removes control-center keybinds_page and its Keybinds entries entirely, so drop the Desktop Keybinds row expecting that page; HyprMod remains the launcher for binds.

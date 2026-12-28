@@ -39,3 +39,7 @@ Facts:
   headers/status rows rather than inventing another look.
 - No new GUI toolkit or Python app; no repository writes from runtime
   actions beyond existing installers.
+
+---
+date: 2026-12-28
+notes: Scope update 2026-12-28: task 244 removes HyprMod from the current maintenance menu (duplicate of control-center Menu), so drop HyprMod from the Maintenance hub items in this wizard.
