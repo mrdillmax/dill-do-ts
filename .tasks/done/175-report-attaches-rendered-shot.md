@@ -21,10 +21,11 @@ screenshot as an image; non-visual tasks keep the textual report.
       unverified with the on-disk check.
 
 ---
-date: 2026-12-19
+date: 2026-12-28
 commit: `none`
 files: `AGENTS.md`
 check: On disk: open AGENTS.md, Task workflow step 8 — the report rule now says: when the outcome is visual (UI layout, theme, colors, rendered config), attach the captured shot as an image; when the harness cannot render the client, the report names the gap in one line; pointer '(capture and the affected stack: Testing)' to the canonical 168 rule. The Testing-section bullet and docs/agents/task-files.md are unchanged (one statement of capture/gap mechanics). Live behavior shows up only in the next visual task's report.
+done: AGENTS.md Task workflow step 8 requires a rendered image for visual outcomes or a one-line capture gap, pointing at the canonical 168 rule.
 notes: Depends on 168 (todo/168-ui-visual-selfcheck-headless-shots.md):
   the shot comes from its harness; the rule text can land before the
   harness, the live check cannot. User decisions 2026-12-19: separate task
