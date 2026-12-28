@@ -1,4 +1,4 @@
-Personal Arch Linux + Hyprland dotfiles; the installer links and renders
+Personal Arch Linux + Hyprland dill-do-ts; the installer links and renders
 repo files into `$HOME`.
 
 - Modules or packages (`modules/`, `packages/catalog.tsv`): read
@@ -12,6 +12,8 @@ repo files into `$HOME`.
   hooks, tooling, subagent judgment): read `docs/agents/harness.md`.
 - Tests (`tests/`, stubs, conventions): read `tests/AGENTS.md`.
 - Repo docs (`docs/`): read `docs/AGENTS.md`.
+- Releases, version tags, or release notes: read `docs/authoring.md`
+  (Releases).
 
 ## Language
 

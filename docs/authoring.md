@@ -35,7 +35,7 @@ edit in the repo is live immediately. To add a module:
    `package`, `category`, `role`, `default`, `host`, `gpu`, `description`,
    `aur`.
 4. When the module appears in a menu, add the entry in `lib/menu.sh` and the
-   control center (`dotfiles-control-center`).
+   control center (`dill-do-ts-control-center`).
 5. Write `tests/NAME.sh` (see "Write tests").
 
 Some files never link, decided by path tail (`STOW_REPO_ONLY_TAILS` and
@@ -100,6 +100,24 @@ NVIDIA driver, which has no software-rendering path for a second private
 compositor. `tests/gamescope-render.sh` needs gamescope, `vulkan-swrast`, a
 writable `/dev/udmabuf`, and the mesa EGL vendor file; both harnesses ship
 their skip paths (details: `.opencode/skills/compositor-tests/SKILL.md`).
+
+## Releases
+
+Publish a new GitHub release periodically, after a meaningful batch of
+user-visible changes lands on `master` (for example monthly), and write
+release notes that say what changed. Use a new tag and release such as
+`v1.0.1`; never move a tag that has already been published. A release keeps
+the source snapshot of its tag, so later pushes to `master` do not update it.
+
+Release notes cover:
+
+- highlights: new modules, controls, or workflow changes;
+- fixes and behaviour changes users will notice;
+- breaking or migration steps (for example, re-running `./install.sh` or
+  relinking configuration);
+- known issues.
+
+Draft the release until its tag is on GitHub, then publish it.
 
 ## The pre-commit hook
 
