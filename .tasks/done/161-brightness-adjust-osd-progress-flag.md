@@ -20,10 +20,11 @@ failure, so the brightness OSD never shows. The correct flag is
       tests/AGENTS.md.
 
 ---
-date: 2026-12-18
+date: 2026-12-28
 commit: `98f9bbc`
 files: `modules/hypr/.local/bin/brightness-adjust.sh tests/brightness.sh`
 check: Після ./install.sh натиснути клавіші яскравості (XF86MonBrightnessUp/Down) або колесо Waybar: має з'явитись OSD swayosd із повідомленням 'Brightness N%' і смугою прогресу (до фікса OSD не показувався взагалі).
+done: Verified live: brightness keys/wheel show the swayosd OSD with 'Brightness N%' and a progress bar.
 notes: Found during task 146 (tool docs) while verifying swayosd flags;
   recorded per the workflow rule (fix discovered but not asked for).
   swayosd-client flag list from `swayosd-client --help` 0.3.2-2: no
