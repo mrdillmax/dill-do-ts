@@ -22,12 +22,6 @@ programs they configure. It runs on desktops and laptops.
 
 ![Desktop preview split diagonally between the dark Amber theme and the light Daylight theme](docs/images/readme-themes.gif)
 
-*The diagonal divider sweeps from the bottom-left corner to the top-right,
-easing in and out as it reveals the Daylight light theme over the Amber dark
-theme, then returns the same way. [Static preview](docs/images/readme-preview.png).
-Both are drawn from the [DESIGN.md](DESIGN.md) tokens with the matugen palette
-generated from `assets/wallpapers/example.jpg`.*
-
 ## What you get
 
 | Area | What it covers |
@@ -49,8 +43,8 @@ installer needs, builds `yay-bin` when no AUR helper exists, and opens the
 installer menu:
 
 ```bash
-git clone https://github.com/mrdillmax/dill-do-ts ~/Projects/dill-do-ts
-cd ~/Projects/dill-do-ts
+git clone https://github.com/mrdillmax/dill-do-ts ~/dill-do-ts
+cd ~/dill-do-ts
 ./bootstrap.sh
 ```
 
@@ -107,15 +101,14 @@ list is in the cheatsheet: **Super + Shift + K**.
 
 ## Change things later
 
-Everything runs from `./install.sh`. The main entries:
+- **Install and system changes** run from `./install.sh`.
+- **Daily settings** live in the rofi control center, opened with
+  **Super + Space**.
+
+The `./install.sh` menu has these entries:
 
 - **Profile**: choose the host (`desktop` or `laptop`) and GPU profile
   (`nvidia`, `amd`, `intel`, `hybrid`, `vm`, `software`).
-- **Settings**: daily settings live in the rofi control center (Super +
-  Space), not in the installer menu. Open **Configuration** for the monitor
-  layout and other per-surface settings: mouse and touchpad, cursor, wallpaper
-  and theme, autostart, idle behaviour, lid switch (laptop only), game mode,
-  monitor profiles, and the keybind cheatsheet.
 - **1. Packages**: choose categories and applications from the catalog.
 - **2. Configuration files**: relink the configuration after you edit the
   repository and enable the user services the modules need.
@@ -129,6 +122,13 @@ Everything runs from `./install.sh`. The main entries:
 - **Maintenance**: run the doctor health check and DNS check, restore a
   backup, remove installed modules, uninstall everything, sync live changes
   back to the repository, and install the git pre-commit hook.
+
+### Daily settings
+
+Change day-to-day settings in the rofi control center: press **Super + Space**.
+The **Configuration** section covers monitor layout, mouse and touchpad,
+cursor, wallpaper and theme, autostart, idle behaviour, lid switch (laptop
+only), game mode, monitor profiles, and the keybind cheatsheet.
 
 ## Repository layout
 
