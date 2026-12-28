@@ -47,12 +47,13 @@ xanmod builds (lib/kernel.sh).
 - Full evidence and reasoning: task notes; docs/agents/arch-wiki/microcode.md.
 
 ---
-date: 2026-12-20
+date: 2026-12-28
 commit: `none`
 files: `none`
 check: 1. sudo grep -m2 initrd /boot/grub/grub.cfg — кожен menuentry показує "initrd /boot/intel-ucode.img /boot/initramfs-*.img" (сам файл grub.cfg у санбоці нечитабельний — це єдиний прямий доказ).
   2. grep microcode /proc/cpuinfo → 0xb000040 (оновлення застосовано).
   3. Після наступного перезавантаження: journalctl -k -b | grep -i microcode → "Updated early from: 0x0b000038" і "Current revision: 0x0b000040".
+done: Live host confirms early microcode loading: grub entries include intel-ucode.img, cpuinfo revision 0xb000040, journal shows early update 0x0b000038 -> 0x0b000040.
 notes: VERIFIED 2026-12-20: early microcode loading works on this host. Current boot journal (2026-12-17 12:27): "microcode: Updated early from: 0x0b000038" -> "microcode: Current revision: 0x0b000040" — firmware supplies 0xb000038 (Broadwell-EP Xeon E5-2690 v4), kernel applies 0xb000040 early.
   Mechanism: Arch grub-mkconfig defaults GRUB_EARLY_INITRD_LINUX_STOCK="intel-uc.img intel-ucode.img amd-uc.img amd-ucode.img early_ucode.cpio microcode.cpio" when unset (/usr/bin/grub-mkconfig:156-157); /etc/grub.d/10_linux:234-241 prepends any present in the kernel boot dir to the menuentry initrd line; GRUB loads them in order, so the kernel early loader sees the ucode cpio before the main initramfs. Nothing in /etc/default/grub, the repo drop-in, or the repo sets the variable — the distro default does it all. /boot/intel-ucode.img exists (intel-ucode 20261110-1, installed manually; the repo ships no ucode package).
   grub.cfg itself: 0600 root, unreadable in sandbox (sudo blocked). Regenerated 2026-12-20 14:09 by /usr/share/libalpm/hooks/grub.hook (trigger: vmlinuz file changes in the 14:09 kernel update). Its 10_linux output "Found initrd image: /boot/intel-ucode.img /boot/initramfs-linux-lts.img" + xanmod equivalent proves both current menuentries carry the ucode initrd (10_linux:267 message prints exactly the $initrd the menuentry uses, lines 168-174).
