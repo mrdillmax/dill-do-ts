@@ -3,6 +3,7 @@ personal/
 # Task run logs (live-machine dumps); the task files themselves are tracked.
 /.tasks/logs/
 run-tasks.sh
+opencode-run-tasks.sh
 pihole.toml
 pihole.toml.*
 !pihole.toml.example
