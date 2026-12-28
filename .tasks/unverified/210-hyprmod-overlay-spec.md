@@ -66,3 +66,9 @@ the control center's keybinds page to HyprMod; GTK theming stays with nwg-look.
 - The consultation verdict (external model, relayed 2026-12-27) settled the hook form and precedence semantics; its HyprMod source claims were verified against the upstream clone before adoption (unbind emission, require-form detection, os.replace write path).
 - "Upstream" citations resolve against BlueManCZ/hyprmod@main (hyprmod/core/setup.py, hyprmod/binds/override_state.py, hyprmod/core/config.py).
 - ADR 0010 records the layering decision; GLOSSARY.md defines User overlay.
+
+---
+date: 2026-12-28
+commit: `3515a05`
+files: `docs/system.md docs/architecture.md .tasks/doing/214-hyprmod-docs.md`
+check: Verified together with task 214 (HyprMod docs).
