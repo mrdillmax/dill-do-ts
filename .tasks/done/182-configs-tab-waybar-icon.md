@@ -64,10 +64,11 @@ Facts (checked 2026-12-19 against the working tree):
       Waybar row shows a real glyph.
 
 ---
-date: 2026-12-21
+date: 2026-12-28
 commit: `e898f08`
 files: `modules/control-center/.local/bin/dotfiles-control-center tests/control-center.sh tests/control-center-rofi.sh`
 check: After ./install.sh: Control Center shows a Configs tab right after Configuration; its 7 rows open the app sections; the Fish section runs Tide configure; the Waybar row shows a real glyph (no tofu).
+done: Configs tab after Configuration lists the 7 app sections, Fish runs Tide configure, and the Waybar row renders a real glyph.
 notes: Findings 2026-12-20 (task line numbers stale after a36068a/dd81315; anchors): configuration_page() :2665, app row specs :2712-2719 (Tide f120, Hyprland f359, Waybar f889, Rofi f002, Kitty f489, Dunst f0f3, Fish EE41, Matugen f1fc), Tide dispatch :2744-2747, app dispatch :2748-2749, control_center_pages() :3067-3069, icons array :3076 (raw PUA bytes + escapes), main_menu dispatch :3087-3098, menu_page() :856, app_config_page() :2419, tide_configure() :2403, config_check_cmd() :2514 (Tide->fish :2526), ensure_config_dep() :2534.
   Menu Show/Hide Waybar row uses raw U+F0C9 (fa-reorder; hexdump EF 83 89 in menu_page specs), NOT f889 — and f0c9 IS in the installed JetBrainsMono Nerd Font cmap (fresh scan 2026-12-20) -> not tofu, menu row untouched per task. 173's claim "menu glyph is f889" was wrong: \uf889 entered only configuration_page in 28cf004 (single diff line); raw f889 bytes never in file history (git log --all -S raw bytes: none); 173 log's "f0c9 = None" was their scan bug (rev.get(int) on a glyph-name-keyed dict).
   Icon decisions (cmap-verified against /usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf, 2026-12-20): Configs Waybar row -> U+F0C9 fa-reorder (same glyph as the menu waybar row; restores 173's menu-consistency intent with a real glyph); Configs tab icon -> U+F0AD fa-wrench (unused elsewhere in the script; escape form per the icons-array comment; edit the raw-byte array via python3). Configs at index 5 shifts Install..Power dispatch to 6..9. Decoded menu icons all present: Docs f02d fa-book, Menu f0c9 fa-reorder, Features f1de fa-sliders, Style f1fc fa-paintbrush, Configuration f013 fa-gear, Install f019 fa-download, Uninstall f1f8 fa-trash, Update f021 fa-refresh, Power f011 fa-power_off.
