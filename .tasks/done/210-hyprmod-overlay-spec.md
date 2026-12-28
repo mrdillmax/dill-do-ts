@@ -72,3 +72,4 @@ date: 2026-12-28
 commit: `3515a05`
 files: `docs/system.md docs/architecture.md .tasks/doing/214-hyprmod-docs.md`
 check: Verified together with task 214 (HyprMod docs).
+done: Moved with the last HyprMod ticket (214), verified live by the user.

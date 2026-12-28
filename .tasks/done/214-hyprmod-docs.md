@@ -16,5 +16,6 @@ date: 2026-12-28
 commit: `3515a05`
 files: `docs/system.md docs/architecture.md .tasks/doing/214-hyprmod-docs.md`
 check: 1. docs/system.md has a User overlay section covering precedence, recovery (rename hyprland-gui.lua, hyprctl reload) and every caveat list item. 2. docs/architecture.md User overlay hook note describes the last-block require hook and links ADR 0010.
+done: Docs-only: system.md User overlay section (precedence, recovery, caveats) and architecture.md overlay hook note, verified live by the user.
 notes: Spec 210 moves with this ticket (final HyprMod ticket; 211-213 unverified). All changes are docs: docs/system.md section, docs/architecture.md note.
   Docs-only change, no test changes; make lint ok, tests/run.sh check-task-files task-move green. Spec 210 moved to unverified with this ticket. Reviewed inline (prose claims checked against hyprland.lua, ADR 0010 and the task 210 spec).
