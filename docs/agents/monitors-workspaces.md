@@ -30,7 +30,7 @@ Gotchas:
   the pins alone (commit 649ec38).
 - Workspace numbers above 12 have no bindable key, and a range not starting
   at 1 loses keys under the digit=number binding.
-- The installed copy lives outside the repo (masked under ai-box): ask the
-  user for `hyprctl workspaces` and `~/.config/hypr/monitors.conf.sh`.
+- The installed copy lives outside the repo: ask the user for
+  `hyprctl workspaces` and `~/.config/hypr/monitors.conf.sh`.
 - Reverting the preset to `MON_COUNT=0` lets the next `install.sh` re-split
   automatically and overwrite the live ranges.

@@ -25,7 +25,7 @@ pass() { diag_record PASS "$*"; }
 warn() { diag_record WARN "$*"; }
 fail() { diag_record FAIL "$*"; }
 
-# Sandbox marker (ai-box; see AGENTS.md): the sandbox hides the live $HOME.
+# Sandbox marker (ai-box): the sandbox hides the live $HOME.
 # Unit verification is the only check that FAILs on the missing paths there
 # (the other $HOME checks skip themselves; /proc, /etc and the package
 # database are shared), so it alone downgrades to WARN.

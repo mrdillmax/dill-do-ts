@@ -53,7 +53,8 @@ final newline (the pre-commit hook blocks a commit without one), kept
 trailing whitespace goes into the `WS_EXCLUDE` list in `tests/style.sh`, and
 every directory holding a license file is listed in `THIRD_PARTY.md` for
 `tests/third-party.sh`. MIT material rides on the shared MIT text already in
-`THIRD_PARTY.md`. `modules/AGENTS.md` carries the full rules, including which
+`THIRD_PARTY.md`. The `vendor-third-party-code` skill (pointed to from
+`modules/AGENTS.md`) carries the full agent-facing rules, including which
 license files leave the install map.
 
 ## Write tests
@@ -64,7 +65,8 @@ Run the suite with `./tests/run.sh` (or `make test`), a subset with patterns
 the whole run, so a test that forgets its own pin writes there, not into the
 live home. A standalone run has no such safety net.
 
-The conventions — `tests/AGENTS.md` carries the full list, gotchas included:
+The conventions — `tests/AGENTS.md` carries the full list; shell pitfalls are
+in `docs/agents/shell-gotchas.md`:
 
 - Isolate every test: a temporary `$HOME`/XDG tree from `mktemp -d`, cleaned
   by an EXIT trap. Stub system tools by writing executables into `$work/bin`,
@@ -91,15 +93,13 @@ task file's `notes:`. Before committing, run `make lint`; `make check` adds
 the tests, audit, and doctor layers (see [architecture.md](architecture.md)
 for the targets).
 
-### Sandbox limits
+### Compositor test prerequisites
 
-The `ai-box` sandbox writes only inside the repo tree and grants no
-`/dev/dri`, so the compositor tests skip green when their prerequisites are
-missing: `tests/hypr-headless.sh` needs a render node and skips on the
-proprietary NVIDIA driver, which has no software-rendering path for a second
-private compositor; `tests/gamescope-render.sh` needs gamescope with
-`vulkan-swrast` and a read-write bind of `/dev/udmabuf`. Device grants are
-the user's call; the repo ships each harness plus its skip path.
+`tests/hypr-headless.sh` needs a render node and skips on the proprietary
+NVIDIA driver, which has no software-rendering path for a second private
+compositor. `tests/gamescope-render.sh` needs gamescope, `vulkan-swrast`, a
+writable `/dev/udmabuf`, and the mesa EGL vendor file; both harnesses ship
+their skip paths (details: `.opencode/skills/compositor-tests/SKILL.md`).
 
 ## The pre-commit hook
 

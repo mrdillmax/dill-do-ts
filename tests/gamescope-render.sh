@@ -3,7 +3,7 @@
 # headless backend on a private runtime dir, runs the repo's apps as external
 # Wayland clients and asserts they come up and stay up, then tears the session
 # down. Skips green when gamescope, the software Vulkan ICD, or an app is
-# missing (the sandbox without vulkan-swrast).
+# missing.
 #
 # The live session stays out of reach: every process runs under env -i with a
 # private XDG_RUNTIME_DIR and HOME, gamescope's socket name comes from its

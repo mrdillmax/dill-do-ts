@@ -16,7 +16,8 @@ Sources, by trust order when they disagree:
 - **protocol**: https://wayland.app/protocols/gamescope-control, fetched
   2026-12-19 (compatibility table: GameScope 3.17.0 at protocol v7).
 - **repo**: `tests/gamescope-render.sh`, `scripts/ui-shot.sh`,
-  `tests/AGENTS.md` (harness construction and guards).
+  `.opencode/skills/compositor-tests/SKILL.md` (harness construction and
+  guards).
 
 There is no `gamescope(1)` or `gamescopectl(1)` man page on the installed
 system; `gamescopectl` with no arguments prints version, display info and
@@ -37,7 +38,7 @@ Stamp format: `[version | date | source]`, see `INDEX.md`.
 - Inside ai-box the session needs `--dev-bind /dev/udmabuf
   /dev/udmabuf`: lavapipe exposes VK_EXT_image_drm_format_modifier only
   with dma-buf support, and gamescope aborts on its cursor texture
-  without it. `[repo tests/AGENTS.md | 3.17.1 | 2026-12-19]`
+  without it. `[repo .opencode/skills/compositor-tests/SKILL.md | 3.17.1 | 2026-12-19]`
 - Pin `__EGL_VENDOR_LIBRARY_FILENAMES` to the mesa EGL vendor
   (`/usr/share/glvnd/egl_vendor.d/50_mesa.json`), or Xwayland crashes
   through libEGL_nvidia inside swrast and takes gamescope down on

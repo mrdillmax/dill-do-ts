@@ -3,7 +3,7 @@
 # tree, run the client as an external Wayland client in a private headless
 # gamescope session, capture the composited frame to a PNG and print its
 # path (task 168). The agent reads the PNG before reporting UI changes
-# (root AGENTS.md, Testing).
+# (`ui-visual-check` skill).
 #
 # The live session stays out of reach: every process runs under env -i with
 # a private XDG_RUNTIME_DIR and HOME, and gamescope's socket name comes from

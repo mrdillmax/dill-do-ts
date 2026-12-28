@@ -567,7 +567,7 @@ rm -f "$stub/menu-idle-specs" "$stub/menu-idle-notify"
 ) >/dev/null
 # The idle row moved to the Menu page (task 198): Menu lists it (marker absent
 # = enabled -> "Disable idle"), Features does not. The absence check matches
-# after the pipe, never with a ^ anchor (tests/AGENTS.md Gotchas, task 181).
+# after the pipe, never with a ^ anchor (docs/agents/shell-gotchas.md, task 181).
 if grep -qF 'Disable idle' "$stub/menu-idle-specs" &&
     ! grep -Eq '\|(Enable|Disable) idle' "$stub/features-specs" &&
     grep -q 'Idle' "$stub/config-specs" &&
@@ -778,7 +778,7 @@ rm -f "$stub/menu-hyprmod-specs" "$stub/menu-hyprmod-absent" "$stub/menu-hyprmod
 ) >/dev/null
 # The absence run uses a PATH without the system dirs: this host carries a
 # real /usr/bin/hyprmod, so any PATH with /usr/bin would find it and make the
-# absence check pass vacuously (tests/AGENTS.md Gotchas, "Command missing").
+# absence check pass vacuously (docs/agents/shell-gotchas.md, "Command missing").
 mkdir -p "$work/emptybin"
 (
     # shellcheck disable=SC2030 # the stub-less PATH is scoped to this subshell
@@ -858,7 +858,7 @@ fi
 # The keybinds page is read-only (task 213): the Edit and Delete rows are
 # gone — bind editing lives in HyprMod — and the edit_bind_page helper went
 # with them. Absence checks match after the pipe, never with a ^ anchor
-# (tests/AGENTS.md Gotchas, task 181).
+# (docs/agents/shell-gotchas.md, task 181).
 rm -f "$stub/cc-rows"
 (
     # shellcheck disable=SC2329

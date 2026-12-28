@@ -2,7 +2,7 @@
 # Headless Hyprland smoke test: starts the real Hyprland against the repo's
 # config on a render node, asserts it comes up, answers hyprctl, and evaluates
 # the config's Lua without errors, then tears it down. Skips when no usable
-# render node exists (the sandbox without the ai-box device grant).
+# render node exists.
 #
 # The live session stays out of reach: Hyprland runs under its own
 # XDG_RUNTIME_DIR and a private config tree, and env -i keeps the host
