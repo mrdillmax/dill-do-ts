@@ -34,7 +34,7 @@ system_component_wanted() {
 
 system_rel_component() {
     case "$1" in
-        unbound/*|pihole/*|networkmanager/*|wait-iface/*|resolv.conf) printf 'dns' ;;
+        unbound/*|pihole/*|networkmanager/*|resolv.conf) printf 'dns' ;;
         zram/*)                                           printf 'zram' ;;
         cpupower/*)                                       printf 'cpupower' ;;
         systemd/*|services/*)                    printf 'services' ;;
@@ -61,7 +61,6 @@ system_file_map() {
                 ;;
             unbound/pi-hole.conf)            printf '%s\t%s\t%s\n' "$src" "$(dns_unbound_conf_path)" "0644" ;;
             pihole/dotfiles-dnsmasq.conf)    printf '%s\t%s\t%s\n' "$src" "/etc/dnsmasq.d/dotfiles.conf" "0644" ;;
-            wait-iface/wait-iface.sh)        printf '%s\t%s\t%s\n' "$src" "/usr/local/bin/wait-iface.sh" "0755" ;;
             zram/99-dotfiles.conf)           printf '%s\t%s\t%s\n' "$src" "/etc/systemd/zram-generator.conf.d/99-dotfiles.conf" "0644" ;;
             cpupower/cpupower)               printf '%s\t%s\t%s\n' "$src" "/etc/default/cpupower" "0644" ;;
             ram-cache/*)                     printf '%s\t%s\t%s\n' "$src" "/etc/sysctl.d/${rel#ram-cache/}" "0644" ;;

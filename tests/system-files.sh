@@ -253,5 +253,23 @@ else
     fail "hdd component filter check"
 fi
 
+# --- DNS service ordering runs through systemd, not a wait-iface script ----
+if grep -q 'wait-iface' <<<"$dns_map" ||
+    { grep -v '^[[:space:]]*#' "$ROOT/lib/system.sh" | grep -q 'wait-iface'; } ||
+    [[ -e $ROOT/system/wait-iface/wait-iface.sh ||
+        -e $ROOT/system/systemd/pihole-FTL.service.d/wait-iface.conf ]]; then
+    fail "custom wait-iface script, mapping or drop-in is still present"
+else
+    pass "DNS uses systemd ordering, not a wait-iface script"
+fi
+wait_net="$ROOT/system/systemd/pihole-FTL.service.d/wait-net.conf"
+if grep -q '^Wants=network-online\.target$' "$wait_net" &&
+    grep -q '^After=.*network-online\.target' "$wait_net" &&
+    grep -q '^After=.*unbound\.service' "$wait_net"; then
+    pass "pihole-FTL waits for network-online and unbound via systemd"
+else
+    fail "pihole-FTL systemd ordering is incomplete"
+fi
+
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"
 ((FAIL == 0))
