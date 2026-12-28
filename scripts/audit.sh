@@ -131,6 +131,7 @@ section "Monitor portability"
 monitor_hits="$(grep -rnE 'HDMI-A-[0-9]|DP-[0-9]|eDP-[0-9]|HEADLESS-[0-9]' \
     "$DILL_DO_TS_DIR" \
     --exclude-dir=.git \
+    --exclude=.git \
     --exclude-dir=.superpowers \
     --exclude-dir=personal \
     --exclude-dir=.tasks \
@@ -160,9 +161,12 @@ section "Hardcoded paths"
 # redirect into a user home directory stays flagged. The hook skips itself in
 # its own scan; skip
 # it here too — its comments document the regex with example paths.
+# In a git worktree .git is a file holding gitdir: /home/<user>/..., not a
+# directory, so exclude the name itself as well as the directory.
 home_hits="$(grep -rnP '(?<![A-Za-z0-9._/*{}-])(?<![a-z]>)/home/[A-Za-z0-9._-]+/' \
     "$DILL_DO_TS_DIR" \
     --exclude-dir=.git \
+    --exclude=.git \
     --exclude-dir=.superpowers \
     --exclude-dir=personal \
     --exclude-dir=.tasks \
