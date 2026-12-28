@@ -79,7 +79,6 @@ printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/notify"\n' "$work" >"$work/bin/dun
 # warm cache; the background refresh path is covered in tests/control-center.sh.
 # shellcheck disable=SC2016 # the stub expands $* and $1 at its own runtime
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/update-check.calls"\n[ "$1" = --cached ] && echo "up to date"\n' "$work" >"$work/bin/dotfiles-update-check.sh"
-printf '#!/bin/sh\nprintf "called\\n" >>"%s/powermenu.calls"\n' "$work" >"$work/bin/powermenu.sh"
 chmod +x "$work/bin/"*
 PATH="$work/bin:$PATH"
 export PATH
@@ -163,16 +162,6 @@ if grep -q -- '-theme ' <<<"$log"; then
     pass "menus pass the control-center theme to rofi"
 else
     fail "rofi got no -theme despite a readable rasi"
-fi
-
-# power_page execs powermenu.sh.
-(
-    power_page
-) >"$work/page.out" 2>&1
-if [[ -e $work/powermenu.calls ]]; then
-    pass "power_page execs powermenu.sh"
-else
-    fail "power_page did not exec powermenu.sh"
 fi
 
 # pick_icon parses the real rofi index output and maps it to the row labels.

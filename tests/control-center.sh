@@ -40,10 +40,10 @@ if [[ $pages == *"Configuration"$'\n'Configs$'\n'"Install"* ]]; then
 else
     fail "main menu has no Configs tab after Configuration"
 fi
-if [[ $pages == *"Update"$'\n'Power* ]] && ! grep -qx Disks <<<"$pages"; then
-    pass "Disks is not a top-level page and Power follows Update"
+if [[ $pages == *Update && $pages != *Power* ]] && ! grep -qx Disks <<<"$pages"; then
+    pass "Disks and Power are not top-level pages and Update is last"
 else
-    fail "main menu still lists Disks or misses Power after Update"
+    fail "main menu still lists Disks or Power"
 fi
 if ! declare -F apps_page >/dev/null || ! declare -F docker_page >/dev/null; then
     pass "apps_page and docker_page are removed"
@@ -1818,11 +1818,11 @@ fi
 
 # The page list carries every top-level page (Features since task 105,
 # Configs since task 182); Disks lives under Configuration.
-if [[ $(control_center_pages | wc -l) == 10 ]] &&
+if [[ $(control_center_pages | wc -l) == 9 ]] &&
     grep -qx Features <<<"$(control_center_pages)" &&
     grep -qx Configs <<<"$(control_center_pages)" &&
     ! grep -qx Disks <<<"$(control_center_pages)"; then
-    pass "the control center lists ten pages including Features and Configs, and Disks is inside Configuration"
+    pass "the control center lists nine pages including Features and Configs, and Disks is inside Configuration"
 else
     fail "page list: $(control_center_pages | tr '\n' ' ')"
 fi
@@ -2520,26 +2520,10 @@ else
     fail "main menu routing: $(cat "$stub/mm-route" 2>/dev/null)"
 fi
 
-# The main menu routes index 9 to power_page now that Disks moved under
-# Configuration.
-rm -f "$stub/mm-route-power" "$stub/mm-picks-power"
-(
-    # shellcheck disable=SC2329
-    rofi_index() {
-        [[ -e $stub/mm-picks-power ]] && return 1
-        : >"$stub/mm-picks-power"
-        printf '9\n'
-    }
-    # shellcheck disable=SC2329
-    power_page() { printf 'power\n' >"$stub/mm-route-power"; }
-    # shellcheck disable=SC2329
-    docs_page() { printf 'docs\n' >"$stub/mm-route-power"; }
-    main_menu
-) >/dev/null
-if [[ $(cat "$stub/mm-route-power" 2>/dev/null) == power ]]; then
-    pass "the main menu routes index 9 to the Power page"
+if ! declare -F power_page >/dev/null; then
+    pass "the Power page is removed from the control center"
 else
-    fail "main menu power routing: $(cat "$stub/mm-route-power" 2>/dev/null)"
+    fail "power_page is still defined"
 fi
 
 # --- Workspaces layout editor (task 113) --------------------------------------

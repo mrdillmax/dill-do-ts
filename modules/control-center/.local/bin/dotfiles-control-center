@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Rofi control center for daily settings.
 #
-# Ten top-level pages: docs, menu, features, style, configuration, configs,
-# install, uninstall, updates and power. Installation and updates run through
-# small helpers or a terminal, so this menu never edits the system silently.
+# Nine top-level pages: docs, menu, features, style, configuration, configs,
+# install, uninstall and updates. Installation and updates run through small
+# helpers or a terminal, so this menu never edits the system silently.
 set -uo pipefail
 
 REAL_HOME="${HOME:?HOME is not set}"
@@ -3253,16 +3253,6 @@ update_page() {
     done
 }
 
-# ---------------------------------------------------------------- power -----
-
-power_page() {
-    if have powermenu.sh; then
-        exec powermenu.sh
-    else
-        notify "powermenu.sh is not installed (rofi module)"
-    fi
-}
-
 # ------------------------------------------------------------------ disks ---
 
 # The root helper installed by the system stage; sudo allows only it
@@ -3521,7 +3511,7 @@ hdd_disk_record_menu() {
 
 # Main menu order. Icons line up with this list by index.
 control_center_pages() {
-    printf '%s\n' Docs Menu Features Style Configuration Configs Install Uninstall Update Power
+    printf '%s\n' Docs Menu Features Style Configuration Configs Install Uninstall Update
 }
 
 main_menu() {
@@ -3529,7 +3519,7 @@ main_menu() {
     # Icon codepoints: older entries are raw PUA bytes, newer ones
     # $'\ufXXXX' escapes. Text round-trips mangle the raw bytes: change
     # them through python3 and add new icons in escape form.
-    local -a icons=($'' $'' $'\uf1de' $'' $'' $'\uf0ad' $'' $'' $'' $'')
+    local -a icons=($'' $'' $'\uf1de' $'' $'' $'\uf0ad' $'' $'' $'')
     local -a names=() rows=()
 
     mapfile -t names < <(control_center_pages)
@@ -3550,7 +3540,6 @@ main_menu() {
             6) install_page ;;
             7) uninstall_page ;;
             8) update_page ;;
-            9) power_page ;;
             *) return 0 ;;
         esac
     done
@@ -3563,7 +3552,7 @@ case "${1:-}" in
 Usage: dotfiles-control-center [--wifi|--bluetooth]
 
 Opens the rofi control center: docs, menu, feature toggles, style,
-configuration, configs, install, uninstall, updates and power.
+configuration, configs, install, uninstall and updates.
 --wifi and --bluetooth open those pages directly, which is what the Waybar
 status modules do.
 
