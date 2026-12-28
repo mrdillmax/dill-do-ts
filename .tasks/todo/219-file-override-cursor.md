@@ -4,7 +4,7 @@ The install-time cursor picker stores an interactive choice as an override; defa
 
 Blocked by: 216 (helper).
 
-- [ ] lib/cursor.sh picker: an interactive selection writes override_edit cursor.conf; the non-interactive default path writes nothing.
+- [ ] lib/cursor.sh picker: an interactive selection writes override_write cursor.conf; the non-interactive default path writes nothing.
 - [ ] Cursor settings read path consumes override_source cursor.conf.
 - [ ] Migration: seed the override from uncommitted hosts/<host>/cursor.conf changes; confirm before restoring any repo file.
 - [ ] Shadow warning via the helper's shadow-check for XCURSOR_THEME/HYPRCURSOR_THEME env lines in hyprland-gui.lua; never edit the foreign file.

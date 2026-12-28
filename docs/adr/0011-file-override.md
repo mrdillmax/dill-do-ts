@@ -8,7 +8,10 @@ overlay covers Hyprland options key by key only. Decided: a **File override**
 layer — a flat `overrides/` directory under the state directory
 (${XDG_STATE_HOME:-~/.local/state}/dotfiles) replaces whole hosts/<host>/
 files; every consumer resolves through one helper (`override_source`,
-`override_edit`, `override_publish`) at read time; writers seed then write;
+`override_write`, `override_seed`, `override_publish`) at read time; writers
+seed then write (the original `override_edit NAME` path-returning helper was
+replaced during task 216 by `override_write` reading stdin so each write is
+atomic);
 publish is atomic and never writes through a stow symlink.
 
 ## Considered Options

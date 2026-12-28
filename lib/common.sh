@@ -148,18 +148,32 @@ file_digest() {
     sha256sum -- "$1" | cut -d' ' -f1
 }
 
-# The latest row for a path owns its original pointer. Old rows without a
-# fifth column report "-", so a pre-v2 install stays readable.
-managed_original_for() {
-    local want="$1" kind path source digest original found=""
+# Latest recorded field for a path: digest (4) or original (5). Old rows
+# without a fifth column report "-", so a pre-v2 install stays readable.
+_managed_field_for() {
+    local want="$1" field="$2" kind path source digest original found=""
     [[ -r $STATE_FILE ]] || return 0
     while IFS=$'\t' read -r kind path source digest original; do
         [[ -n ${path:-} ]] || continue
         [[ $path == "$want" ]] || continue
-        found="${original:--}"
+        if [[ $field == digest ]]; then
+            found="${digest:--}"
+        else
+            found="${original:--}"
+        fi
     done <"$STATE_FILE"
     [[ -n $found ]] || return 0
     printf '%s' "$found"
+}
+
+# The latest row for a path owns its original pointer.
+managed_original_for() {
+    _managed_field_for "$1" original
+}
+
+# Digest recorded by the latest managed row for a path (empty when none).
+managed_digest_for() {
+    _managed_field_for "$1" digest
 }
 
 record_managed() {

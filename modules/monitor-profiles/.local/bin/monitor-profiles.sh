@@ -20,6 +20,19 @@ STATE_DIR="${XDG_STATE_HOME:-$REAL_HOME/.local/state}/dotfiles/monitor-profiles"
 LIVE_CONFIG="$CONFIG_HOME/hypr/monitor-profiles.conf"
 DEBOUNCE="${MONITOR_PROFILES_DEBOUNCE:-0.5}"
 
+# Resolve the repository through the installed symlink (like
+# dotfiles-monitor-layout.sh): the override helper lives in the repo libs.
+SELF="$(readlink -f -- "${BASH_SOURCE[0]}")"
+ROOT="$(cd -- "$(dirname -- "$SELF")/../../../.." 2>/dev/null && pwd || true)"
+if [[ -z $ROOT || ! -r $ROOT/lib/override.sh ]]; then
+    printf 'monitor-profiles: no dotfiles repository (lib/override.sh) next to %s\n' "$SELF" >&2
+    exit 1
+fi
+export DOTFILES_DIR="$ROOT"
+# shellcheck source=/dev/null
+source "$ROOT/lib/override.sh"
+HOST_NAME="${HOST_NAME:-$(override_host)}"
+
 DOCK_LAYOUT="right"
 DRY_RUN=0
 COMMAND=""
@@ -102,7 +115,7 @@ load_layout() {
 }
 
 write_layout() {
-    local layout="$1" tmp
+    local layout="$1"
 
     case "$layout" in
         right|left|mirror|ask) ;;
@@ -110,18 +123,18 @@ write_layout() {
     esac
 
     if ((DRY_RUN)); then
-        info "[dry-run] would write DOCK_LAYOUT=$layout to $LIVE_CONFIG"
+        info "[dry-run] would write DOCK_LAYOUT=$layout to an override and publish $LIVE_CONFIG"
         return 0
     fi
 
-    mkdir -p -- "$(dirname "$LIVE_CONFIG")"
-    tmp="$(mktemp)"
     {
         printf '# Layout for an external/dock monitor: right|left|mirror|ask.\n'
-        printf '# Source of truth: hosts/<host>/monitor-profiles.conf in the repo.\n'
+        printf '# Source of truth: the override of hosts/<host>/monitor-profiles.conf.\n'
         printf 'DOCK_LAYOUT=%s\n' "$layout"
-    } >"$tmp"
-    mv -f -- "$tmp" "$LIVE_CONFIG"
+    } | override_write monitor-profiles.conf >/dev/null \
+        || die "could not store the DOCK_LAYOUT override"
+    override_publish monitor-profiles.conf "$LIVE_CONFIG" \
+        || die "could not publish $LIVE_CONFIG"
     ok "stored DOCK_LAYOUT=$layout"
 }
 

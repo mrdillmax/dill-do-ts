@@ -4,7 +4,7 @@ The workspaces editor and the monitor-layout watchdog write overrides; rollback 
 
 Blocked by: 216 (helper).
 
-- [ ] control-center ws_write_preset writes override_edit monitors.conf.sh and republishes through the render path.
+- [ ] control-center ws_write_preset writes override_write monitors.conf.sh and republishes through the render path.
 - [ ] lib/monitors.sh render consumes override_source monitors.conf.sh (repo_host_conf callers).
 - [ ] dotfiles-monitor-layout.sh: a trial change seeds an override; restore_previous deletes the override when none existed before the trial (instead of copying the base back), otherwise restores the previous override state.
 - [ ] Migration: seed the override from uncommitted hosts/<host>/monitors.conf.sh changes; confirm before restoring any repo file.

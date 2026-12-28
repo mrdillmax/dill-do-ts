@@ -13,7 +13,7 @@ in [docs/adr/](adr/) that the section using it links to.
 ## Install flow
 
 On a fresh machine, `bootstrap.sh` installs the installer prerequisites and
-then opens the same menu. `install.sh` sources the 19 `lib/` function files,
+then opens the same menu. `install.sh` sources the 20 `lib/` function files,
 parses its flags, and runs `main()`:
 
 1. Parse flags (`--dry-run`, `-h|--help`). Without a terminal only the
@@ -37,7 +37,8 @@ The installer sources these `lib/` files:
 | `lib/tui.sh` | TUI abstraction: gum, then whiptail, then dialog, then plain bash |
 | `lib/monitors.sh` | Monitor detection and layout rendering; host and GPU detection |
 | `lib/modules.sh` | Module selection; every module the host supports installs |
-| `lib/dock.sh` | Copies the saved dock layout from `hosts/<host>/monitor-profiles.conf` |
+| `lib/override.sh` | File override layer: resolver, atomic writes and publish, migration, shadow check |
+| `lib/dock.sh` | Publishes the winning dock layout (override or `hosts/<host>/monitor-profiles.conf` base) |
 | `lib/packages.sh` | Catalog selection, per-application picker and installation |
 | `lib/system.sh` | Installation of the `/etc` files |
 | `lib/services.sh` | User services for the selected modules |

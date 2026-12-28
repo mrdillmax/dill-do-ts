@@ -4,8 +4,8 @@ mouse-tune and the focus-follow-mouse persist write overrides instead of hosts/<
 
 Blocked by: 216 (helper).
 
-- [ ] mouse-tune.sh target_file()/save_state redirect to override_edit input.lua; after a save, override_publish to the live ~/.config/hypr/input.lua.
-- [ ] control-center focus_mouse_persist writes override_edit instead of $ROOT/hosts/$host/input.lua, then publishes live.
+- [ ] mouse-tune.sh target_file()/save_state redirect to override_write input.lua; after a save, override_publish to the live ~/.config/hypr/input.lua.
+- [ ] control-center focus_mouse_persist writes override_write instead of $ROOT/hosts/$host/input.lua, then publishes live.
 - [ ] lib/install.sh hosts input.lua copy consumes override_source input.lua.
 - [ ] Migration: seed the override from uncommitted hosts/<host>/input.lua changes (diff against HEAD); confirm before restoring any repo file.
 - [ ] Shadow warning via the helper's shadow-check: global input:* keys in hyprland-gui.lua → warn that the change will be masked (per-device hl.device overrides are never written by HyprMod — verified); never edit the foreign file.

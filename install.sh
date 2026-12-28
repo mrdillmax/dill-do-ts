@@ -53,6 +53,8 @@ source "$DOTFILES_DIR/lib/tui.sh"
 source "$DOTFILES_DIR/lib/monitors.sh"
 # shellcheck source=lib/modules.sh
 source "$DOTFILES_DIR/lib/modules.sh"
+# shellcheck source=lib/override.sh
+source "$DOTFILES_DIR/lib/override.sh"
 # shellcheck source=lib/dock.sh
 source "$DOTFILES_DIR/lib/dock.sh"
 # shellcheck source=lib/packages.sh
@@ -196,6 +198,7 @@ main() {
         die "unknown GPU profile: $GPU_PROFILE"
     fi
 
+    override_report
     load_cursor_conf
 
     if [[ -t 0 ]]; then

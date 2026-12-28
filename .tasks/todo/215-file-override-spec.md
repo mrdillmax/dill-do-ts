@@ -53,8 +53,9 @@ rules (never overwrite an override; confirm before restoring a repo file).
   overrides.
 - Helper API (one resolver for all consumers, read-time precedence):
   `override_source NAME` (override if present, else hosts base),
-  `override_edit NAME` (seeds the override from the base on first write,
-  stores the base hash, returns the path), `override_publish NAME` (atomic
+  `override_write NAME` (reads new content from stdin, seeds the base hash on
+  first write, replaces atomically; task 216 replaced the earlier
+  `override_edit NAME` path-returning helper), `override_publish NAME` (atomic
   temp+mv replacement of the live target; never writes through a stow
   symlink). The helper also carries the shared migration rules (never
   overwrite an existing override; confirm before restoring any repo file) and
@@ -62,7 +63,7 @@ rules (never overwrite an override; confirm before restoring a repo file).
 - Consumers rewired to override_source: the installer's hosts consumption
   (input.lua copy, monitors render, dock copy, cursor read), the workspaces
   editor path, the watchdog.
-- Writers redirected to override_edit: mouse-tune save_state, control-center
+- Writers redirected to override_write: mouse-tune save_state, control-center
   focus_mouse_persist, ws_write_preset, monitor-layout preset apply +
   restore_previous, monitor-profiles set-layout, cursor picker (interactive
   choice only).
