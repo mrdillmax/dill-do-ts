@@ -77,7 +77,12 @@ detect_gpu_profile() {
 # Prints: NAME<TAB>MODE<TAB>POSITION<TAB>SCALE<TAB>WIDTH
 detect_monitors() {
     if command -v hyprctl >/dev/null 2>&1 && [[ -n ${WAYLAND_DISPLAY:-} ]]; then
-        hyprctl monitors -j 2>/dev/null | jq -r '.[] | [.name, ((.width|tostring) + "x" + (.height|tostring) + "@" + ((.refreshRate|floor)|tostring)), ((.x|tostring) + "x" + (.y|tostring)), (.scale|tostring), (.width|tostring)] | @tsv' && return 0
+        # Inside a session hyprctl is authoritative: a jq failure or a
+        # SIGPIPE from jq exiting early must not fall back to /sys/class/drm
+        # (pipefail would make that SIGPIPE fail the whole pipeline).
+        hyprctl monitors -j 2>/dev/null |
+            jq -r '.[] | [.name, ((.width|tostring) + "x" + (.height|tostring) + "@" + ((.refreshRate|floor)|tostring)), ((.x|tostring) + "x" + (.y|tostring)), (.scale|tostring), (.width|tostring)] | @tsv' || true
+        return 0
     fi
 
     local status name

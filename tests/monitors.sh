@@ -24,6 +24,21 @@ source "$ROOT/lib/common.sh"
 # shellcheck source=/dev/null
 source "$ROOT/lib/monitors.sh"
 
+# Under pipefail, jq exiting before hyprctl finishes writing its JSON sends
+# SIGPIPE to hyprctl. The hyprctl branch must still be authoritative and must
+# not fall back to /sys/class/drm (which would list host connectors).
+mkdir -p "$work/detect-bin"
+printf '#!/bin/sh\nsleep 0.2\nprintf "[]\\n"\n' >"$work/detect-bin/hyprctl"
+printf '#!/bin/sh\nprintf "SYNTH-1\\t1920x1080@60\\t0x0\\t1\\t1920\\n"\n' \
+    >"$work/detect-bin/jq"
+chmod +x "$work/detect-bin/hyprctl" "$work/detect-bin/jq"
+detect_out="$(PATH="$work/detect-bin:$PATH" WAYLAND_DISPLAY=wayland-1 detect_monitors)"
+if grep -qx $'SYNTH-1\t1920x1080@60\t0x0\t1\t1920' <<<"$detect_out"; then
+    pass "hyprctl detection keeps jq rows when the producer gets SIGPIPE"
+else
+    fail "hyprctl detection fell back after SIGPIPE: $detect_out"
+fi
+
 # shellcheck disable=SC2329 # called indirectly by render_monitors
 detect_monitors() {
     printf 'HDMI-A-1\t1920x1080@60\t0x0\t1\t1920\n'
