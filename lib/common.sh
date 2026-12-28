@@ -94,7 +94,7 @@ real_home() {
 # place. One link is enough: everything below the new directory is real.
 detach_symlinked_parents() {
     local target="$1"
-    local rel rest path="$REAL_HOME" part resolved repo_root
+    local rel rest path="$REAL_HOME" part resolved repo_root home_uid runtime_dir
     local -a parts=()
 
     [[ $target == "$REAL_HOME"/* ]] || return 0
@@ -104,17 +104,19 @@ detach_symlinked_parents() {
     IFS=/ read -r -a parts <<<"$rest"
 
     repo_root="$(cd -P -- "$DOTFILES_DIR" 2>/dev/null && pwd -P)" || repo_root=""
+    home_uid="$(stat -c %u -- "$REAL_HOME" 2>/dev/null || true)"
 
     for part in "${parts[@]}"; do
         [[ -n $part ]] || continue
         path="$path/$part"
         [[ -L $path ]] || continue
 
+        resolved="$(readlink -f -- "$path" 2>/dev/null || true)"
+
         # Shared XDG locations are owned by the user and other applications;
         # follow them instead of replacing the link with an empty directory.
         case "$path" in
             "$REAL_HOME/.config"|"$REAL_HOME/.local"|"$REAL_HOME/.local/share"|"$REAL_HOME/.local/bin")
-                resolved="$(readlink -f -- "$path" 2>/dev/null || true)"
                 if [[ -n $repo_root ]] &&
                     [[ $resolved == "$repo_root" || $resolved == "$repo_root"/* ]]; then
                     die "symlinked $path resolves into the repository ($resolved); refusing to write through it"
@@ -122,6 +124,16 @@ detach_symlinked_parents() {
                 continue
                 ;;
         esac
+
+        # profile-sync-daemon swaps a running browser profile for a symlink
+        # into its runtime tmpfs; following it updates the live profile, while
+        # detaching it leaves psd with a plain directory and corrupts the sync.
+        runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$home_uid}"
+        if [[ -n $resolved ]] &&
+            { [[ -n $home_uid && $resolved == "/run/user/$home_uid/psd/"* ]] ||
+                [[ $resolved == "$runtime_dir/psd/"* ]]; }; then
+            continue
+        fi
 
         warn "replacing symlinked directory: $path"
         snapshot_record_detached_link "$path"

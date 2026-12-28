@@ -196,5 +196,32 @@ abort_check .local share/keep.conf
 abort_check .local/share keep.conf
 abort_check .local/bin keep.conf
 
+# --- psd's profile symlink is followed, not detached -------------------------
+psd_home="$work/psd-home"
+psd_runtime="$work/psd-runtime"
+rm -rf "$psd_home" "$psd_runtime"
+mkdir -p "$psd_home/.config/mozilla/firefox" "$psd_runtime/psd/dill-firefox-profile"
+ln -s "$psd_runtime/psd/dill-firefox-profile" \
+    "$psd_home/.config/mozilla/firefox/profile"
+printf 'live\n' >"$psd_runtime/psd/dill-firefox-profile/user.js"
+out="$( ( export DOTFILES_DIR="$work/repo" REAL_HOME="$psd_home" HOME="$psd_home" \
+    XDG_RUNTIME_DIR="$psd_runtime" \
+    BACKUP_DIR="$work/psd-backup" STATE_DIR="$work/psd-state" \
+    STATE_FILE="$work/psd-state/managed.tsv" DRY_RUN=0 ASSUME_YES=1 VERBOSE=0
+    # shellcheck source=/dev/null
+    source "$ROOT/lib/common.sh"
+    detach_symlinked_parents \
+        "$psd_home/.config/mozilla/firefox/profile/chrome/userContent.css" ) 2>&1 )"
+rc=$?
+if ((rc == 0)) &&
+    [[ -L $psd_home/.config/mozilla/firefox/profile ]] &&
+    [[ "$(readlink "$psd_home/.config/mozilla/firefox/profile")" == \
+        "$psd_runtime/psd/dill-firefox-profile" ]] &&
+    [[ "$(cat "$psd_runtime/psd/dill-firefox-profile/user.js")" == live ]]; then
+    pass "a psd profile symlink is followed, not detached"
+else
+    fail "psd profile symlink: rc=$rc link=$(ls -ld "$psd_home/.config/mozilla/firefox/profile" 2>&1) out=$out"
+fi
+
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"
 ((FAIL == 0))
