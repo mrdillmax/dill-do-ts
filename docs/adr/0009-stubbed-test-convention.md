@@ -12,7 +12,7 @@ installed plugin, probed live with a guard skip.
 
 - `tests/AGENTS.md`, "Conventions": the throwaway tree, stub logging, the
   real-format rule, the prove-the-stub-fired rule, the live-probe exception.
-- `tests/hypr-float.sh`: the hyprctl stub answering `getoption` in the real
+- `tests/gamemode.sh`: the hyprctl stub answering `getoption` in the real
   two-line format.
 - git: `e13769e` "docs: reorganize agent guidance into per-area AGENTS.md
   files".

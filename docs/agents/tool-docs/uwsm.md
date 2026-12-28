@@ -30,7 +30,7 @@ Sources, by trust order when they disagree:
   2026-12-17 (oldid 891753, edited 2026-12-05).
 - **repo**: `modules/uwsm/`, `modules/fish/`, `modules/autostart/`,
   `modules/rofi/.local/bin/powermenu.sh`,
-  `modules/control-center/`, `modules/hypr-float/`, `lib/install.sh`,
+  `modules/control-center/`, `lib/install.sh`,
   `lib/restore.sh`, `docs/arch-install.md` (what this repo actually
   configures).
 - **140**: verified facts from task 140 notes
@@ -266,10 +266,6 @@ All templated on the compositor ID (`%I`). `[man uwsm(1); source
   plain waybar. `lib/install.sh` `refresh_waybar` restarts waybar via
   `(setsid uwsm app -- waybar -c "$conf" -s "$style" &)`.
   `[repo]`
-- Exception: `modules/hypr-float/.local/bin/hypr-float.sh` launches
-  the float bar directly, not through `uwsm app`, because the pidfile
-  must hold the bar's own pid for `off` to kill it (uwsm app returns
-  through the scope). `[repo hypr-float.sh comment]`
 - `tests/greeter.sh` and `tests/waybar-monitor.sh` stub `uwsm` on
   `PATH` and assert autostart entries reach it as `uwsm app -- ...`.
   `[repo]`
@@ -407,5 +403,5 @@ All templated on the compositor ID (`%I`). `[man uwsm(1); source
   mechanism or a direct kill; use `uwsm stop` (repo powermenu logout
   does). `[man; archwiki; repo]`
 - **`uwsm app` returns through the scope**: anything that needs the
-  launched app's own PID (pidfile management) must launch it
-  directly, as `hypr-float.sh` does. `[repo hypr-float.sh comment]`
+  launched app's own PID (pidfile management) must launch it directly.
+  `[man]`

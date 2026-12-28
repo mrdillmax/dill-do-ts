@@ -53,7 +53,6 @@ power-profiles-daemon	System	pkg	yes	laptop	any	Power profile switching for lapt
 preload	System	pkg	no	any	any	Makes applications run faster by prefetching binaries and shared objects	yes
 profile-sync-daemon	System	pkg	no	any	any	Sync browser profiles to tmpfs	no
 pv	System	pkg	no	any	any	A terminal-based tool for monitoring the progress of data through a pipeline	no
-python-gobject	System	pkg	no	any	any	Python bindings for GObject based libraries	no
 reflector	System	pkg	yes	any	any	A Python 3 module and script to retrieve and filter the latest Pacman mirror list.	no
 ripgrep	System	pkg	yes	any	any	A search tool that combines the usability of ag with the raw speed of grep	no
 rsync	System	pkg	no	any	any	A fast and versatile file copying tool for remote and local files	no
@@ -125,7 +124,6 @@ breeze-gtk	Hyprland	pkg	yes	any	any	Breeze widget theme for GTK 2 and 3	no
 cliphist	Hyprland	pkg	yes	any	any	wayland clipboard manager	no
 grim	Hyprland	pkg	yes	any	any	Screenshot utility for Wayland	no
 grimblast-git	Hyprland	pkg	yes	any	any	A helper for screenshots within Hyprland.	yes
-gtk-layer-shell	Hyprland	pkg	no	any	any	Library to create Wayland desktop components using the Layer Shell protocol	no
 hypridle	Hyprland	pkg	yes	any	any	Idle daemon for Hyprland	no
 hyprland	Hyprland	pkg	yes	any	any	a highly customizable dynamic tiling Wayland compositor	no
 hyprland-per-window-layout	Hyprland	pkg	yes	any	any	Per window keyboard layout (language) for Hyprland wayland compositor	yes

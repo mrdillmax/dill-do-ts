@@ -59,7 +59,7 @@ license files leave the install map.
 ## Write tests
 
 Run the suite with `./tests/run.sh` (or `make test`), a subset with patterns
-(`./tests/run.sh hypr-float`), or one file standalone (`bash tests/NAME.sh`).
+(`./tests/run.sh nightlight`), or one file standalone (`bash tests/NAME.sh`).
 `tests/run.sh` pins `HOME` and the XDG directories into a throwaway tree for
 the whole run, so a test that forgets its own pin writes there, not into the
 live home. A standalone run has no such safety net.

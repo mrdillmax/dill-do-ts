@@ -35,7 +35,6 @@ CONFIGS=(
     modules/hyprsnow/.config/hypr/snow.lua
     modules/waybar/.config/waybar/config.jsonc
     modules/waybar/.config/waybar/style.css
-    modules/hypr-float/.config/waybar/float.jsonc
     modules/rofi/.config/rofi/config.rasi
     modules/rofi/.config/rofi/launcher.rasi
     modules/rofi/.config/rofi/powermenu.rasi

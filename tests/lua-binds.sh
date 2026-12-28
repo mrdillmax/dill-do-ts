@@ -99,7 +99,6 @@ reject() {
 check "emoji.lua" "$ROOT/modules/emoji/.config/hypr/emoji.lua" $'BIND\tSUPER + period'
 check "emoji.lua command" "$ROOT/modules/emoji/.config/hypr/emoji.lua" $'CMD\trofimoji --action type'
 check "recorder.lua" "$ROOT/modules/recorder/.config/hypr/recorder.lua" $'BIND\tSUPER + ALT + R'
-check "hypr-float.lua" "$ROOT/modules/hypr-float/.config/hypr/hypr-float.lua" $'RULE\thypr-float-all'
 check "osd.lua" "$ROOT/modules/osd/.config/hypr/osd.lua" $'BIND\tXF86AudioRaiseVolume'
 check "osd.lua mute" "$ROOT/modules/osd/.config/hypr/osd.lua" $'BIND\tXF86AudioMute'
 check "osd.lua brightness" "$ROOT/modules/osd/.config/hypr/osd.lua" $'BIND\tXF86MonBrightnessUp'

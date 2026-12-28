@@ -1,7 +1,7 @@
 # Shell test suite
 
 Run everything with `./tests/run.sh` (or `make test`); pass file patterns to
-run a subset: `./tests/run.sh hypr-float`. Each file runs standalone:
+run a subset: `./tests/run.sh nightlight`. Each file runs standalone:
 `bash tests/<name>.sh`.
 
 ## Conventions
@@ -9,7 +9,7 @@ run a subset: `./tests/run.sh hypr-float`. Each file runs standalone:
 - Every test builds a temporary `$HOME`/XDG tree (`mktemp -d`, cleaned by an
   EXIT trap) and stubs system tools: write stub executables into
   `$work/bin`, prepend it to `PATH`, log their invocations to a file, and
-  assert against the log. See `tests/hypr-float.sh` for the full pattern
+  assert against the log. See `tests/gamemode.sh` for the full pattern
   (`tests/audit-units.sh` runs `scripts/audit.sh` this way).
 - Live-probe exception: a mechanism that lives in installed plugins cannot be
   stubbed — `tests/qt-theme.sh` launches the real Qt stack offscreen with a
@@ -32,7 +32,7 @@ run a subset: `./tests/run.sh hypr-float`. Each file runs standalone:
   from existing stubs. Hyprland 0.57 `hyprctl getoption` answers two lines
   (`int: N` plus `set: ...`).
 - Scripts under test expose state via an overridable directory (e.g.
-  `STATE_DIR`, as used by nightlight and hypr-float); point it at a temp
+  `STATE_DIR`, as used by nightlight); point it at a temp
   dir instead of touching the live `$HOME`.
 - Point XDG dirs at the temp tree; copy a repo file into it when the test
   needs the real one, so write paths in the script under test cannot dirty
@@ -154,7 +154,7 @@ user's call. The repo ships each harness plus its skip path.
   `~/.local/bin` is on the default PATH and provides this repo's own
   module scripts, so an inherited `$PATH` can mask the dead reference
   and keep the test green. Use an explicit `PATH` (see `tests/firewall.sh`
-  and `tests/hypr-float.sh`).
+  and `tests/gamemode.sh`).
 - An associative-array subscript with spaces: a literal
   `${arr[Odd "Quote" Mouse]}` loses its quotes at expansion and looks
   up the wrong key (a false fail). Quote the subscript or pass the key

@@ -808,24 +808,16 @@ idle_page() {
 }
 
 # The Menu rows follow the live state, not just the state file: after
-# `hyprctl reload` the options/rule reset while gamemode.conf and
-# hypr-float.conf survive, so a file-only label would claim a mode the
-# live options do not carry. Each helper exposes `is-on` (exit 0 = state
-# file present AND the live check passes — the same condition its toggle
-# disables against), keeping the sentinel parsing in one place.
+# `hyprctl reload` the options/rule reset while gamemode.conf survives, so a
+# file-only label would claim a mode the live options do not carry. Each
+# helper exposes `is-on` (exit 0 = state file present AND the live check
+# passes — the same condition its toggle disables against), keeping the
+# sentinel parsing in one place.
 gamemode_label() {
     if gamemode.sh is-on; then
         printf 'Disable game mode'
     else
         printf 'Enable game mode'
-    fi
-}
-
-float_label() {
-    if hypr-float.sh is-on; then
-        printf 'Disable float mode'
-    else
-        printf 'Enable float mode'
     fi
 }
 
@@ -874,7 +866,6 @@ menu_page() {
         have dunstctl && specs+=($'\uf0f3|'"$(notifications_label)")
         have nightlight.sh && specs+=($'\uf185|'"$(nightlight_label)")
         have gamemode.sh && specs+=($'\uf11b|'"$(gamemode_label)")
-        have hypr-float.sh && specs+=($'\uf2d2|'"$(float_label)")
         have idle-tune.sh && specs+=($'\uf011|'"$(idle_label)")
         # HyprMod owns Hyprland option and bind editing through the user
         # overlay (task 213); the row hides when the app is not installed.
@@ -890,7 +881,6 @@ menu_page() {
             "Pause notifications"|"Resume notifications") notifications_toggle ;;
             "Enable night light"|"Disable night light") nightlight_toggle ;;
             "Enable game mode"|"Disable game mode") run_and_notify "Game mode toggled" gamemode.sh toggle ;;
-            "Enable float mode"|"Disable float mode") run_and_notify "Float mode toggled" hypr-float.sh toggle ;;
             "Enable idle"|"Disable idle") idle_toggle ;;
             "HyprMod") hyprmod_launch; exit 0 ;;
             "") return 0 ;;

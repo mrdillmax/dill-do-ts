@@ -23,7 +23,7 @@ Sources, by trust order when they disagree:
   powermenu.sh, clipboard-menu.sh, dunst-history.sh),
   `modules/control-center/` (control-center.rasi,
   dotfiles-control-center), callers (`hyprland.lua`, `autostart.sh`,
-  `binds-cheatsheet.sh`, `hypr-float-window.sh`, `record.sh`,
+  `binds-cheatsheet.sh`, `record.sh`,
   `dotfiles-monitor-layout.sh`), `modules/matugen/.config/matugen/templates/rofi.rasi`,
   `tests/control-center-rofi.sh`, `tests/binds.sh`.
 - **139**: headless checks run for task 139
@@ -343,7 +343,6 @@ Callers and their rofi invocations `[repo | 2026-12-17]`:
 | `autostart.sh` | `ask_line`/`choose_line`: rofi (theme `launcher.rasi`, `-theme-str` placeholder; `ask_line` adds `-l 0`) → gum → whiptail → dialog fallback chain; guarded by `command -v rofi` and `WAYLAND_DISPLAY`/`DISPLAY` |
 | `dotfiles-control-center` | `rofi_pick`: width computed from the longest row (`max*9+140`, clamped 440–760px; 640 with icons), `-dmenu -i -p "" -no-custom -no-fixed-num-lines`, `-theme-str` sets window width, disables `prompt`, sets `entry` placeholder and `listview` lines; `rofi_index` adds `-markup-rows -format i` (returns the row index); `rofi_loading_start` shows a background placeholder while a scan runs; theme `control-center.rasi` when readable |
 | `dotfiles-monitor-layout.sh` | best-effort keep-question via rofi with `control-center.rasi` when readable |
-| `hypr-float-window.sh` | right-click window menu (minimize/maximize/close) via `rofi -theme launcher.rasi -dmenu` |
 | `record.sh` | monitor picker `rofi -dmenu -i -p "Monitor" -no-fixed-num-lines -format i` |
 | `binds-cheatsheet.sh` | `--rofi` table menu, `--rofi-edit` (prints `<config>:<line>`), `--rofi-delete` (pick, confirm, delete); theme `launcher.rasi` |
 | `control-center.lua.in` | binds `dotfiles-control-center` — the control center itself is a rofi dmenu app |

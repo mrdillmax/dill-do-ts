@@ -15,8 +15,7 @@ through a user overlay (ADR 0010), so settings must not duplicate it.
 
 ## Considered Options
 
-- **GTK4/libadwaita settings and installer apps (Python, like
-  hypr-float-titlebar.py)**: rejected. The owner called the separate-app
+- **GTK4/libadwaita settings and installer apps (Python)**: rejected. The owner called the separate-app
   approach garbage, wants no more standalone apps, and plans a full
   Quickshell UI layer later, so new GTK code would be thrown away.
 - **Quickshell now**: deferred to task 102; settings and installer first

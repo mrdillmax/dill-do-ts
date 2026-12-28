@@ -16,7 +16,7 @@ Sources, by trust order when they disagree:
   branch man sources, so it tracks master, not the installed version.
   A wiki fact that matters must be re-checked against the installed man
   page or source.
-- **repo**: `modules/waybar/`, `modules/hypr-float/`,
+- **repo**: `modules/waybar/`,
   `modules/autostart/.local/bin/autostart.sh`, `lib/theme.sh`,
   `lib/install.sh`, `modules/matugen/.config/matugen/config.toml.in`
   (what this repo actually configures).
@@ -69,8 +69,7 @@ Stamp format: `[version | date | source]`, see `INDEX.md`.
   `hyprland/language`) track the compositor live over Hyprland's event
   socket (Hyprland IPC), not by polling; listening to window title
   changes (needed by title-matching `window-rewrite` rules) is exactly
-  what subscribes to those events. `[man waybar-hyprland-workspaces(5);
-  repo float.jsonc comment]`
+  what subscribes to those events. `[man waybar-hyprland-workspaces(5)]`
 - Repo signal numbers: `8` = `custom/dunst` (the `on-click` toggles dunst
   with `dunstctl set-paused toggle`, then `pkill -RTMIN+8 waybar`),
   `9` = `custom/update` (`waybar-update.sh --refresh`, run daily by
@@ -93,14 +92,6 @@ Stamp format: `[version | date | source]`, see `INDEX.md`.
   colors onto widgets (`@define-color`). `lib/secrets.sh` classifies
   `modules/waybar/.config/waybar/colors.css` as generated output.
   `[repo | 2026-12-17]`
-- Float taskbar (hypr-float module, task 083):
-  `modules/hypr-float/.config/waybar/float.jsonc`. `hypr-float.sh on`
-  starts a **second** waybar instance — `nohup waybar -c
-  ~/.config/waybar/float.jsonc -s ~/.config/waybar/style.css` (directly,
-  not through `uwsm app`, so the pidfile holds the bar's own pid for
-  `off` to kill); `off` stops it. The float bar shares the main
-  `style.css`, so matugen colors and the SIGUSR2 reload apply to both
-  bars. `[repo hypr-float.sh, float.jsonc]`
 - `include` key: string or array of extra config files; each holds one
   bar object; on duplicate options the first definition wins
   (including file first); nesting is allowed (avoid cycles); for
@@ -182,7 +173,7 @@ Other per-bar facts:
   `#privacy`, `#language`, `#mpris`, `#cpu`, `#memory`, `#temperature`,
   `#bluetooth`, `#power-profiles-daemon`, `#custom-network`,
   `#custom-battery`, `#custom-brightness`, `#custom-units`,
-  `#custom-update`, `#custom-start`; a group `group/x` styles as `#x`
+  `#custom-update`; a group `group/x` styles as `#x`
   (repo: `#time`, `#zvuk`, `#hardware`, `#link`). Classes append:
   `#custom-dunst.paused`, `#pulseaudio.output.muted`,
   `#custom-network.offline`. `[repo style.css; man per-module STYLE
@@ -228,9 +219,9 @@ Other per-bar facts:
   inserted and the text `{windows}` substitution stays empty (waybar
   only computes it when the taskbar is disabled) — checked against the
   0.16.0 source (`workspace.cpp`), where the separator applies to the
-  text substitution. Both configs keep `"format": "{name} {windows}"`
-  and the main bar sets `"format-window-separator": ""`.
-  `[man; repo config.jsonc/float.jsonc comments, 138]`
+  text substitution. The main config keeps `"format": "{name} {windows}"`
+  and sets `"format-window-separator": ""`.
+  `[man; repo config.jsonc comments, 138]`
 - Selection/visibility keys: `max-windows` (0 = unlimited; newest
   beyond the limit hidden), `show-special`, `special-visible-only`,
   `persistent-only`, `persistent-workspaces` (e.g. `{"*": 5}` or
@@ -258,13 +249,6 @@ Other per-bar facts:
   config parses `hyprctl dispatch` as Lua, so the classic
   `focuswindow address:...` syntax does nothing. `[repo config.jsonc
   comment]`
-- Repo float bar: taskbar `format: "{icon} {title}"` (also makes the
-  module follow title changes), `max-icons: 0` (no dedup, no cap),
-  `ignore-list` adds `"^$"` for empty-class windows (Xwayland drag
-  proxies; the list matches the whole class or title via regex_match),
-  `on-click-window: "hypr-float-window.sh {address} {button}"` —
-  addresses the clicked window by address, never by focus.
-  `[repo float.jsonc]`
 
 ### hyprland/window
 
@@ -362,8 +346,6 @@ Other per-bar facts:
     `systemctl --failed` system+user), `custom/update` (`interval:
     21600`, `signal: 9`, cached GitHub check via
     `dotfiles-update-check.sh`). `[repo]`
-  - Static text: `custom/start` (float bar) — `format` only,
-    `on-click: "rofi -show drun"`. `[repo float.jsonc]`
 
 ## Built-in modules used by the repo (verified keys)
 

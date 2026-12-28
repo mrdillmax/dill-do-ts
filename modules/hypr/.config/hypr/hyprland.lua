@@ -67,10 +67,6 @@ pcall(dofile, HOME .. "/.config/hypr/emoji.lua")
 -- Optional: lid.lua (lid module) adds the lid-switch binds; the module is
 -- laptop-only, so desktop hosts never load it.
 pcall(dofile, HOME .. "/.config/hypr/lid.lua")
--- Optional: hypr-float.lua registers its named window rule before
--- window-rules.lua loads, so the app-specific rules there still override
--- it per effect.
-pcall(dofile, HOME .. "/.config/hypr/hypr-float.lua")
 -- Optional: greeter.lua locks the session at startup when enabled.
 pcall(dofile, HOME .. "/.config/hypr/greeter.lua")
 

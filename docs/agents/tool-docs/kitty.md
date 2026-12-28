@@ -587,8 +587,7 @@ The repo invokes no kittens. `[repo grep 2026-12-17]`
   bind; `tests/binds-broken.sh:75` checks kitty is on PATH for bind
   validation; `tests/lua-binds.sh:122` checks a host input.lua
   terminal command; `tests/mouse-sensitivity.sh` manipulates the
-  `local terminal = "kitty"` line; `tests/hypr-float-titlebar.sh`
-  uses `class: kitty` fixtures. `[repo grep 2026-12-17]`
+  `local terminal = "kitty"` line. `[repo grep 2026-12-17]`
 
 ## Disagreements and gotchas
 

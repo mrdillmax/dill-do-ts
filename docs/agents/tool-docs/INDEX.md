@@ -141,9 +141,6 @@ signal: re-verify before trusting it.
 | awww commands (img/clear/query/toggle), img options (`--outputs`/`--resize`/`--crop-gravity`), daemon options, socket/cache files | `hypr-helpers.md` |
 | hyprpolkitagent conf defaults + `QT_QUICK_BACKEND=software` autostart, hyprland-per-window-layout (daemon, two-layout requirement), hyprshutdown flags (`--post-cmd`/`--no-fork`/`--vt`), hyprsysteminfo removal and its dotfiles-system-info replacement | `hypr-helpers.md` |
 | kbuildsycoca6 options, `XDG_MENU_PREFIX=arch-` requirement (Dolphin "Open with"), autostart + install-time refresh; kopia/KopiaUI Electron app + autostart entry | `hypr-helpers.md` |
-| PyGObject `gi.require_version` pinning (GTK3/4 dual-toolkit failure), GLib io_add_watch/timeout_add/idle_add | `titlebar-stack.md` |
-| gtk3 patterns in hypr-float-titlebar.py (RGBA visual, CSS provider, EventBox pointer events, no implicit Wayland grab) | `titlebar-stack.md` |
-| gtk-layer-shell placement contract: corner anchors, unclamped margins, exclusive zone -1, set_monitor; titlebar companion lifecycle + matugen SIGUSR2 reload | `titlebar-stack.md` |
 | jq flags (`-r`/`-e`/`-s`/`--arg`), exit-status codes 0/1/4, repo hyprctl/dunstctl JSON callers | `misc-tools.md` |
 | syncthing commands, repo service enable + ufw 22000 ports; vmtouch `-t`/`-e`/`-q`, no help flag, ramcache warming | `misc-tools.md` |
 | stow `--no-folding`/`--ignore`/ownership rules, conflict aborts-all, installer stow_module_files | `misc-tools.md` |

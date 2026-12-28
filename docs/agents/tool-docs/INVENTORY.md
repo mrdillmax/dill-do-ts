@@ -36,8 +36,8 @@ exact source per fact. Versions below are the installed ones
 
 | Tool | Version | Repo config | How it is configured |
 |---|---|---|---|
-| Hyprland (+ hyprctl) | 0.57.2-4 | `modules/hypr/.config/hypr/hyprland.lua`; fragments dofile'd from it: `hypr-float.lua`, `lid.lua`, `nightlight.lua`, `osd.lua`, `recorder.lua`, `emoji.lua`, `greeter.lua`, `control-center.lua.in`; plugin `modules/split-monitor-workspaces/plugin/` | Lua config; `hyprctl eval/repl/getoption` at runtime |
-| waybar | 0.16.0-3 | `modules/waybar/.config/waybar/{config.jsonc,style.css}`; float profile `modules/hypr-float/.config/waybar/float.jsonc`; helper scripts `waybar-*.sh` | `config.jsonc` + CSS; autostart passes `-c`/`-s` explicitly |
+| Hyprland (+ hyprctl) | 0.57.2-4 | `modules/hypr/.config/hypr/hyprland.lua`; fragments dofile'd from it: `lid.lua`, `nightlight.lua`, `osd.lua`, `recorder.lua`, `emoji.lua`, `greeter.lua`, `control-center.lua.in`; plugin `modules/split-monitor-workspaces/plugin/` | Lua config; `hyprctl eval/repl/getoption` at runtime |
+| waybar | 0.16.0-3 | `modules/waybar/.config/waybar/{config.jsonc,style.css}`; helper scripts `waybar-*.sh` | `config.jsonc` + CSS; autostart passes `-c`/`-s` explicitly |
 | rofi | 2.1.2-1 | `modules/rofi/.config/rofi/{config,launcher,powermenu,control-center}.rasi` | rasi themes; invoked with `-theme`/`-theme-str` |
 | dunst | 1.13.2-3 | no repo file; `dunstrc` rendered from `modules/matugen/templates/dunstrc` | matugen-generated `~/.config/dunst/dunstrc`; `dunstify`/`notify-send`/`dunstctl` |
 | hyprlock | 0.9.8-1 | `modules/idle/.config/hypr/hyprlock.conf.in`; colors from `modules/matugen/templates/hyprlock.conf` | rendered conf |
@@ -101,7 +101,6 @@ exact source per fact. Versions below are the installed ones
 | tldr | 3.4.4-1 | manual/agent doc lookups | CLI only; see misc-tools.md |
 | nwg-look | 1.2.1-1 | GTK settings editor (theming), control-center appearance | GUI; writes gsettings + exports settings.ini; see input-tools.md |
 | hyprshutdown | 0.1.2-5 | powermenu.sh; hyprtools module (manual use) | CLI only; see hypr-helpers.md |
-| python-gobject + gtk3 + gtk-layer-shell | python-gobject 3.58.2-1, gtk-layer-shell 0.10.1-1, gtk3 1:3.24.52-2 | `hypr-float-titlebar.py` (082 titlebar) | Python app; see titlebar-stack.md |
 | gum / fzf / whiptail / dialog | gum 2.0.2-1 / fzf 0.75.0-1 / newt / dialog | pickers in scripts + lib (fallback chain) | CLI only; see input-tools.md |
 | stow | 2.4.1-1 | installer: links modules into $HOME | `stow --no-folding` per module; see misc-tools.md |
 | pacman (+ pacman-contrib) | (host pkg mgr) | installer, lib (51 refs); yay/paru AUR helpers | see man pacman(8) + misc-tools.md (yay/paru) |

@@ -351,8 +351,8 @@ is never committed — templates are the source of truth.
   fallback palette when the file is absent. `[repo config.toml.in,
   templates/*, modules/hypr/.config/hypr/hyprland.lua:33]`
 - **post_hook reloads**: kitty `SIGUSR1`, `dunstctl reload`, btop
-  `USR2`, `spicetify apply -n`, waybar `SIGUSR2`, hypr-float python
-  `SIGUSR2`, and gtk3 `gsettings set ... gtk-theme adw-gtk3-{{mode}}`
+  `USR2`, `spicetify apply -n`, waybar `SIGUSR2`, and gtk3
+  `gsettings set ... gtk-theme adw-gtk3-{{mode}}`
   + `color-scheme prefer-{{mode}}` (lowercase `mode` required).
   `[repo config.toml.in]`
 - **Install step**: `generate_theme_if_possible`
@@ -414,7 +414,7 @@ is never committed — templates are the source of truth.
   wiki]`
 - **Hook failures do not abort**: a non-zero hook exit logs an error
   and the run continues — the repo relies on this (`pkill` when the
-  app is not running); the `|| true` in the btop/hypr-float hooks is
+  app is not running); the `|| true` in the btop hook is
   belt-and-suspenders. `[source template.rs format_hook; repo
   config.toml.in]`
 - **Missing template input is skipped, not fatal**: a registry entry

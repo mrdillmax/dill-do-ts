@@ -177,5 +177,113 @@ else
     fail "0002 changed an already-migrated manifest"
 fi
 
+
+# The real 0003 stops an old hypr-float helper, removes its links, generated
+# files and manifest rows, restores a backed-up original, and leaves user
+# files and unrelated rows alone.
+clean_home="$work/clean-home"
+clean_state="$work/clean-state"
+clean_backup="$work/clean-backup"
+mkdir -p "$clean_home/.config/hypr" "$clean_home/.config/waybar" \
+    "$clean_home/.config/hypr-float" "$clean_home/.local/bin" \
+    "$clean_home/.local/state/dotfiles" "$clean_state" "$clean_backup"
+printf 'target\tbackup\n' >"$clean_backup/manifest.tsv"
+orig="$clean_backup/original/float.jsonc"
+mkdir -p "$(dirname "$orig")"
+printf 'user float config\n' >"$orig"
+ln -s "$ROOT/modules/hypr-float/.config/waybar/float.jsonc" \
+    "$clean_home/.config/waybar/float.jsonc"
+ln -s "$ROOT/modules/hypr-float/.config/hypr/hypr-float.lua" \
+    "$clean_home/.config/hypr/hypr-float.lua"
+printf 'user helper\n' >"$clean_home/.local/bin/hypr-float.sh"
+printf 'colors\n' >"$clean_home/.config/hypr-float/colors.css"
+printf 'keep\n' >"$clean_home/.config/hypr-float/keep.txt"
+for f in hypr-float.conf hypr-float-titlebar.pid hypr-float-titlebar.log \
+    hypr-float-taskbar.pid hypr-float-taskbar.log; do
+    printf 'x\n' >"$clean_home/.local/state/dotfiles/$f"
+done
+cp /bin/sleep "$clean_home/.local/bin/hypr-float-titlebar.py"
+"$clean_home/.local/bin/hypr-float-titlebar.py" 60 &
+float_pid=$!
+printf 'link\t%s\t%s\t-\t%s\ncopy\t%s\t%s\tabc\t-\nlink\t%s\t%s\t-\t-\nlink\t%s\t%s\t-\t-\n' \
+    "$clean_home/.config/waybar/float.jsonc" \
+    "$ROOT/modules/hypr-float/.config/waybar/float.jsonc" "$orig" \
+    "$clean_home/.config/hypr-float/colors.css" \
+    "$ROOT/modules/hypr-float/.local/bin/hypr-float.sh" \
+    "$clean_home/.config/hypr/hypr-float.lua" \
+    "$ROOT/modules/hypr-float/.config/hypr/hypr-float.lua" \
+    "$clean_home/keep.conf" "$ROOT/modules/kitty/.config/kitty/kitty.conf" \
+    >"$clean_state/managed.tsv"
+env DOTFILES_DIR="$ROOT" REAL_HOME="$clean_home" \
+    XDG_CONFIG_HOME="$clean_home/.config" STATE_DIR="$clean_home/.local/state/dotfiles" \
+    STATE_FILE="$clean_state/managed.tsv" BACKUP_DIR="$clean_backup" \
+    bash "$ROOT/migrations/0003-remove-hypr-float.sh" >"$work/mig3.log" 2>&1
+# A killed child stays a zombie until reaped; poll briefly so a missed kill is
+# reported instead of blocking in wait for the sleep to end.
+float_state=""
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+    float_state=""
+    if [[ -r /proc/$float_pid/stat ]]; then
+        float_state="$(awk '{print $3}' "/proc/$float_pid/stat" 2>/dev/null || true)"
+    fi
+    [[ -z $float_state || $float_state == Z ]] && break
+    sleep 0.1
+done
+if [[ -n $float_state && $float_state != Z ]]; then
+    kill "$float_pid" 2>/dev/null || true
+    alive=1
+else
+    alive=0
+fi
+wait "$float_pid" 2>/dev/null || true
+if [[ -f $clean_home/.config/waybar/float.jsonc && ! -L $clean_home/.config/waybar/float.jsonc ]] &&
+    [[ $(cat "$clean_home/.config/waybar/float.jsonc") == 'user float config' ]]; then
+    pass "0003 restores the backed-up original over the stale link"
+else
+    fail "0003 original restore: $(ls -l "$clean_home/.config/waybar/float.jsonc" 2>&1)"
+fi
+if [[ ! -e $clean_home/.config/hypr/hypr-float.lua && ! -L $clean_home/.config/hypr/hypr-float.lua ]]; then
+    pass "0003 removes stale module links"
+else
+    fail "0003 stale link remains"
+fi
+if [[ -f $clean_home/.local/bin/hypr-float.sh ]] &&
+    [[ $(cat "$clean_home/.local/bin/hypr-float.sh") == 'user helper' ]]; then
+    pass "0003 leaves a user-replaced regular file untouched"
+else
+    fail "0003 touched the user file"
+fi
+if [[ ! -e $clean_home/.config/hypr-float/colors.css &&
+    -f $clean_home/.config/hypr-float/keep.txt &&
+    ! -e $clean_home/.local/state/dotfiles/hypr-float.conf &&
+    ! -e $clean_home/.local/state/dotfiles/hypr-float-taskbar.log ]]; then
+    pass "0003 removes only the generated config and runtime state files"
+else
+    fail "0003 generated cleanup: $(find "$clean_home/.config/hypr-float" "$clean_home/.local/state/dotfiles" -type f | sort)"
+fi
+if ((alive == 0)); then
+    pass "0003 stops the running hypr-float helper"
+else
+    fail "0003 helper process survived"
+fi
+if ! grep -q "$ROOT/modules/hypr-float/" "$clean_state/managed.tsv" &&
+    grep -q "$clean_home/keep.conf" "$clean_state/managed.tsv"; then
+    pass "0003 drops removed-module rows and keeps the rest"
+else
+    fail "0003 manifest: $(cat "$clean_state/managed.tsv")"
+fi
+before="$(sha256sum "$clean_state/managed.tsv" | cut -d' ' -f1)"
+manifest_before="$(wc -l <"$clean_backup/manifest.tsv")"
+env DOTFILES_DIR="$ROOT" REAL_HOME="$clean_home" \
+    XDG_CONFIG_HOME="$clean_home/.config" STATE_DIR="$clean_home/.local/state/dotfiles" \
+    STATE_FILE="$clean_state/managed.tsv" BACKUP_DIR="$clean_backup" \
+    bash "$ROOT/migrations/0003-remove-hypr-float.sh" >"$work/mig3.log" 2>&1
+if [[ $(sha256sum "$clean_state/managed.tsv" | cut -d' ' -f1) == "$before" &&
+    $(wc -l <"$clean_backup/manifest.tsv") == "$manifest_before" ]]; then
+    pass "0003 is idempotent"
+else
+    fail "0003 changed state on the second run"
+fi
+
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"
 ((FAIL == 0))

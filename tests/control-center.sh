@@ -1814,100 +1814,6 @@ else
     fail "Bluetooth status: rows=$(cat "$stub/bt-status-rows" 2>/dev/null) terminal=$(cat "$stub/bc-terminal" 2>/dev/null)"
 fi
 
-# The Menu page's float-mode row follows the gamemode pattern: gated on the
-# helper, the label follows the helper's is-on (state file plus the live
-# rule), the row calls toggle. The stub answers is-on from the state file
-# the tests drive below.
-# shellcheck disable=SC2016 # the stub expands $* and the path at its runtime
-printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s/float-calls"\ncase "$1" in\n    is-on) [ -e "%s/float-state/hypr-float.conf" ] && exit 0; exit 1 ;;\nesac\nexit 0\n' "$stub" "$stub" \
-    >"$stub/hypr-float.sh"
-chmod +x "$stub/hypr-float.sh"
-mkdir -p "$stub/float-state" "$stub/float-empty-bin"
-
-rm -f "$stub/float-calls" "$stub/float-rows" "$stub/float-notes" "$stub/float-picked"
-(
-    # shellcheck disable=SC2034 # read by float_label
-    STATE_DIR="$stub/float-state"
-    # shellcheck disable=SC2329
-    pick_icon() { printf '%s\n' "$@" >"$stub/float-rows"; return 1; }
-    # shellcheck disable=SC2329
-    pgrep() { return 1; }
-    # shellcheck disable=SC2329
-    notify() { printf '%s\n' "$*" >>"$stub/float-notes"; }
-    menu_page
-) >/dev/null
-if grep -q 'Enable float mode' "$stub/float-rows" &&
-    ! grep -q 'Disable float mode' "$stub/float-rows" &&
-    grep -qxF 'is-on' "$stub/float-calls"; then
-    pass "the Menu page offers float mode while it is off, asked of the helper"
-else
-    fail "float mode row (off state): rows=$(cat "$stub/float-rows" 2>/dev/null) calls=$(cat "$stub/float-calls" 2>/dev/null)"
-fi
-
-touch "$stub/float-state/hypr-float.conf"
-rm -f "$stub/float-rows"
-(
-    # shellcheck disable=SC2034 # read by float_label
-    STATE_DIR="$stub/float-state"
-    # shellcheck disable=SC2329
-    pick_icon() { printf '%s\n' "$@" >"$stub/float-rows"; return 1; }
-    # shellcheck disable=SC2329
-    pgrep() { return 1; }
-    # shellcheck disable=SC2329
-    notify() { printf '%s\n' "$*" >>"$stub/float-notes"; }
-    menu_page
-) >/dev/null
-if grep -q 'Disable float mode' "$stub/float-rows" &&
-    ! grep -q 'Enable float mode' "$stub/float-rows"; then
-    pass "the float mode label flips while the mode is on"
-else
-    fail "float mode label (on state): $(cat "$stub/float-rows" 2>/dev/null)"
-fi
-rm -f "$stub/float-state/hypr-float.conf"
-
-# Without the helper the row must vanish; the empty PATH also keeps the host's
-# ~/.local/bin (which carries the real helper) out of the picture.
-rm -f "$stub/float-rows"
-(
-    # shellcheck disable=SC2123 # deliberately a one-directory PATH
-    PATH="$stub/float-empty-bin"
-    # shellcheck disable=SC2034 # read by float_label
-    STATE_DIR="$stub/float-state"
-    # shellcheck disable=SC2329
-    pick_icon() { printf '%s\n' "$@" >"$stub/float-rows"; return 1; }
-    # shellcheck disable=SC2329
-    pgrep() { return 1; }
-    # shellcheck disable=SC2329
-    notify() { printf '%s\n' "$*" >>"$stub/float-notes"; }
-    menu_page
-) >/dev/null
-if [[ -e $stub/float-rows ]] && ! grep -q 'float mode' "$stub/float-rows"; then
-    pass "the float mode row hides without hypr-float.sh"
-else
-    fail "float mode row without the helper: $(cat "$stub/float-rows" 2>/dev/null)"
-fi
-
-rm -f "$stub/float-calls" "$stub/float-notes" "$stub/float-picked"
-(
-    # shellcheck disable=SC2034 # read by float_label
-    STATE_DIR="$stub/float-state"
-    # shellcheck disable=SC2329
-    pick_icon() {
-        [[ -e $stub/float-picked ]] && return 1
-        : >"$stub/float-picked"
-        printf '%s\n' "Enable float mode"
-    }
-    # shellcheck disable=SC2329
-    notify() { printf '%s\n' "$*" >>"$stub/float-notes"; }
-    menu_page
-) >/dev/null
-if grep -qxF 'toggle' "$stub/float-calls" &&
-    grep -q 'Float mode toggled' "$stub/float-notes"; then
-    pass "the float mode row calls hypr-float.sh toggle and notifies"
-else
-    fail "float mode toggle: calls=$(cat "$stub/float-calls" 2>/dev/null) notes=$(cat "$stub/float-notes" 2>/dev/null)"
-fi
-
 # --- Features page (task 105) --------------------------------------------------
 
 # The page list carries every top-level page (Features since task 105,
@@ -1987,7 +1893,7 @@ done
 # followed (task 198): Features must not list them anymore.
 moved=0
 for label in "Pause notifications" "Disable night light" \
-    "Enable game mode" "Enable float mode" "Disable idle"; do
+    "Enable game mode" "Disable idle"; do
     grep -qF -- "$label" "$stub/features-full-rows" && moved=1
 done
 if ((missing == 0 && moved == 0)); then
@@ -2015,7 +1921,7 @@ rm -f "$stub/menu-rows-toggles" "$stub/gamemode-calls"
 menu_rows="$(cat "$stub/menu-rows-toggles" 2>/dev/null)"
 missing=0
 for label in "Pause notifications" "Disable night light" \
-    "Enable game mode" "Enable float mode" "Disable idle"; do
+    "Enable game mode" "Disable idle"; do
     grep -qF -- "$label" <<<"$menu_rows" || missing=1
 done
 if ((missing == 0)) &&

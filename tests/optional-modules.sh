@@ -180,54 +180,10 @@ else
     fail "pciutils is missing from the catalog or control-center packages"
 fi
 
-hyprfloat="$ROOT/modules/hypr-float"
-if [[ -x $hyprfloat/.local/bin/hypr-float.sh ]] &&
-    grep -qx 'OPTIONAL=1' "$hyprfloat/module.conf" &&
-    grep -qx 'REQUIRES=(hypr)' "$hyprfloat/module.conf"; then
-    pass "hypr-float helper and optional marker are present"
+if [[ ! -e $ROOT/modules/hypr-float ]]; then
+    pass "the removed hypr-float module is gone"
 else
-    fail "hypr-float module is incomplete"
-fi
-if luac -p "$hyprfloat/.config/hypr/hypr-float.lua" 2>/dev/null; then
-    pass "hypr-float.lua compiles"
-else
-    fail "hypr-float.lua does not compile"
-fi
-if [[ -x $hyprfloat/.local/bin/hypr-float-titlebar.py ]]; then
-    pass "hypr-float titlebar helper is present and executable"
-else
-    fail "hypr-float titlebar helper is missing or not executable"
-fi
-if [[ -x $hyprfloat/.local/bin/hypr-float-window.sh ]] &&
-    [[ -r $hyprfloat/.config/waybar/float.jsonc ]]; then
-    pass "hypr-float taskbar helper and config are present"
-else
-    fail "hypr-float taskbar helper or config is missing"
-fi
-if command -v python3 >/dev/null 2>&1; then
-    if python3 -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())' \
-        "$hyprfloat/.local/bin/hypr-float-titlebar.py" 2>/dev/null; then
-        pass "hypr-float-titlebar.py parses"
-    else
-        fail "hypr-float-titlebar.py does not parse"
-    fi
-else
-    pass "python3 is not installed; titlebar parse check skipped"
-fi
-for package in python-gobject gtk-layer-shell; do
-    if awk -F'\t' -v name="$package" '$1 == name && $4 == "no" {found=1} END{exit !found}' \
-        "$ROOT/packages/catalog.tsv"; then
-        pass "$package is an opt-in catalog row"
-    else
-        fail "$package has no opt-in catalog row"
-    fi
-done
-# lua-binds.sh asserts the hypr-float-all rule; hypr-float.sh asserts
-# hyprland.lua loads the file before it loads window-rules.lua.
-if grep -Eq '\| .*hypr-float.* \| .*\(optional\)' "$ROOT/docs/modules.md"; then
-    pass "docs/modules.md marks hypr-float optional"
-else
-    fail "docs/modules.md does not mark hypr-float optional"
+    fail "modules/hypr-float is still present"
 fi
 
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"

@@ -26,10 +26,8 @@ Stamp format: `[version | date | source]`, see `INDEX.md`.
   provider is Lua, not hyprlang). `[repo | 2026-12-13]`
 - Optional fragments are probed with `pcall(dofile, HOME .. "/.config/hypr/<name>.lua")`:
   `control-center.lua`, `osd.lua`, `nightlight.lua`, `recorder.lua`,
-  `emoji.lua`, `lid.lua`, `hypr-float.lua`, `greeter.lua`, `input.lua`
+  `emoji.lua`, `lid.lua`, `greeter.lua`, `input.lua`
   (mouse-tune). A missing helper never breaks the session. `[repo]`
-- `hypr-float.lua` is dofile'd **before** the main window rules so later
-  app-specific rules still override it per effect (rule order, below).
   `[repo, 005]`
 - `monitors.lua` is rendered by install.sh from `hosts/<host>/monitors.conf.sh`;
   it calls `hl.monitor()`/`hl.workspace_rule()` and returns a monitor
@@ -186,9 +184,9 @@ tags: `+`/`-` prefix set/unset, bare = toggle), `tonemap`
 
 - Effects are processed **top to bottom; the last match wins per
   effect**. `[wiki window-rules | 2026-12-13]`
-- Named rules are evaluated **before** anonymous ones, so registering
-  `hypr-float.lua` first lets later anonymous app rules override it per
-  effect. `[005, verified against 0.57.2 source, 2026-12-09]`
+- Named rules are evaluated **before** anonymous ones, so later
+  anonymous app rules override a named rule per effect. `[005, verified
+  against 0.57.2 source, 2026-12-09]`
 - Same-name rule: a second `hl.window_rule` with the same `name` updates
   the existing rule. `[005]`
 - **Gotcha**: enabling/disabling a rule at runtime is not retroactive —
@@ -198,7 +196,7 @@ tags: `+`/`-` prefix set/unset, bare = toggle), `tonemap`
   Disabling does not unfloat them either. `[005]`
 - **Gotcha**: `hyprctl reload` re-runs the config, resetting named rules
   to their config-declared state while state files may still say
-  "enabled" — re-run the enable command to resync (hypr-float pattern).
+  "enabled" — re-run the enable command to resync.
   `[005]`
 
 ### Tags
@@ -224,9 +222,8 @@ pins each workspace range to its monitor. `[wiki workspace-rules
 execute nothing on their own**. Inside a function or an event callback,
 wrap every call in `hl.dispatch(...)` — a bare `hl.dsp.window.float()`
 statement is a silent no-op. `hl.bind(keys, dispatcher)` wraps
-automatically; `hyprctl dispatch`/`eval` execute. This exact bug made
-hypr-float's conversion scripts do nothing before the fix. `[wiki
-dispatchers | 2026-12-13; 005 diagnosis 2026-12-10]`
+automatically; `hyprctl dispatch`/`eval` execute. `[wiki dispatchers |
+2026-12-13; 005 diagnosis 2026-12-10]`
 
 Parameter conventions `[wiki dispatchers | 2026-12-13]`:
 
@@ -316,7 +313,7 @@ compositor; batch with `--batch`, limit info calls. `[wiki using-hyprctl]`
 | Command | Behavior |
 |---|---|
 | `eval '<lua>'` | execute Lua; returns `ok` or the error; **discards return values** `[wiki; 005]` |
-| `repl ['<lua>']` | interactive REPL (Ctrl+D to exit), or execute and **print the result via `tostring()`** — use this when a script needs a value back (hypr-float conversion records floated addresses through it) `[wiki; 005]` |
+| `repl ['<lua>']` | interactive REPL (Ctrl+D to exit), or execute and **print the result via `tostring()`** — use this when a script needs a value back `[wiki; 005]` |
 | `dispatch '<hl.dsp...>'` | shorthand for `eval 'hl.dispatch(...)'` `[wiki]` |
 | `reload` | reload config; `reload full-reset` recreates the config context (Lua/hyprlang switch; avoid unless necessary) `[wiki]` |
 | `kill` | kill mode (xkill-like), ESC to exit; repo binds SUPER+SHIFT+Q with `{dont_inhibit = true}` `[man; repo]` |
@@ -578,8 +575,8 @@ Key names: modifiers `SUPER`/`SHIFT`/`CTRL`/`ALT`, keys `a`-`z`,
    visible error, no silent corruption). `[005, source ComplexDataTypes.hpp
    e980728]`
 6. **SEGV #16291**: un-floating a *pinned* floating window crashes
-   (v0.56.2 discussion `CDwindleAlgorithm::movedTarget`) — avoid pinning
-   while float mode is on. `[005]`
+   (v0.56.2 discussion `CDwindleAlgorithm::movedTarget`) — avoid pinning windows
+   that may be un-floated. `[005]`
 7. **`os.execute` fails inside the compositor** (Lua 5.5 + child
    reaping) — use `pcall(require, ...)`. `[repo comment]`
 8. **DPMS wake options live under `misc`** (`key_press_enables_dpms`,
