@@ -32,8 +32,14 @@ else
     fail "UNBOUND_PI_HOLE_CONF was ignored"
 fi
 
-# dig exits 9 on REFUSED; under set -e and an ERR trap that must not abort.
-printf '#!/bin/sh\nexit 9\n' >"$work/dig"
+# dig exits 9 on REFUSED/timeout; under set -e and an ERR trap that must not
+# abort. BIND 9.20+ also prints `;` diagnostics to stdout even with +short.
+cat >"$work/dig" <<'EOF'
+#!/bin/sh
+printf '%s\n' ';; communications error to 127.0.0.1#53: timed out'
+printf '%s\n' ';; no servers could be reached'
+exit 9
+EOF
 chmod +x "$work/dig"
 if (
     set -euo pipefail
@@ -66,14 +72,24 @@ if grep -q -- '--config dns.port 53' "$work/ftl.log"; then
 else
     fail "Pi-hole port is not set"
 fi
+if grep -q -- '--config dns.listeningMode LOCAL' "$work/ftl.log"; then
+    pass "Pi-hole listens in LOCAL mode"
+else
+    fail "Pi-hole listening mode is not LOCAL"
+fi
+if grep -qE -- '--config dns\.interface[[:space:]]*$' "$work/ftl.log"; then
+    pass "Pi-hole does not pin an interface name"
+else
+    fail "Pi-hole interface setting is not empty"
+fi
 if grep -q -- '--config misc.etc_dnsmasq_d true' "$work/ftl.log"; then
     pass "dnsmasq drop-ins are enabled"
 else
     fail "dnsmasq drop-ins are not enabled"
 fi
-head -n 3 "$work/ftl.log" >"$work/first"
+head -n 5 "$work/ftl.log" >"$work/first"
 dns_pihole_apply
-tail -n 3 "$work/ftl.log" >"$work/last"
+tail -n 5 "$work/ftl.log" >"$work/last"
 if cmp -s "$work/first" "$work/last"; then
     pass "apply is repeatable"
 else

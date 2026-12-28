@@ -29,10 +29,12 @@ dns_query() {
     # dig exits 9 when the server answers REFUSED/NXDOMAIN or is unreachable.
     # That is a normal probe result here, not an installer error, so every
     # branch ends with `|| true` and the function always reports success.
+    # BIND 9.20+ prints timeout diagnostics (starting with `;`) to stdout even
+    # with +short, so only non-diagnostic lines count as an answer.
     case "${tool##*/}" in
         dig)
             dig +short +time=2 +tries=1 -p "$port" "$name" "@$server" 2>/dev/null \
-                | awk 'NF {print; exit}' || true
+                | awk 'NF && $0 !~ /^;/ {print; exit}' || true
             ;;
         drill)
             drill -p "$port" "$name" "@$server" 2>/dev/null \

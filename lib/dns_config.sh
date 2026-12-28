@@ -37,6 +37,8 @@ dns_unbound_conf_path() {
 }
 
 # Upstream chain: Pi-hole listens on 53 and forwards to unbound on 5335.
+# listeningMode LOCAL with an empty interface keeps Pi-hole listening on
+# loopback without pinning a NIC name that can disappear after a reboot.
 # misc.etc_dnsmasq_d lets FTL read /etc/dnsmasq.d without editing the generated
 # /etc/pihole/dnsmasq.conf.
 dns_pihole_apply() {
@@ -44,6 +46,8 @@ dns_pihole_apply() {
 
     dns_cmd "$ftl" --config dns.upstreams '["127.0.0.1#5335"]'
     dns_cmd "$ftl" --config dns.port 53
+    dns_cmd "$ftl" --config dns.listeningMode LOCAL
+    dns_cmd "$ftl" --config dns.interface ""
     dns_cmd "$ftl" --config misc.etc_dnsmasq_d true
 }
 
