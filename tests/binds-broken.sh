@@ -125,5 +125,47 @@ else
     fail "laptop cheatsheet hides the lid-switch binds"
 fi
 
+# --- duplicate combo across the base and the HyprMod overlay ------------------
+# Task 213: --broken flags a combo bound more than once across the base bind
+# files and the overlay (hyprland-gui.lua), naming both sources — a repo bind
+# added after an overlay bind double-fires because binds stack. The base binds
+# carry SUPER + C (binds.lua); the fake overlay re-binds the same combo with
+# no unbind, the without-unbind case the report exists for.
+dhome="$work/dup"
+mkdir -p "$dhome/.config/hypr" "$dhome/.local/bin"
+cp "$HYPR" "$dhome/.config/hypr/hyprland.lua"
+cp "$BINDS" "$dhome/.config/hypr/binds.lua"
+stub_home_bins "$dhome"
+cat >"$dhome/.config/hypr/hyprland-gui.lua" <<'EOF'
+hl.bind("SUPER + C", hl.dsp.exec_cmd("true"))
+EOF
+
+out="$(HOME="$dhome" PATH="$work/bin:$sys_path" "$CHEATSHEET" --broken 2>&1)"
+status=$?
+if ((status == 1)) && [[ $out == *"SUPER + C"*"bound 2 times"*"binds.lua:"*"hyprland-gui.lua:"* ]]; then
+    pass "overlay duplicate combo: --broken names both sources and exits 1"
+else
+    fail "overlay duplicate combo: rc=$status out=$out"
+fi
+
+# The overlay stays out of the other modes: --plain must not list its bind.
+out="$(HOME="$dhome" PATH="$work/bin:$sys_path" "$CHEATSHEET" --plain 2>&1)"
+if [[ $out == *"exec: true"* ]]; then
+    fail "overlay bind leaked into --plain output"
+else
+    pass "overlay bind stays out of --plain output"
+fi
+
+# Without an overlay the duplicate check stays quiet (the desktop render above
+# already asserts exit 0; this is the same home minus the overlay file).
+rm "$dhome/.config/hypr/hyprland-gui.lua"
+out="$(HOME="$dhome" PATH="$work/bin:$sys_path" "$CHEATSHEET" --broken 2>&1)"
+status=$?
+if ((status == 0)) && [[ $out != *"bound "* ]]; then
+    pass "no overlay: --broken reports no duplicate"
+else
+    fail "no overlay duplicate check: rc=$status out=$out"
+fi
+
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"
 ((FAIL == 0))

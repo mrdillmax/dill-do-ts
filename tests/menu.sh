@@ -82,6 +82,45 @@ else
     fail "the maintenance menu has no module removal entry"
 fi
 
+# The HyprMod launcher (task 213) rides on the maintenance menu and appears
+# only while the settings app is installed: presence with a stub on PATH,
+# absence under an explicit PATH without it.
+mkdir -p "$work/bin" "$work/emptybin"
+printf '#!/bin/sh\nprintf ran >"%s/hyprmod-args"\n' "$work" >"$work/bin/hyprmod"
+chmod +x "$work/bin/hyprmod"
+if (export PATH="$work/bin:$PATH"; grep -q '^hyprmod|' <<< "$(menu_items_for maintenance)"); then
+    pass "the maintenance menu offers HyprMod when installed"
+else
+    fail "the maintenance menu hides HyprMod despite the installed app"
+fi
+if (
+    # shellcheck disable=SC2030 # the stub-less PATH is scoped to this subshell
+    export PATH="$work/emptybin"
+    rows="$(menu_items_for maintenance)"
+    export PATH="$work/emptybin:/usr/bin:/bin"
+    ! grep -q '^hyprmod|' <<<"$rows"
+); then
+    pass "the maintenance menu hides HyprMod when it is missing"
+else
+    fail "the maintenance menu shows HyprMod without the app installed"
+fi
+# The dispatch arm launches the app detached and keeps the menu alive.
+(
+    # shellcheck disable=SC2030,SC2031 # the stub dir must win only here
+    export PATH="$work/bin:$PATH"
+    menu_action hyprmod
+)
+for _ in {1..20}; do
+    [[ -e $work/hyprmod-args ]] && break
+    sleep 0.05
+done
+if [[ -e $work/hyprmod-args ]]; then
+    pass "the HyprMod menu action launches the settings app"
+else
+    fail "the HyprMod menu action did not launch the app"
+fi
+rm -f "$work/bin/hyprmod" "$work/hyprmod-args"
+
 mkdir -p "$work/state/dotfiles"
 printf 'link\t/home/x/.config/a\t%s/modules/demo/.config/a\t-\t-\n' "$work/repo" \
     >"$work/state/dotfiles/managed.tsv"

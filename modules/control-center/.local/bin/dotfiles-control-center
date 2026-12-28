@@ -411,32 +411,19 @@ open_config() {
     run_terminal "$editor $(printf '%q' "$file")"
 }
 
-open_config_at() {
-    local target="$1" file="${1%:*}" line="${1##*:}" editor
-    [[ -r $file ]] || { notify "Missing config: $file"; return 0; }
-    if ! editor="$(editor_command)"; then
-        notify "No terminal editor found (set \$EDITOR)"
-        return 0
+# Launch HyprMod detached so it outlives the control-center process,
+# setsid-guarded like the Sound mixer entry.
+hyprmod_launch() {
+    if have setsid; then
+        (setsid hyprmod >/dev/null 2>&1 &)
+    else
+        (hyprmod >/dev/null 2>&1 &)
     fi
-    run_terminal "$editor $(printf '%q' "$file") +$line"
 }
 
-edit_bind_page() {
-    local target
-    if ! have binds-cheatsheet.sh; then
-        notify "binds-cheatsheet.sh is not installed"
-        return 0
-    fi
-    target="$(binds-cheatsheet.sh --rofi-edit)" || return 0
-    [[ -n $target ]] || return 0
-    open_config_at "$target"
-    if have hyprctl; then
-        hyprctl reload >/dev/null 2>&1 || true
-        notify "Hyprland reloaded"
-    fi
-    exit 0
-}
-
+# The keybinds page is read-only (task 213): bind editing lives in HyprMod,
+# which writes the user overlay (docs/adr/0010), so the page keeps only the
+# cheatsheet's view/broken/free-keys modes.
 keybinds_page() {
     local choice
     if ! have binds-cheatsheet.sh; then
@@ -446,27 +433,14 @@ keybinds_page() {
     while :; do
         choice="$(pick_icon "Keybinds" \
             $'\uf06e|View binds' \
-            $'\uf040|Edit a bind' \
             $'\uf071|Check broken binds' \
-            $'\uf014|Delete a bind' \
             $'\uf00c|Free key combinations')" || return 0
         case "$choice" in
             "View binds")
                 binds-cheatsheet.sh --rofi
                 ;;
-            "Edit a bind")
-                edit_bind_page
-                ;;
             "Check broken binds")
                 message "$(binds-cheatsheet.sh --broken 2>&1)"
-                ;;
-            "Delete a bind")
-                if binds-cheatsheet.sh --rofi-delete; then
-                    if have hyprctl; then
-                        hyprctl reload >/dev/null 2>&1 || true
-                        notify "Hyprland reloaded"
-                    fi
-                fi
                 ;;
             "Free key combinations")
                 message "$(binds-cheatsheet.sh --free-keys 2>&1)"
@@ -903,6 +877,9 @@ menu_page() {
         have gamemode.sh && specs+=($'\uf11b|'"$(gamemode_label)")
         have hypr-float.sh && specs+=($'\uf2d2|'"$(float_label)")
         have idle-tune.sh && specs+=($'\uf011|'"$(idle_label)")
+        # HyprMod owns Hyprland option and bind editing through the user
+        # overlay (task 213); the row hides when the app is not installed.
+        have hyprmod && specs+=($'\uf013|HyprMod')
 
         choice="$(pick_icon "Menu" "${specs[@]}")" || return 0
         case "$choice" in
@@ -916,6 +893,7 @@ menu_page() {
             "Enable game mode"|"Disable game mode") run_and_notify "Game mode toggled" gamemode.sh toggle ;;
             "Enable float mode"|"Disable float mode") run_and_notify "Float mode toggled" hypr-float.sh toggle ;;
             "Enable idle"|"Disable idle") idle_toggle ;;
+            "HyprMod") hyprmod_launch; exit 0 ;;
             "") return 0 ;;
         esac
     done

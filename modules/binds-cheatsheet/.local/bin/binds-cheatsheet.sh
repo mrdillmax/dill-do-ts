@@ -36,7 +36,9 @@ Usage: binds-cheatsheet.sh [options]
   --add KEY CMD   append a bind using "SUPER + KEY" (e.g. "SHIFT + X")
   --delete KEY    remove the bind whose keybind matches KEY (as in --plain)
   --duplicates    print duplicate keybinds and exit 1 when any exist
-  --broken        list exec binds whose command is missing, exit 1 when any
+  --broken        list exec binds whose command is missing and duplicate
+                  combos across the config and the HyprMod overlay, exit 1
+                  when any exist
   --free-keys     list unbound SUPER / SUPER + SHIFT key combinations
   --file PATH     parse another Hyprland Lua config (unresolved vars
                   fall back to the main config's values)
@@ -338,6 +340,14 @@ else
         extra_file="${CONFIG%/*}/$extra.lua"
         [[ -r $extra_file ]] && scan_files+=("$extra_file")
     done
+    # --broken also scans the HyprMod overlay (docs/adr/0010): binds stack,
+    # so a repo bind added after an overlay bind fires on top of it, and the
+    # duplicate report below needs both sources. Other modes keep the repo
+    # view only.
+    if ((CHECK_BROKEN)); then
+        overlay_file="${CONFIG%/*}/hyprland-gui.lua"
+        [[ -r $overlay_file ]] && scan_files+=("$overlay_file")
+    fi
 fi
 
 for scan_file in "${scan_files[@]}"; do
@@ -595,15 +605,44 @@ fi
 # ---------------------------------------------------------------- broken -----
 
 if ((CHECK_BROKEN)); then
-    broken_found=0
+    found=0
     for i in "${!KEYS[@]}"; do
         ((BROKEN[i])) || continue
         printf '  %s  -> %s not found (%s:%s)\n' \
             "${KEYS[$i]}" "${BROKEN_WORD[$i]}" \
             "${SOURCES[$i]##*/}" "${LINES[$i]}"
-        broken_found=1
+        found=1
     done
-    if ((broken_found)); then
+
+    # Duplicate combos across the scanned files (base sections, main config,
+    # module files and, in this mode, the overlay): binds stack in Hyprland,
+    # so a combo bound twice fires twice. Name every source, sorted like
+    # --duplicates. Dynamic binds carry the <dynamic> placeholder and never
+    # collide meaningfully, so they are skipped like --duplicates does.
+    declare -A dup_sources=()
+    for i in "${!KEYS[@]}"; do
+        ((DYNAMIC[i])) && continue
+        key="${KEYS[$i]}"
+        where="${SOURCES[$i]##*/}:${LINES[$i]}"
+        if [[ -n ${dup_sources[$key]:-} ]]; then
+            dup_sources["$key"]+=$'\n'"$where"
+        else
+            dup_sources["$key"]="$where"
+        fi
+    done
+    dup_report=()
+    for key in "${!dup_sources[@]}"; do
+        mapfile -t hits <<<"${dup_sources[$key]}"
+        ((${#hits[@]} > 1)) || continue
+        joined="$(printf '%s, ' "${hits[@]}")"
+        dup_report+=("  $key  -> bound ${#hits[@]} times (${joined%, })")
+    done
+    if ((${#dup_report[@]})); then
+        printf '%s\n' "${dup_report[@]}" | sort
+        found=1
+    fi
+
+    if ((found)); then
         exit 1
     fi
     printf 'No broken keybinds.\n'

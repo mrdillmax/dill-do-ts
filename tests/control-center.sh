@@ -760,6 +760,64 @@ else
     fail "wallpaper fallback: $(cat "$stub/wp-rows" 2>/dev/null)"
 fi
 
+# --- HyprMod launcher on the Menu page (task 213) ------------------------------
+
+# The row appears only while hyprmod is on PATH, and picking it launches the
+# app detached (the sound_page pattern).
+printf '#!/bin/sh\nprintf ran >"%s/hyprmod-ran"\n' "$stub" >"$stub/hyprmod"
+chmod +x "$stub/hyprmod"
+rm -f "$stub/menu-hyprmod-specs" "$stub/menu-hyprmod-absent" "$stub/menu-hyprmod-picked" "$stub/hyprmod-ran"
+(
+    # shellcheck disable=SC2329
+    pick_icon() { printf '%s\n' "$@" >"$stub/menu-hyprmod-specs"; return 1; }
+    # shellcheck disable=SC2329
+    pgrep() { return 1; }
+    # shellcheck disable=SC2329
+    notify() { :; }
+    menu_page
+) >/dev/null
+# The absence run uses a PATH without the system dirs: this host carries a
+# real /usr/bin/hyprmod, so any PATH with /usr/bin would find it and make the
+# absence check pass vacuously (tests/AGENTS.md Gotchas, "Command missing").
+mkdir -p "$work/emptybin"
+(
+    # shellcheck disable=SC2030 # the stub-less PATH is scoped to this subshell
+    export PATH="$work/emptybin"
+    # shellcheck disable=SC2329
+    pick_icon() { printf '%s\n' "$@" >"$stub/menu-hyprmod-absent"; return 1; }
+    # shellcheck disable=SC2329
+    pgrep() { return 1; }
+    # shellcheck disable=SC2329
+    notify() { :; }
+    menu_page
+) >/dev/null
+(
+    # shellcheck disable=SC2329
+    pick_icon() {
+        [[ -e $stub/menu-hyprmod-picked ]] && return 1
+        : >"$stub/menu-hyprmod-picked"
+        printf '%s\n' "HyprMod"
+    }
+    # shellcheck disable=SC2329
+    pgrep() { return 1; }
+    # shellcheck disable=SC2329
+    notify() { :; }
+    menu_page
+) >/dev/null
+for _ in {1..20}; do
+    [[ -e $stub/hyprmod-ran ]] && break
+    sleep 0.05
+done
+if grep -qF '|HyprMod' "$stub/menu-hyprmod-specs" 2>/dev/null &&
+    [[ -e $stub/menu-hyprmod-absent ]] &&
+    ! grep -qF '|HyprMod' "$stub/menu-hyprmod-absent" &&
+    [[ -e $stub/hyprmod-ran ]]; then
+    pass "the Menu page offers HyprMod only when installed and launches it"
+else
+    fail "HyprMod row: specs=$(cat "$stub/menu-hyprmod-specs" 2>/dev/null) absent=$(cat "$stub/menu-hyprmod-absent" 2>/dev/null) ran=$([[ -e $stub/hyprmod-ran ]] && echo yes || echo no)"
+fi
+rm -f "$stub/hyprmod" "$stub/hyprmod-ran" "$stub/menu-hyprmod-specs" "$stub/menu-hyprmod-absent" "$stub/menu-hyprmod-picked"
+
 wifi_dispatch="$(
     # shellcheck disable=SC2329
     wifi_page() { printf 'wifi'; }
@@ -797,28 +855,26 @@ else
     fail "keybinds_page --broken output: $(cat "$stub/cc-message" 2>/dev/null)"
 fi
 
-# shellcheck disable=SC2016
-printf '#!/bin/sh\ncase "$1" in\n  --rofi-delete) printf "deleted\\n" >>"%s/cc-delete"; exit 0 ;;\nesac\nexit 0\n' \
-    "$stub" >"$stub/binds-cheatsheet.sh"
-printf '#!/bin/sh\nprintf "reload\\n" >>"%s/cc-reload"\n' "$stub" >"$stub/hyprctl"
-chmod +x "$stub/binds-cheatsheet.sh" "$stub/hyprctl"
-rm -f "$stub/cc-delete" "$stub/cc-reload" "$stub/cc-picks"
+# The keybinds page is read-only (task 213): the Edit and Delete rows are
+# gone — bind editing lives in HyprMod — and the edit_bind_page helper went
+# with them. Absence checks match after the pipe, never with a ^ anchor
+# (tests/AGENTS.md Gotchas, task 181).
+rm -f "$stub/cc-rows"
 (
     # shellcheck disable=SC2329
-    pick_icon() {
-        local n; n=$(cat "$stub/cc-picks" 2>/dev/null || echo 0); n=$((n + 1))
-        echo "$n" >"$stub/cc-picks"
-        if ((n == 1)); then printf '%s\n' "Delete a bind"; return 0; fi
-        return 1
-    }
+    pick_icon() { printf '%s\n' "$@" >"$stub/cc-rows"; return 1; }
     # shellcheck disable=SC2329
-    notify() { :; }
+    message() { :; }
     keybinds_page
 )
-if [[ -e $stub/cc-delete && -e $stub/cc-reload ]]; then
-    pass "keybinds_page delete runs --rofi-delete and reloads Hyprland"
+if grep -qF '|View binds' "$stub/cc-rows" 2>/dev/null &&
+    grep -qF '|Check broken binds' "$stub/cc-rows" &&
+    grep -qF '|Free key combinations' "$stub/cc-rows" &&
+    ! grep -Eq '\|(Edit|Delete) a bind' "$stub/cc-rows" &&
+    ! declare -F edit_bind_page >/dev/null; then
+    pass "keybinds_page keeps View/Check/Free and drops Edit/Delete"
 else
-    fail "keybinds_page delete: delete=$(ls "$stub/cc-delete" 2>/dev/null) reload=$(ls "$stub/cc-reload" 2>/dev/null)"
+    fail "keybinds_page rows: $(cat "$stub/cc-rows" 2>/dev/null)"
 fi
 
 # the Configuration page routes its Keybinds row to keybinds_page

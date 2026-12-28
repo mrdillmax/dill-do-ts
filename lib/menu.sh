@@ -90,6 +90,10 @@ menu_items_for() {
                 'uninstall|Uninstall all|remove every installed file and restore originals' \
                 'menu:sync|Sync|status, diff, pull or packages' \
                 'hooks|Git hooks|install the repository pre-commit hook'
+            # HyprMod edits Hyprland options through the user overlay; the
+            # settings app is offered only once it is installed.
+            command -v hyprmod >/dev/null 2>&1 &&
+                printf '%s\n' 'hyprmod|HyprMod|Hyprland settings app (user overlay)'
             ;;
         restore)
             printf '%s\n' \
@@ -141,6 +145,16 @@ menu_run_script() {
     local -a args=("$@")
     (( DRY_RUN )) && args+=(--dry-run)
     bash "${args[@]}"
+}
+
+# Launch a GUI app detached so it outlives the menu, setsid-guarded like the
+# control center's Sound entry.
+menu_run_app() {
+    if command -v setsid >/dev/null 2>&1; then
+        (setsid "$@" >/dev/null 2>&1 &)
+    else
+        ("$@" >/dev/null 2>&1 &)
+    fi
 }
 
 menu_action_modules() {
@@ -279,6 +293,7 @@ menu_action() {
         sync-pull)        menu_run_script "$DOTFILES_DIR/scripts/sync.sh" pull ;;
         sync-packages)    menu_run_script "$DOTFILES_DIR/scripts/sync.sh" packages ;;
         hooks)            menu_run_script "$DOTFILES_DIR/scripts/install-hooks.sh" ;;
+        hyprmod)          menu_run_app hyprmod ;;
         *)                warn "no action for menu item: $1" ;;
     esac
     ((rc == 0)) || warn "action finished with status $rc"
