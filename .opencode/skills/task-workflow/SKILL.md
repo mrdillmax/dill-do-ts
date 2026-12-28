@@ -1,6 +1,6 @@
 ---
 name: task-workflow
-description: Work a repo task from `.tasks/` or a user task command ("наступна задача", "перевірено: <name>", "додай задачу: <text>").
+description: Work a repo task from `.tasks/` or a user task command ("наступна задача", "що перевірити", "перевірив все ок", "перевірено: <name>", "додай задачу: <text>").
 ---
 
 Each task runs in a fresh session (`/clear` between tasks); all state lives in `.tasks/`.
@@ -13,8 +13,19 @@ Each task runs in a fresh session (`/clear` between tasks); all state lives in `
 User commands (Ukrainian):
 
 - **"наступна задача"** (or a named task): run steps 1–8 below.
+- **"що перевірити"** / **"наступна перевірка"**: show only the first file in
+  `.tasks/unverified/` — its title and 2–4 short bullets from `check:` in the
+  form what / where / how. Nothing else. A task with `commit: none` is
+  docs-only (no live check): say so.
+- **"перевірив все ок"**: move the shown task to `done/` with
+  `scripts/task-move.sh --summary ...`, commit the move, and in the same
+  message show the next verification task's bullets. When the next task has a
+  known live failure tracked by a `todo/` fix, say so and point to the fix
+  instead of presenting its check as ready.
+- **"ок"** over a docs-only list: move all listed `commit: none` tasks to
+  `done/` in one batch commit.
 - **"перевірено: <name>"**: move the task to `done/` with `scripts/task-move.sh`.
-- **"додай задачу: <text>"**: rewrite vague text into one concrete goal, show it, and add it to `.tasks/todo/`. The task text steers an agent, not a human: phrase it with `docs/agents/harness.md` and `writing-for-agents`. Split repo-wide or multi-area work (>1 session / ~3–5 files) into ordered task files in `.tasks/todo/` with dependencies in `notes:`.
+- **"додай задачу: <text>"**: rewrite vague text into one concrete goal, show it, and add it to `.tasks/todo/` with `scripts/task-new.sh <slug> --title <t>` (it allocates the next free NNN across all status folders). The task text steers an agent, not a human: phrase it with `docs/agents/harness.md` and `writing-for-agents`. Split repo-wide or multi-area work (>1 session / ~3–5 files) into ordered task files in `.tasks/todo/` with dependencies in `notes:`.
 
 Run steps 1–8 without stopping except for interview questions, plan approval, and real blockers (block waiting tasks via `scripts/task-move.sh blocked --title <t> --notes <what it waits for>`, and never start a second task). Skills named in the steps are optional helpers: if one is unavailable, do the step directly; root `AGENTS.md` wins on any conflict.
 

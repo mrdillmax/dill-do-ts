@@ -174,7 +174,7 @@ done < <(git -C "$ROOT" ls-files --cached --others --exclude-standard -- '*.uk.m
 
 # --- script names ---------------------------------------------------------
 kebab='^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+)?$'
-for dir in "$ROOT"/modules/*/.local/bin "$ROOT/scripts"; do
+for dir in "$ROOT"/modules/*/.local/bin/dotfiles "$ROOT/scripts"; do
     [[ -d $dir ]] || continue
     while IFS= read -r file; do
         base="$(basename "$file")"
@@ -194,6 +194,31 @@ while IFS= read -r file; do
     found=1
 done < <(find "$ROOT/modules" -path '*/.config/*' -type f)
 ((found)) || pass "no executables under .config"
+
+# --- shell scripts outside tests/ are executable ---------------------------
+# Scripts invoked directly (task checks, helpers, installs) need the bit in
+# the worktree and in the git index: a chmod in a clone without git add is
+# lost on commit (task 168 shipped scripts/ui-shot.sh as 100644).
+found=0
+while IFS= read -r rel; do
+    file="$ROOT/$rel"
+    [[ -f $file ]] || continue
+    case $rel in tests/*) continue ;; esac
+    grep -qI . "$file" || continue
+    first_line="$(head -n1 "$file" 2>/dev/null)"
+    [[ $first_line == '#!'* ]] || continue
+    if [[ ! -x $file ]]; then
+        fail "not executable: $rel"
+        found=1
+        continue
+    fi
+    mode="$(git -C "$ROOT" ls-files -s -- "$rel" | cut -d' ' -f1)"
+    if [[ -n $mode && $mode != 100755 ]]; then
+        fail "git mode $mode (expected 100755): $rel"
+        found=1
+    fi
+done < <(git -C "$ROOT" ls-files --cached --others --exclude-standard)
+((found)) || pass "shell scripts outside tests/ are executable"
 
 # --- no redirect inside $(<file) ---------------------------------------------
 # `$(<file)` reads the file directly, but only in that exact form: an extra
