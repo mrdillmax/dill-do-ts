@@ -132,3 +132,20 @@ load_section("workspaces", { mainMod = mainMod, monitors = monitors })
 -- The window rules live in window-rules.lua; the monitor list (with the
 -- optional app_workspaces presets) travels in the context table.
 load_section("window-rules", { monitors = monitors })
+
+
+-- --- USER OVERLAY ----------------------------------------------------------
+
+-- HyprMod's managed user overlay loads last, above every section, so user
+-- changes win over the base fragments (docs/adr/0010-hyprmod-user-overlay).
+-- The call must stay a literal require: HyprMod's first-run detection and
+-- Hyprland's autoreload track that form, and a wrapper hides it — HyprMod
+-- would then append its own include and rewrite this file through its stow
+-- symlink. Overlay errors must surface, not be swallowed; recovery from a
+-- bad save is renaming the file and reloading.
+local hyprmod_overlay = HOME .. "/.config/hypr/hyprland-gui.lua"
+local overlay_file = io.open(hyprmod_overlay, "r")
+if overlay_file then
+    overlay_file:close()
+    require("hyprland-gui")
+end

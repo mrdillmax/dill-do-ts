@@ -197,4 +197,14 @@ return function(ctx)
         center = true,
         size = { 760, 700 },
     })
+
+    -- HyprMod edits Hyprland settings; its window floats like the other
+    -- settings apps.
+    hl.window_rule({
+        name = "hyprmod-float",
+        match = { class = "^io\\.github\\.bluemancz\\.hyprmod$" },
+        float = true,
+        center = true,
+        size = { 900, 600 },
+    })
 end
