@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# hyprlock and fastfetch follow the generated palette. The checks render the
+# Theme templates follow the generated palette. The checks render the
 # templates with stand-in colours and validate the result.
 set -uo pipefail
 
@@ -15,7 +15,7 @@ render() {
     sed -E 's/\{\{colors\.[a-z0-9_]+\.default\.hex_stripped\}\}/112233/g; s/\{\{colors\.[a-z0-9_]+\.default\.hex\}\}/#112233/g' "$1"
 }
 
-for tpl in hyprlock.conf hyprtoolkit.conf fastfetch.jsonc; do
+for tpl in hyprlock.conf hyprtoolkit.conf fastfetch.jsonc opencode.json obs.obt; do
     if [[ -r $TPL/$tpl ]]; then
         pass "$tpl template exists"
     else
@@ -40,6 +40,25 @@ if [[ -r $TPL/fastfetch.jsonc ]]; then
         pass "rendered fastfetch config is valid JSON"
     else
         fail "rendered fastfetch config is not valid JSON"
+    fi
+fi
+
+if [[ -r $TPL/opencode.json ]]; then
+    rendered="$(render "$TPL/opencode.json")"
+    if printf '%s\n' "$rendered" | jq empty >/dev/null 2>&1 &&
+        [[ $rendered != *"{{colors."* ]]; then
+        pass "rendered opencode theme is valid JSON and substitutes palette placeholders"
+    else
+        fail "rendered opencode theme is invalid JSON or left palette placeholders"
+    fi
+fi
+
+if [[ -r $TPL/obs.obt ]]; then
+    rendered="$(render "$TPL/obs.obt")"
+    if [[ $rendered == *"--blue3: #112233;"* && $rendered != *"{{colors."* ]]; then
+        pass "rendered OBS theme substitutes palette placeholders"
+    else
+        fail "rendered OBS theme left palette placeholders or missed substitution"
     fi
 fi
 

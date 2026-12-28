@@ -338,14 +338,15 @@ is never committed — templates are the source of truth.
   when no profile exists the whole `[templates.firefox]` entry is
   dropped; `@OBSIDIAN_VAULT@` resolves to the Obsidian vault.
   `[repo lib/install.sh render_template]`
-- **Registry contents**: 23 `[templates.*]` entries over 21 template
+- **Registry contents**: 26 `[templates.*]` entries over 24 template
   files — `gtk.css` feeds both `gtk3` and `gtk4`,
-  `qt_palette.conf` feeds both `qt5ct` and `qt6ct` (counted
-  2026-12-17; `INVENTORY.md` still says "20 targets"). Outputs land
+  `qt_palette.conf` feeds both `qt5ct` and `qt6ct`. Outputs land
   directly in app config dirs: waybar `colors.css`, kitty
   `themes/Matugen.conf`, dunst `dunstrc`, hypr `colors.lua` +
   `hyprlock.conf` + `hyprtoolkit.conf`, gtk `colors.css`, fastfetch
-  `config.jsonc`, KDE `Matugen.colors`, and more. The `hyprland.lua`
+  `config.jsonc`, KDE `Matugen.colors`, OBS
+  `obs-studio/themes/matugen.obt`, OpenCode
+  `opencode/themes/matugen.json`, and more. The `hyprland.lua`
   template embeds `image = "{{image}}"` into `colors.lua`, which
   `hyprland.lua` loads via `pcall(require, "colors")` with a
   fallback palette when the file is absent. `[repo config.toml.in,
@@ -391,8 +392,9 @@ is never committed — templates are the source of truth.
   scripts/audit.sh:54-58]`
 - **Tests**: `tests/configs.sh` checks the registry against the
   template files in both directions; `tests/theme-templates.sh`
-  renders `hyprlock.conf`, `hyprtoolkit.conf` and `fastfetch.jsonc`
-  with stand-in colors and validates the result; `tests/style.sh`
+  renders `hyprlock.conf`, `hyprtoolkit.conf`, `fastfetch.jsonc`,
+  `obs.obt` and `opencode.json` with stand-in colors and validates the
+  result; `tests/style.sh`
   `WS_EXCLUDE` lists `config.toml.in` and two templates with
   trailing whitespace kept as-is. `[repo tests]`
 
@@ -428,6 +430,3 @@ is never committed — templates are the source of truth.
   generate]`
 - **`output_path` read-only outputs are skipped** with an error log,
   not a failure. `[source template.rs export_template]`
-- **INVENTORY.md count stale**: says "20 targets"; the registry has
-  23 entries over 21 files (2026-12-17). `[repo INVENTORY.md:40 vs
-  config.toml.in]`

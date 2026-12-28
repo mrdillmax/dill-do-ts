@@ -103,3 +103,11 @@ output_path = '~/.config/superfile/theme/matugen.toml'
 [templates.ncdu]
 input_path = '~/.config/matugen/templates/ncdu-palette.env'
 output_path = '~/.config/ncdu/palette.sh'
+
+[templates.obs]
+input_path = '~/.config/matugen/templates/obs.obt'
+output_path = '~/.config/obs-studio/themes/matugen.obt'
+
+[templates.opencode]
+input_path = '~/.config/matugen/templates/opencode.json'
+output_path = '~/.config/opencode/themes/matugen.json'

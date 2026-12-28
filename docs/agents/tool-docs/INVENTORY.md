@@ -46,7 +46,7 @@ exact source per fact. Versions below are the installed ones
 | uwsm | 0.27.3-1 | `modules/uwsm/{env.common,env-hyprland.common}` | env files; `uwsm app --` wraps autostart commands |
 | kitty | 0.51.1-1 | `modules/kitty/.config/kitty/kitty.conf` | kitty.conf; colors via matugen template |
 | fish | 4.9.3-1 | `modules/fish/.config/fish/{config.fish,conf.d/,fish_plugins}` | conf.d + fisher plugins (tide, rustup) |
-| matugen | 4.2.0-1 | `modules/matugen/.config/matugen/config.toml.in` + `templates/*` (20 targets) | config.toml templates → rendered app configs |
+| matugen | 4.2.0-1 | `modules/matugen/.config/matugen/config.toml.in` + `templates/*` (26 targets) | config.toml templates → rendered app configs |
 | swayosd | 0.3.2-2 | `modules/osd/.config/swayosd/style.css`; service `swayosd-server.service`; `osd.lua` | style.css + systemd user service; see swayosd.md |
 | wf-recorder | 0.6.0-3 | `modules/recorder/.local/bin/dill-do-ts/record.sh` + `recorder.lua` (keybind) | script + keybind; see wf-recorder.md |
 | gamemode | 1.8.2-3 | `modules/gamemode/.local/bin/dill-do-ts/gamemode.sh` | script wrapping `gamemoded` |
@@ -55,6 +55,7 @@ exact source per fact. Versions below are the installed ones
 | dolphin | 26.12.0-1 | `modules/apps/.config/dolphinrc` | dolphinrc; see dolphin.md |
 | fastfetch | 2.72.0-1 | `modules/matugen/.config/matugen/templates/fastfetch.jsonc` | matugen-rendered config.jsonc; see fastfetch.md |
 | mpv | 1:0.42.0-3 | `modules/apps/.config/mpv/mpv.conf` | mpv.conf; colors via matugen `mpv.conf`; see mpv.md |
+| OBS Studio | 33.0.3-1 | `modules/matugen/.config/matugen/templates/obs.obt` | matugen-rendered `~/.config/obs-studio/themes/matugen.obt`; select Matugen in Settings > Appearance |
 | spicetify-cli | not installed on host | `modules/apps/.config/spicetify/{config-xpui.ini.in,Themes/Sleek/user.css}` | rendered xpui.ini; colors via matugen `spicetify.ini`; see spicetify.md |
 | vesktop | 1.7.2-2 | `modules/apps/.config/vesktop/settings/settings.json` | settings.json; colors via matugen `midnight.css`/`system24.css` templates (`vesktop_midnight`, `vesktop_system24`); see vesktop.md |
 | firefox | 162.0.1-2 | `modules/apps/.config/mozilla/firefox/@FIREFOX_PROFILE_DIR@/{user.js,chrome/*.css.in}` | user.js prefs + userContent/websites CSS; colors via matugen `firefox-colors.css`; see firefox.md |
@@ -111,7 +112,7 @@ exact source per fact. Versions below are the installed ones
 | unbound (+ drill/dig tests) | (catalog) | lib/dns*.sh; unbound-checkconf validates | /etc/unbound; see man unbound(8) |
 | ufw | (catalog) | lib/firewall.sh | CLI only |
 | vmtouch | 1.3.1-1 | ram-cache module | CLI only; see misc-tools.md |
-| opencode | (catalog) | harness: run-tasks.sh / sessions | OpenCode docs |
+| opencode | (catalog) | harness: run-tasks.sh / sessions; matugen theme `~/.config/opencode/themes/matugen.json` from `opencode.json` template | OpenCode docs; select `matugen` via `/theme` and restart |
 | setsid (util-linux), pkill (procps), ip (iproute2), sudo | host packages | scripts | man pages |
 | mkinitcpio / grub-mkconfig | host packages | installer bootstrap | man pages |
 | lspci (pciutils), getent, sed/awk (host) | host packages | scripts | man pages |
@@ -136,7 +137,7 @@ repo config found 2026-12-13), cadcraft-bin, cpu-x, darktable,
 deckcraft-bin, dupeguru, filezilla, firefox-i18n-uk, gimp,
 gridcraft-bin, gvfs (+ gvfs-mtp), hardinfo2, imv, kdiskmark, keepassxc,
 kio-admin, libgsf, libgxps, libreoffice-fresh (+ -uk), notepadnext-bin,
-obs-studio, obsidian (autostarted; vault path resolved on host),
+obsidian (autostarted; vault path resolved on host),
 pdfcraft-bin, qalculate-gtk, qbittorrent, s-tui, solidcraft-bin,
 superfile, tabby-bin, telegram-desktop (alt), tumbler, zoom.
 
