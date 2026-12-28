@@ -414,5 +414,51 @@ tree_snapshot "$env3/home" "$env3/after.tree"
 compare_trees "after restore of $xdg_date (distinct XDG_CONFIG_HOME)" \
     "$env3/before.tree" "$env3/after.tree" "$env3/after.diff"
 
+# --- scenario 4: overrides win on install and reinstall ----------------------
+env4="$work/env4"
+new_env "$env4"
+mkdir -p "$env4/state/dotfiles/overrides"
+cat >"$env4/state/dotfiles/overrides/input.lua" <<'OVERRIDE'
+-- User input override
+hl.config({ input = { sensitivity = -0.42 } })
+OVERRIDE
+cat >"$env4/state/dotfiles/overrides/monitors.conf.sh" <<'OVERRIDE'
+MON_COUNT=1
+MON_NAME=("OVERRIDE-1")
+MON_MODE=("1920x1080@60")
+MON_POSITION=("0x0")
+MON_SCALE=("1")
+MON_WS_FIRST=(1)
+MON_WS_COUNT=(12)
+APP_WS_VESKTOP=6
+APP_WS_OBSIDIAN=7
+OVERRIDE
+RUN_MODULES=hypr,mouse-sensitivity run_menu "$env4" >"$env4/install1.log" 2>&1
+rc=$?
+if ((rc == 0)) &&
+    cmp -s "$env4/home/.config/hypr/input.lua" "$env4/state/dotfiles/overrides/input.lua" &&
+    grep -qF 'OVERRIDE-1' "$env4/home/.config/hypr/monitors.conf.sh" &&
+    grep -qF 'name = "OVERRIDE-1"' "$env4/home/.config/hypr/monitors.lua"; then
+    pass "install renders input.lua and monitors from user overrides"
+else
+    fail "override install failed (rc=$rc): input=$(head -1 "$env4/home/.config/hypr/input.lua" 2>/dev/null) monitors=$(grep -m1 'name =' "$env4/home/.config/hypr/monitors.lua" 2>/dev/null)"
+fi
+printf '-- Reinstalled override\nhl.config({ input = { sensitivity = -0.77 } })\n' \
+    >"$env4/state/dotfiles/overrides/input.lua"
+sed 's/OVERRIDE-1/OVERRIDE-2/g' "$env4/state/dotfiles/overrides/monitors.conf.sh" \
+    >"$env4/state/dotfiles/overrides/monitors.conf.sh.new"
+mv "$env4/state/dotfiles/overrides/monitors.conf.sh.new" \
+    "$env4/state/dotfiles/overrides/monitors.conf.sh"
+RUN_MODULES=hypr,mouse-sensitivity run_menu "$env4" >"$env4/install2.log" 2>&1
+rc=$?
+if ((rc == 0)) &&
+    cmp -s "$env4/home/.config/hypr/input.lua" "$env4/state/dotfiles/overrides/input.lua" &&
+    grep -qF 'OVERRIDE-2' "$env4/home/.config/hypr/monitors.conf.sh" &&
+    grep -qF 'name = "OVERRIDE-2"' "$env4/home/.config/hypr/monitors.lua"; then
+    pass "reinstall keeps user overrides winning for input.lua and monitors.conf.sh"
+else
+    fail "override reinstall failed (rc=$rc): input=$(head -1 "$env4/home/.config/hypr/input.lua" 2>/dev/null) monitors=$(grep -m1 'name =' "$env4/home/.config/hypr/monitors.lua" 2>/dev/null)"
+fi
+
 printf '%d passed, %d failed\n' "$PASS" "$FAIL"
 ((FAIL == 0))

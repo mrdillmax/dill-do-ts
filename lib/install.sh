@@ -537,7 +537,7 @@ ensure_i2c_group() {
 }
 
 install_selected_modules() {
-    local name idle_conf idle_tmp
+    local name idle_conf idle_tmp input_src
     TERMINAL_APP=""
     TERMINAL_SERVICE=""
     if TERMINAL_APP="$(selected_terminal)"; then
@@ -566,7 +566,12 @@ install_selected_modules() {
             hypr)      render_monitors ;;
             uwsm)      render_uwsm ;;
             mouse-sensitivity)
-                copy_file "$DOTFILES_DIR/hosts/$HOST_NAME/input.lua" "$REAL_HOME/.config/hypr/input.lua" 0644
+                if declare -F override_source >/dev/null 2>&1; then
+                    input_src="$(override_source input.lua)"
+                else
+                    input_src="$DOTFILES_DIR/hosts/$HOST_NAME/input.lua"
+                fi
+                copy_file "$input_src" "$REAL_HOME/.config/hypr/input.lua" 0644
                 ;;
         esac
     done

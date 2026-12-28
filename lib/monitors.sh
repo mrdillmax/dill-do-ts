@@ -109,6 +109,15 @@ repo_host_conf() {
     printf '%s/hosts/%s/monitors.conf.sh\n' "$DOTFILES_DIR" "$HOST_NAME"
 }
 
+# Winning source for rendering: a user override wins over hosts/<host>/.
+monitor_render_conf() {
+    if declare -F override_source >/dev/null 2>&1; then
+        override_source monitors.conf.sh
+    else
+        repo_host_conf
+    fi
+}
+
 write_repo_monitors() {
     local tmp target
     tmp="$(mktemp)"
@@ -239,7 +248,7 @@ validate_ws_layout() {
 # from the host layout file.
 render_monitors() {
     local conf lua_tmp conf_tmp
-    conf="$(repo_host_conf)"
+    conf="$(monitor_render_conf)"
 
     MON_COUNT=0
     MON_NAME=() MON_MODE=() MON_POSITION=() MON_SCALE=()
@@ -354,9 +363,9 @@ render_monitors() {
     fi
 
     copy_file "$lua_tmp" "$REAL_HOME/.config/hypr/monitors.lua" 0644 \
-        "$DOTFILES_DIR/hosts/$HOST_NAME/monitors.conf.sh"
+        "$conf"
     copy_file "$conf_tmp" "$REAL_HOME/.config/hypr/monitors.conf.sh" 0644 \
-        "$DOTFILES_DIR/hosts/$HOST_NAME/monitors.conf.sh"
+        "$conf"
     rm -f -- "$lua_tmp" "$conf_tmp"
 
     if declare -F install_dock_conf >/dev/null 2>&1; then
