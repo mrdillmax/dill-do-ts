@@ -68,5 +68,15 @@ else
     fail "picked the wrong profile: $(firefox_profile_dir)"
 fi
 
+# 6. userContent.css is a rendered template, not a stow symlink: Firefox does
+# not load relative @imports from a symlinked userContent.css outside the
+# profile.
+chrome_src="$ROOT/modules/apps/.config/mozilla/firefox/@FIREFOX_PROFILE_DIR@/chrome"
+if [[ -f $chrome_src/userContent.css.in && ! -e $chrome_src/userContent.css ]]; then
+    pass "ships userContent.css as a rendered template"
+else
+    fail "userContent.css must be shipped as userContent.css.in, not linked"
+fi
+
 printf '\n%s: %d passed, %d failed\n' "$(basename "$0")" "$PASS" "$FAIL"
 ((FAIL == 0))

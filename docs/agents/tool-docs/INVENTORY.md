@@ -57,7 +57,7 @@ exact source per fact. Versions below are the installed ones
 | mpv | 1:0.42.0-3 | `modules/apps/.config/mpv/mpv.conf` | mpv.conf; colors via matugen `mpv.conf`; see mpv.md |
 | spicetify-cli | not installed on host | `modules/apps/.config/spicetify/{config-xpui.ini.in,Themes/Sleek/user.css}` | rendered xpui.ini; colors via matugen `spicetify.ini`; see spicetify.md |
 | vesktop | 1.7.2-2 | `modules/apps/.config/vesktop/settings/settings.json` | settings.json; colors via matugen `midnight.css`/`system24.css` templates (`vesktop_midnight`, `vesktop_system24`); see vesktop.md |
-| firefox | 162.0.1-2 | `modules/apps/.config/mozilla/firefox/@FIREFOX_PROFILE_DIR@/{user.js,chrome/*.css}` | user.js prefs + userContent/websites CSS; colors via matugen `firefox-colors.css`; see firefox.md |
+| firefox | 162.0.1-2 | `modules/apps/.config/mozilla/firefox/@FIREFOX_PROFILE_DIR@/{user.js,chrome/*.css.in}` | user.js prefs + userContent/websites CSS; colors via matugen `firefox-colors.css`; see firefox.md |
 | profile-sync-daemon (psd) | 1:8.0-1 | `modules/ram-cache/.config/psd/psd.conf` + `ramcache` script | psd.conf; managed by `ram-cache.conf`; see psd.md |
 | GTK 3/4 | gtk3 1:3.24.52-2 | `modules/theming/.config/gtk-3.0/{gtk.css,settings.ini.in}`, `gtk-4.0/{gtk.css.in,settings.ini.in}` | rendered settings.ini + gtk.css (matugen `gtk.css`); see gtk-theming.md |
 | fontconfig | 2:2.18.4-1 | `modules/theming/.config/fontconfig/fonts.conf.in` | rendered fonts.conf; see gtk-theming.md |

@@ -19,7 +19,7 @@ trap 'rm -rf "$work"' EXIT
 # The classic Stow layout: the module directory itself is the package, so the
 # fixture files sit directly under modules/demo (no home/ level).
 mkdir -p "$work/repo/modules/demo/.config/demo/weird.in" \
-    "$work/repo/modules/demo/.config/firefox/@FIREFOX_PROFILE_DIR@" \
+    "$work/repo/modules/demo/.config/firefox/@FIREFOX_PROFILE_DIR@/chrome" \
     "$work/repo/modules/demo/.config/obsidian-notes/@OBSIDIAN_VAULT@" \
     "$work/repo/modules/demo/plugin"
 mkdir -p "$work/repo/modules/empty"
@@ -36,6 +36,7 @@ printf 'repo linked\n' >"$work/repo/modules/demo/.config/demo/linked.conf"
 printf 'repo rendered\n@UI_FONT@\n' >"$work/repo/modules/demo/.config/demo/tmpl.conf.in"
 printf 'inner\n' >"$work/repo/modules/demo/.config/demo/weird.in/inner.conf"
 printf 'profile chrome\n' >"$work/repo/modules/demo/.config/firefox/@FIREFOX_PROFILE_DIR@/user.js"
+printf '@import url("colors.css");\n' >"$work/repo/modules/demo/.config/firefox/@FIREFOX_PROFILE_DIR@/chrome/userContent.css.in"
 printf 'vault note\n' >"$work/repo/modules/demo/.config/obsidian-notes/@OBSIDIAN_VAULT@/note.conf"
 # Repo-only files: module metadata, a uwsm-style env fragment and the plugin
 # variant tree — none of them may ever reach $HOME.
@@ -300,6 +301,16 @@ if [[ -L $REAL_HOME/.config/firefox/test-profile/user.js ]] &&
     pass "the placeholder path is resolved and linked, the literal path is absent"
 else
     fail "firefox placeholder: $(ls -l "$REAL_HOME/.config/firefox/" 2>&1)"
+fi
+
+# Firefox blocks relative @imports from a symlinked userContent.css whose
+# target lives outside the profile, so the entry point must be a real copy.
+uc="$REAL_HOME/.config/firefox/test-profile/chrome/userContent.css"
+if [[ -f $uc && ! -L $uc ]] &&
+    grep -qxF '@import url("colors.css");' "$uc"; then
+    pass "the Firefox placeholder entry point is rendered as a real file"
+else
+    fail "firefox userContent.css: $(ls -l "$uc" 2>&1)"
 fi
 
 if [[ -f $REAL_HOME/.config/obsidian-notes/DemoVault/note.conf &&
