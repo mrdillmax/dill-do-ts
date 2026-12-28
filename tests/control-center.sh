@@ -40,10 +40,10 @@ if [[ $pages == *"Configuration"$'\n'Configs$'\n'"Install"* ]]; then
 else
     fail "main menu has no Configs tab after Configuration"
 fi
-if [[ $pages == *"Update"$'\n'Disks$'\n'Power* ]]; then
-    pass "the Disks tab sits between Update and Power"
+if [[ $pages == *"Update"$'\n'Power* ]] && ! grep -qx Disks <<<"$pages"; then
+    pass "Disks is not a top-level page and Power follows Update"
 else
-    fail "main menu has no Disks tab between Update and Power"
+    fail "main menu still lists Disks or misses Power after Update"
 fi
 if ! declare -F apps_page >/dev/null || ! declare -F docker_page >/dev/null; then
     pass "apps_page and docker_page are removed"
@@ -1911,12 +1911,12 @@ fi
 # --- Features page (task 105) --------------------------------------------------
 
 # The page list carries every top-level page (Features since task 105,
-# Configs since task 182, Disks since task 194).
-if [[ $(control_center_pages | wc -l) == 11 ]] &&
+# Configs since task 182); Disks lives under Configuration.
+if [[ $(control_center_pages | wc -l) == 10 ]] &&
     grep -qx Features <<<"$(control_center_pages)" &&
     grep -qx Configs <<<"$(control_center_pages)" &&
-    grep -qx Disks <<<"$(control_center_pages)"; then
-    pass "the control center lists eleven pages including Features, Configs and Disks"
+    ! grep -qx Disks <<<"$(control_center_pages)"; then
+    pass "the control center lists ten pages including Features and Configs, and Disks is inside Configuration"
 else
     fail "page list: $(control_center_pages | tr '\n' ' ')"
 fi
@@ -2442,7 +2442,7 @@ else
     fail "Configuration Disks row: with=$(cat "$stub/cfg-rows-disks" 2>/dev/null) without=$(cat "$stub/cfg-rows-nodisk" 2>/dev/null)"
 fi
 
-# The row routes to the settings page.
+# The row routes to the Disks page.
 rm -f "$stub/cfg-route-disks" "$stub/cfg-pick-disks"
 (
     export HDD_POWER_ROOT="$hdd_root"
@@ -2453,11 +2453,11 @@ rm -f "$stub/cfg-route-disks" "$stub/cfg-pick-disks"
         printf '%s\n' "Disks"
     }
     # shellcheck disable=SC2329
-    hdd_settings_page() { printf 'settings\n' >"$stub/cfg-route-disks"; }
+    disks_page() { printf 'disks\n' >"$stub/cfg-route-disks"; }
     configuration_page
 ) >/dev/null
-if [[ $(cat "$stub/cfg-route-disks" 2>/dev/null) == settings ]]; then
-    pass "the Configuration page routes the Disks row to the settings page"
+if [[ $(cat "$stub/cfg-route-disks" 2>/dev/null) == disks ]]; then
+    pass "the Configuration page routes the Disks row to the Disks page"
 else
     fail "Configuration routing: $(cat "$stub/cfg-route-disks" 2>/dev/null)"
 fi
@@ -2469,7 +2469,7 @@ rm -f "$stub/hdd-cfg-rows"
     export HDD_POWER_ROOT="$hdd_root"
     # shellcheck disable=SC2329
     pick_icon() { printf '%s\n' "$@" >"$stub/hdd-cfg-rows"; return 1; }
-    hdd_settings_page
+    disks_page
 ) >/dev/null
 hdd_cfg_rows="$(cat "$stub/hdd-cfg-rows" 2>/dev/null)"
 if grep -qF 'Fake HDD 1 (sda) — 20 min' <<<"$hdd_cfg_rows" &&
@@ -2479,6 +2479,22 @@ if grep -qF 'Fake HDD 1 (sda) — 20 min' <<<"$hdd_cfg_rows" &&
     pass "the settings page lists each disk's record and the default row"
 else
     fail "settings rows: $hdd_cfg_rows"
+fi
+
+# The record menu expands the current preset instead of showing the
+# literal variable name.
+rm -f "$stub/hdd-record-rows"
+(
+    export HDD_POWER_ROOT="$hdd_root"
+    # shellcheck disable=SC2329
+    pick_icon() { printf '%s\n' "$@" >"$stub/hdd-record-rows"; return 1; }
+    hdd_disk_record_menu ata-Fake_HDD_1 "Fake HDD 1 (sda)"
+) >/dev/null
+if grep -qxF $'\uf017|Spindown preset: 20 min' "$stub/hdd-record-rows" 2>/dev/null &&
+    ! grep -qF "\$preset" "$stub/hdd-record-rows"; then
+    pass "the record menu shows the resolved spindown preset"
+else
+    fail "record menu rows: $(cat "$stub/hdd-record-rows" 2>/dev/null)"
 fi
 
 # Picking a disk saves through the helper over sudo -n and notifies: the
@@ -2506,7 +2522,7 @@ rm -f "$stub/hdd-cfg-sudo" "$stub/hdd-notes" "$stub/hdd-cfg-seq"
     export HDD_POWER_ROOT="$hdd_root"
     # shellcheck disable=SC2329
     pick_icon() { hdd_cfg_pick sda; }
-    hdd_settings_page
+    disks_page
 ) >/dev/null
 if grep -qxF -- '-n /usr/local/sbin/dotfiles-hdd-power set ata-Fake_HDD_1 0 240' "$stub/hdd-cfg-sudo" 2>/dev/null &&
     grep -qF 'HDD settings saved: Fake HDD 1 (sda)' "$stub/hdd-notes" 2>/dev/null; then
@@ -2521,7 +2537,7 @@ rm -f "$stub/hdd-cfg-sudo" "$stub/hdd-notes" "$stub/hdd-cfg-seq"
     export HDD_POWER_ROOT="$hdd_root"
     # shellcheck disable=SC2329
     pick_icon() { hdd_cfg_pick preset; }
-    hdd_settings_page
+    disks_page
 ) >/dev/null
 if grep -qxF -- '-n /usr/local/sbin/dotfiles-hdd-power set ata-Fake_HDD_1 1 241' "$stub/hdd-cfg-sudo" 2>/dev/null; then
     pass "the preset row saves the chosen timer over sudo -n"
@@ -2535,7 +2551,7 @@ rm -f "$stub/hdd-cfg-sudo" "$stub/hdd-notes" "$stub/hdd-cfg-seq"
     export HDD_POWER_ROOT="$hdd_root"
     # shellcheck disable=SC2329
     pick_icon() { hdd_cfg_pick default; }
-    hdd_settings_page
+    disks_page
 ) >/dev/null
 if grep -qxF -- '-n /usr/local/sbin/dotfiles-hdd-power set default 0 242' "$stub/hdd-cfg-sudo" 2>/dev/null &&
     grep -qF 'HDD settings saved: Default' "$stub/hdd-notes" 2>/dev/null; then
@@ -2551,7 +2567,7 @@ rm -f "$stub/hdd-cfg-sudo" "$stub/hdd-notes" "$stub/hdd-cfg-seq"
     export HDD_POWER_ROOT="$hdd_root"
     # shellcheck disable=SC2329
     pick_icon() { hdd_cfg_pick noid; }
-    hdd_settings_page
+    disks_page
 ) >/dev/null
 if grep -qF 'HDD settings skipped: no drive id for this disk' "$stub/hdd-notes" 2>/dev/null &&
     [[ ! -s $stub/hdd-cfg-sudo ]]; then
@@ -2569,7 +2585,7 @@ rm -f "$stub/hdd-cfg-sudo" "$stub/hdd-notes" "$stub/hdd-cfg-seq"
     export HDD_POWER_ROOT="$hdd_root"
     # shellcheck disable=SC2329
     pick_icon() { hdd_cfg_pick sda; }
-    hdd_settings_page
+    disks_page
 ) >/dev/null
 if grep -qF 'HDD settings failed: hdd-power: spindown value out of range 0..251: 300' "$stub/hdd-notes" 2>/dev/null; then
     pass "a rejected save notifies the helper's error text"
@@ -2598,25 +2614,26 @@ else
     fail "main menu routing: $(cat "$stub/mm-route" 2>/dev/null)"
 fi
 
-# The main menu routes index 9 (Disks since task 194) to disks_page.
-rm -f "$stub/mm-route-disks" "$stub/mm-picks-disks"
+# The main menu routes index 9 to power_page now that Disks moved under
+# Configuration.
+rm -f "$stub/mm-route-power" "$stub/mm-picks-power"
 (
     # shellcheck disable=SC2329
     rofi_index() {
-        [[ -e $stub/mm-picks-disks ]] && return 1
-        : >"$stub/mm-picks-disks"
+        [[ -e $stub/mm-picks-power ]] && return 1
+        : >"$stub/mm-picks-power"
         printf '9\n'
     }
     # shellcheck disable=SC2329
-    disks_page() { printf 'disks\n' >"$stub/mm-route-disks"; }
+    power_page() { printf 'power\n' >"$stub/mm-route-power"; }
     # shellcheck disable=SC2329
-    docs_page() { printf 'docs\n' >"$stub/mm-route-disks"; }
+    docs_page() { printf 'docs\n' >"$stub/mm-route-power"; }
     main_menu
 ) >/dev/null
-if [[ $(cat "$stub/mm-route-disks" 2>/dev/null) == disks ]]; then
-    pass "the main menu routes index 9 to the Disks page"
+if [[ $(cat "$stub/mm-route-power" 2>/dev/null) == power ]]; then
+    pass "the main menu routes index 9 to the Power page"
 else
-    fail "main menu disks routing: $(cat "$stub/mm-route-disks" 2>/dev/null)"
+    fail "main menu power routing: $(cat "$stub/mm-route-power" 2>/dev/null)"
 fi
 
 # --- Workspaces layout editor (task 113) --------------------------------------

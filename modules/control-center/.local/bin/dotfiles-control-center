@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # Rofi control center for daily settings.
 #
-# Eleven top-level pages: docs, menu, features, style, configuration,
-# configs, install, uninstall, updates, disks and power. Installation and
-# updates run through small helpers or a terminal, so this menu never edits
-# the system silently.
+# Ten top-level pages: docs, menu, features, style, configuration, configs,
+# install, uninstall, updates and power. Installation and updates run through
+# small helpers or a terminal, so this menu never edits the system silently.
 set -uo pipefail
 
 REAL_HOME="${HOME:?HOME is not set}"
@@ -2897,9 +2896,8 @@ configuration_page() {
         have record.sh && specs+=($'\uf03d|Recording')
         have hyprctl && specs+=($'\uf246|Focus follows mouse')
         if have hdparm && [[ -n $(hdd_disk_list) ]]; then
-            # The Disks settings need a rotational disk and hdparm, the same
-            # gates as the Disks tab; the row hides silently otherwise
-            # (wifi row pattern).
+            # The Disks page needs a rotational disk and hdparm; the row
+            # hides silently otherwise (wifi row pattern).
             specs+=($'\uf0a0|Disks')
         fi
         specs+=(
@@ -2926,7 +2924,7 @@ configuration_page() {
             "Recording") ensure_config_dep "Recording" && record_page ;;
             "Focus follows mouse") focus_mouse_page ;;
             "Idle") ensure_config_dep "Idle" && idle_page ;;
-            "Disks") hdd_settings_page ;;
+            "Disks") disks_page ;;
             "Night light") ensure_config_dep "Night light" && nightlight_page ;;
             "Winter snow") ensure_config_dep "Winter snow" && snow_page ;;
             "Keybinds") ensure_config_dep "Keybinds" && keybinds_page ;;
@@ -3356,8 +3354,8 @@ hdd_power_state() {
 }
 
 disks_page() {
-    local choice rows base id model label
-    local -a specs=()
+    local choice rows base id model label preset i
+    local -a specs=() row_labels=() row_ids=()
     # The page needs a rotational disk to list and hdparm for the helper to
     # run; without either it hides (wifi_page pattern).
     if ! have hdparm; then
@@ -3370,23 +3368,43 @@ disks_page() {
         return 0
     fi
     while :; do
-        specs=()
+        specs=() row_labels=() row_ids=()
         while IFS=$'\x1f' read -r base id model; do
             label="$(hdd_disk_label "$base" "$model")"
-            specs+=($'\uf0a0|'"$label")
+            preset="$(hdd_record_preset "$id")"
+            specs+=($'\uf0a0|'"$label — $preset")
+            row_labels+=("$label — $preset")
+            row_ids+=("$id")
         done <<<"$rows"
+        preset="$(hdd_record_preset default)"
+        specs+=($'\uf0a0|'"Default — $preset")
+        row_labels+=("Default — $preset")
+        row_ids+=("default")
         specs+=($'\uf186|Standby now' $'\uf05a|Power state')
-        # Disk rows list the drives; only the two action rows dispatch.
         choice="$(pick_icon "Disks" "${specs[@]}")" || return 0
         case "$choice" in
             "Standby now") hdd_standby_now <<<"$rows" ;;
             "Power state") hdd_power_state ;;
+            *)
+                # Disk rows open their standby record; labels are dynamic, so
+                # the parallel arrays map the chosen label back to its key.
+                for i in "${!row_labels[@]}"; do
+                    if [[ ${row_labels[$i]} == "$choice" ]]; then
+                        if [[ -z ${row_ids[$i]} ]]; then
+                            notify "HDD settings skipped: no drive id for this disk"
+                        else
+                            hdd_disk_record_menu "${row_ids[$i]}" "${row_labels[$i]%% — *}"
+                        fi
+                        break
+                    fi
+                done
+                ;;
         esac
     done
 }
 
 # Display label for a listed disk: model and device name, base alone when
-# the model is empty. Shared by the Disks page and the settings page.
+# the model is empty.
 hdd_disk_label() {
     if [[ -n $2 ]]; then
         printf '%s (%s)\n' "$2" "$1"
@@ -3500,7 +3518,7 @@ hdd_disk_record_menu() {
             toggle=$'\uf058|Enable disk'
         fi
         choice="$(pick_icon "$label" "$toggle" \
-            $'\uf017|Spindown preset: $preset')" || return 0
+            $'\uf017|Spindown preset: '"$preset")" || return 0
         case "$choice" in
             "Disable disk") hdd_save_record "$key" 0 "$s" "$label" ;;
             "Enable disk") hdd_save_record "$key" 1 "$s" "$label" ;;
@@ -3509,57 +3527,11 @@ hdd_disk_record_menu() {
     done
 }
 
-# Per-disk standby settings behind the Configuration page's Disks row
-# (spec 192): one row per rotational disk with its current record, plus the
-# default record for disks without their own entry. Same gates as disks_page;
-# a disk without a by-id link cannot be commanded (the helper needs the id)
-# and says so instead of opening a menu.
-hdd_settings_page() {
-    local choice rows base id model label preset i
-    local -a specs=() row_labels=() row_ids=()
-    if ! have hdparm; then
-        notify "hdparm is not installed"
-        return 0
-    fi
-    rows="$(hdd_disk_list)"
-    if [[ -z $rows ]]; then
-        notify "No rotational disks"
-        return 0
-    fi
-    while :; do
-        specs=() row_labels=() row_ids=()
-        while IFS=$'\x1f' read -r base id model; do
-            label="$(hdd_disk_label "$base" "$model")"
-            preset="$(hdd_record_preset "$id")"
-            specs+=($'\uf0a0|'"$label — $preset")
-            row_labels+=("$label — $preset")
-            row_ids+=("$id")
-        done <<<"$rows"
-        preset="$(hdd_record_preset default)"
-        specs+=($'\uf0a0|'"Default — $preset")
-        row_labels+=("Default — $preset")
-        row_ids+=("default")
-        choice="$(pick_icon "Disk settings" "${specs[@]}")" || return 0
-        # Disk labels are dynamic; the parallel arrays map the chosen label
-        # back to its record key.
-        for i in "${!row_labels[@]}"; do
-            if [[ ${row_labels[$i]} == "$choice" ]]; then
-                if [[ -z ${row_ids[$i]} ]]; then
-                    notify "HDD settings skipped: no drive id for this disk"
-                else
-                    hdd_disk_record_menu "${row_ids[$i]}" "${row_labels[$i]%% — *}"
-                fi
-                break
-            fi
-        done
-    done
-}
-
 # ------------------------------------------------------------- main menu ----
 
 # Main menu order. Icons line up with this list by index.
 control_center_pages() {
-    printf '%s\n' Docs Menu Features Style Configuration Configs Install Uninstall Update Disks Power
+    printf '%s\n' Docs Menu Features Style Configuration Configs Install Uninstall Update Power
 }
 
 main_menu() {
@@ -3567,7 +3539,7 @@ main_menu() {
     # Icon codepoints: older entries are raw PUA bytes, newer ones
     # $'\ufXXXX' escapes. Text round-trips mangle the raw bytes: change
     # them through python3 and add new icons in escape form.
-    local -a icons=($'' $'' $'\uf1de' $'' $'' $'\uf0ad' $'' $'' $'' $'\uf0a0' $'')
+    local -a icons=($'' $'' $'\uf1de' $'' $'' $'\uf0ad' $'' $'' $'' $'')
     local -a names=() rows=()
 
     mapfile -t names < <(control_center_pages)
@@ -3588,8 +3560,7 @@ main_menu() {
             6) install_page ;;
             7) uninstall_page ;;
             8) update_page ;;
-            9) disks_page ;;
-            10) power_page ;;
+            9) power_page ;;
             *) return 0 ;;
         esac
     done
@@ -3602,7 +3573,7 @@ case "${1:-}" in
 Usage: dotfiles-control-center [--wifi|--bluetooth]
 
 Opens the rofi control center: docs, menu, feature toggles, style,
-configuration, configs, install, uninstall, updates, disks and power.
+configuration, configs, install, uninstall, updates and power.
 --wifi and --bluetooth open those pages directly, which is what the Waybar
 status modules do.
 
