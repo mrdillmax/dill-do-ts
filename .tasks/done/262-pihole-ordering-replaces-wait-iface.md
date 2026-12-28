@@ -34,6 +34,7 @@ date: 2026-12-28
 commit: `3a4ea2c`
 files: `lib/system.sh, tests/system-files.sh, system/systemd/pihole-FTL.service.d/wait-net.conf, system/wait-iface/wait-iface.sh, system/systemd/pihole-FTL.service.d/wait-iface.conf`
 check: No /usr/local/bin/wait-iface.sh or pihole-FTL wait-iface drop-in remains; pihole-FTL.service is active and its wait-net drop-in orders after network-online.target and unbound.service; dig @127.0.0.1 resolves domains through unbound on 127.0.0.1:5335.
+done: Confirmed live: pihole-FTL runs after network-online and unbound via wait-net.conf, legacy wait-iface and waydroid drop-in are gone, DNS and web admin work.
 notes: Implementation landed before formal task move while fixing live Pi-hole: wait-iface script/drop-in deleted, wait-net.conf orders after network-online.target and unbound.service, lib/system.sh mapping and tests updated.
   Test baseline: tests/dns.sh and tests/system-files.sh pass against the working tree; mutation checks pending after task move.
   Mutation checks (green restored after each): remove dns.listeningMode LOCAL from dns_pihole_apply -> tests/dns.sh FAIL "Pi-hole listening mode is not LOCAL" + repeated apply; change wait-net.conf After to drop unbound.service -> tests/system-files.sh FAIL "pihole-FTL systemd ordering is incomplete"; recreate system/wait-iface/wait-iface.sh -> FAIL "custom wait-iface script, mapping or drop-in is still present"; re-add wait-iface mapping to lib/system.sh -> same FAIL.
