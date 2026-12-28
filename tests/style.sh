@@ -32,6 +32,7 @@ CONFIGS=(
     modules/hypr/.config/hypr/look-and-feel.lua
     modules/hypr/.config/hypr/window-rules.lua
     modules/hypr/.config/hypr/workspaces.lua
+    modules/hyprsnow/.config/hypr/snow.lua
     modules/waybar/.config/waybar/config.jsonc
     modules/waybar/.config/waybar/style.css
     modules/hypr-float/.config/waybar/float.jsonc

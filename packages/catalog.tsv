@@ -134,6 +134,7 @@ hyprmod	Hyprland	pkg	yes	any	any	GTK4 settings app for Hyprland; user changes pe
 hyprpicker	Hyprland	pkg	yes	any	any	A wlroots-compatible Wayland color picker that does not suck	no
 hyprpolkitagent	Hyprland	pkg	yes	any	any	Simple polkit authentication agent for Hyprland, written in QT/QML	no
 hyprshutdown	Hyprland	pkg	no	any	any	Graceful Hyprland logout	no
+hyprsnow	Hyprland	pkg	no	any	any	Seasonal snow overlay for Hyprland, installed from crates.io by scripts/install-hyprsnow.sh	no
 hyprsunset	Hyprland	pkg	no	any	any	Blue-light filter for Hyprland	no
 libappindicator	Hyprland	pkg	yes	any	any	Allow applications to extend a menu via Ayatana indicators in Unity, KDE or Systray	no
 libnotify	Hyprland	pkg	yes	any	any	Library for sending desktop notifications	no

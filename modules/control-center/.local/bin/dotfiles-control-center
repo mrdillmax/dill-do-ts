@@ -947,6 +947,178 @@ feature_label() {   # feature display-name
     fi
 }
 
+# Seasonal snow keeps its months in the same state file, so the toggle goes
+# through snow.sh instead of rewriting the file (which would drop MONTHS).
+snow_toggle() {
+    local out=""
+    if out="$(snow.sh toggle 2>&1)"; then
+        notify "$out"
+    else
+        notify "Winter snow could not be toggled: ${out:-snow.sh failed}"
+    fi
+}
+
+snow_get() {
+    snow.sh get "$1" 2>/dev/null || true
+}
+
+snow_set() {   # KEY LABEL VALUE [DISPLAY]
+    local key="$1" label="$2" value="$3" shown="${4:-$3}" err
+    if err="$(snow.sh set "$key" "$value" 2>&1)"; then
+        notify "$label: $shown"
+    else
+        err="${err//$'\n'/ }"
+        notify "Could not set ${label,,}: ${err:-invalid value}"
+    fi
+}
+
+snow_bool_label() {
+    if [[ $(snow_get "$1") == 1 ]]; then printf 'On'; else printf 'Off'; fi
+}
+
+snow_bool_page() {   # KEY LABEL
+    local key="$1" label="$2" choice
+    choice="$(pick_icon "$label" \
+        $'\uf00c|On' \
+        $'\uf00d|Off')" || return 0
+    case "$choice" in
+        On) snow_set "$key" "$label" 1 On ;;
+        Off) snow_set "$key" "$label" 0 Off ;;
+    esac
+}
+
+snow_layer_page() {
+    local choice
+    choice="$(pick_icon "Snow layer" \
+        $'\uf0c5|overlay' \
+        $'\uf0c5|top' \
+        $'\uf0c5|bottom' \
+        $'\uf0c5|background' \
+        $'\uf0c5|both')" || return 0
+    case "$choice" in
+        overlay|top|bottom|background|both)
+            snow_set LAYER "Layer" "$choice" ;;
+    esac
+}
+
+snow_preset_page() {
+    local choice key
+    choice="$(pick_icon "Snow preset" \
+        $'\uf0c5|Default' \
+        $'\uf186|Calm night' \
+        $'\uf72e|Blizzard' \
+        $'\uf0c2|Flat dots')" || return 0
+    case "$choice" in
+        Default) key="default" ;;
+        "Calm night") key="calm" ;;
+        Blizzard) key="blizzard" ;;
+        "Flat dots") key="flat" ;;
+        *) return 0 ;;
+    esac
+    if snow.sh preset "$key" >/dev/null 2>&1; then
+        notify "Snow preset: $choice"
+    else
+        notify "Could not apply the $choice preset"
+    fi
+}
+
+snow_advanced_ask() {   # KEY LABEL PROMPT
+    local value
+    value="$(ask_text "$3")" || return 0
+    [[ -n $value ]] || return 0
+    snow_set "$1" "$2" "$value"
+}
+
+snow_advanced_page() {
+    local choice
+    while :; do
+        choice="$(pick_icon "Winter snow — advanced" \
+            $'\uf0c5|Min flake size: '"$(snow_get SIZE_MIN)"' px' \
+            $'\uf0c5|Max flake size: '"$(snow_get SIZE_MAX)"' px' \
+            $'\uf0e4|Min fall speed: '"$(snow_get SPEED_MIN)"' px/s' \
+            $'\uf0e4|Max fall speed: '"$(snow_get SPEED_MAX)"' px/s' \
+            $'\uf72e|Gusts: '"$(snow_get GUSTS)" \
+            $'\uf72e|Turbulence: '"$(snow_get TURBULENCE)" \
+            $'\uf06e|Depth: '"$(snow_get DEPTH)" \
+            $'\uf06e|Opacity: '"$(snow_get MAX_OPACITY)" \
+            $'\uf017|Melt time: '"$(snow_get MELT_TIME)"' s' \
+            $'\uf245|Cursor radius: '"$(snow_get CURSOR_RADIUS)"' px' \
+            $'\uf0c5|Crystals: '"$(snow_bool_label CRYSTALS)" \
+            $'\uf0c5|Window collision: '"$(snow_bool_label WINDOW_COLLISION)" \
+            $'\uf245|Cursor: '"$(snow_bool_label CURSOR)" \
+            $'\uf0c5|Fullscreen: '"$(snow_bool_label SHOW_ON_FULLSCREEN)" \
+            $'\uf060|Back')" || return 0
+        case "$choice" in
+            "Min flake size:"*)
+                snow_advanced_ask SIZE_MIN "Min flake size" "Min flake size (px, 0.3-200)" ;;
+            "Max flake size:"*)
+                snow_advanced_ask SIZE_MAX "Max flake size" "Max flake size (px, 0.3-200)" ;;
+            "Min fall speed:"*)
+                snow_advanced_ask SPEED_MIN "Min fall speed" "Min fall speed (px/s, 1-5000)" ;;
+            "Max fall speed:"*)
+                snow_advanced_ask SPEED_MAX "Max fall speed" "Max fall speed (px/s, 1-5000)" ;;
+            "Gusts:"*)
+                snow_advanced_ask GUSTS "Gusts" "Gusts (0-10, 1 = normal)" ;;
+            "Turbulence:"*)
+                snow_advanced_ask TURBULENCE "Turbulence" "Turbulence (0-10, 1 = normal)" ;;
+            "Depth:"*)
+                snow_advanced_ask DEPTH "Depth" "Depth (0-1)" ;;
+            "Opacity:"*)
+                snow_advanced_ask MAX_OPACITY "Opacity" "Max opacity (0-1)" ;;
+            "Melt time:"*)
+                snow_advanced_ask MELT_TIME "Melt time" "Melt time (seconds, 1-86400)" ;;
+            "Cursor radius:"*)
+                snow_advanced_ask CURSOR_RADIUS "Cursor radius" "Cursor radius (px, 10-1000)" ;;
+            "Crystals:"*) snow_bool_page CRYSTALS "Crystals" ;;
+            "Window collision:"*) snow_bool_page WINDOW_COLLISION "Window collision" ;;
+            "Cursor:"*) snow_bool_page CURSOR "Cursor" ;;
+            "Fullscreen:"*) snow_bool_page SHOW_ON_FULLSCREEN "Snow on fullscreen" ;;
+            Back|"") return 0 ;;
+        esac
+    done
+}
+
+snow_page() {
+    local choice value
+    while :; do
+        choice="$(pick_icon "Winter snow" \
+            $'\uf2dc|'"$(feature_label hyprsnow 'winter snow')" \
+            $'\uf0e6|Preset' \
+            $'\uf073|Snow months: '"$(snow_get MONTHS)" \
+            $'\uf0e7|Intensity: '"$(snow_get INTENSITY)" \
+            $'\uf1fc|Color: '"$(snow_get COLOR)" \
+            $'\uf72e|Wind: '"$(snow_get WIND)"' px/s' \
+            $'\uf72e|Drift: '"$(snow_get DRIFT)" \
+            $'\uf018|Pile height: '"$(snow_get PILE_HEIGHT)"' px' \
+            $'\uf0c5|Layer: '"$(snow_get LAYER)" \
+            $'\uf017|FPS: '"$(snow_get FPS)" \
+            $'\uf085|More settings…')" || return 0
+        case "$choice" in
+            "Disable winter snow"|"Enable winter snow") snow_toggle ;;
+            Preset) snow_preset_page ;;
+            "Snow months:"*)
+                value="$(ask_text "Snow months (comma-separated, e.g. 11,12,1,2,3)")" || continue
+                [[ -n $value ]] || continue
+                snow_set MONTHS "Snow months" "$value" ;;
+            "Intensity:"*)
+                snow_advanced_ask INTENSITY "Intensity" "Intensity (1-10)" ;;
+            "Color:"*)
+                snow_advanced_ask COLOR "Snow color" "Snow color (#rrggbb)" ;;
+            "Wind:"*)
+                snow_advanced_ask WIND "Wind" "Wind in px/s (negative blows left)" ;;
+            "Drift:"*)
+                snow_advanced_ask DRIFT "Drift" "Drift (0 = none, 30 = strong)" ;;
+            "Pile height:"*)
+                snow_advanced_ask PILE_HEIGHT "Pile height" "Pile height (px, 0 = off)" ;;
+            "Layer:"*) snow_layer_page ;;
+            "FPS:"*)
+                snow_advanced_ask FPS "FPS" "Frames per second (0 = monitor refresh)" ;;
+            "More settings…") snow_advanced_page ;;
+            "") return 0 ;;
+        esac
+    done
+}
+
 # Row guard for service features: the unit file must exist. The installer
 # only links the units of installed modules, so this mirrors "module
 # installed" without a marker file of its own.
@@ -1098,6 +1270,7 @@ features_page() {
         have rofimoji && specs+=($'\uf118|'"$(feature_label emoji 'emoji picker')")
         have record.sh && specs+=($'\uf03d|'"$(feature_label recorder 'screen recording')")
         have greeter.sh && specs+=($'\uf023|'"$(feature_label greeter 'startup lock')")
+        have snow.sh && specs+=($'\uf2dc|'"$(feature_label hyprsnow 'winter snow')")
         if host_is_laptop && have lid-handler.sh; then
             specs+=($'\uf109|'"$(feature_label lid-feature 'lid handling')")
         fi
@@ -1116,6 +1289,7 @@ features_page() {
             "Enable emoji picker"|"Disable emoji picker") guarded_toggle "Emoji picker" emoji ;;
             "Enable screen recording"|"Disable screen recording") guarded_toggle "Screen recording" recorder ;;
             "Enable startup lock"|"Disable startup lock") greeter_toggle ;;
+            "Enable winter snow"|"Disable winter snow") snow_toggle ;;
             "Enable lid handling"|"Disable lid handling") guarded_toggle "Lid handling" lid-feature ;;
             "Enable battery alerts"|"Disable battery alerts") service_toggle "Battery alerts" battery-alert.service ;;
             "Enable RAM cache"|"Disable RAM cache") service_toggle "RAM cache" psd.service ;;
@@ -2538,6 +2712,7 @@ config_check_cmd() {
         Recording)     printf '%s' record.sh ;;
         Idle)          printf '%s' idle-tune.sh ;;
         "Night light") printf '%s' nightlight.sh ;;
+        "Winter snow") printf '%s' snow.sh ;;
         Keybinds)      printf '%s' binds-cheatsheet.sh ;;
         Mouse*)        printf '%s' mouse-tune.sh ;;
         Tide)          printf '%s' fish ;;
@@ -2730,6 +2905,7 @@ configuration_page() {
         specs+=(
             $'\uf017|Idle'
             $'\uf185|Night light'
+            $'\uf2dc|Winter snow'
             $'\uf11c|Keybinds'
             $'\uf245|'"$mouse_label"
         )
@@ -2752,6 +2928,7 @@ configuration_page() {
             "Idle") ensure_config_dep "Idle" && idle_page ;;
             "Disks") hdd_settings_page ;;
             "Night light") ensure_config_dep "Night light" && nightlight_page ;;
+            "Winter snow") ensure_config_dep "Winter snow" && snow_page ;;
             "Keybinds") ensure_config_dep "Keybinds" && keybinds_page ;;
             Mouse*)
                 ensure_config_dep "$choice" && run_terminal "mouse-tune.sh"

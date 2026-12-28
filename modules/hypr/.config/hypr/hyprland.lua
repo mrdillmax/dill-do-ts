@@ -59,6 +59,9 @@ pcall(dofile, HOME .. "/.config/hypr/control-center.lua")
 -- Optional: these modules add their binds only when installed.
 pcall(dofile, HOME .. "/.config/hypr/osd.lua")
 pcall(dofile, HOME .. "/.config/hypr/nightlight.lua")
+-- Optional: hyprsnow.lua starts the winter snow overlay from snow.sh, which
+-- checks the snow months and the control-center switch.
+pcall(dofile, HOME .. "/.config/hypr/snow.lua")
 pcall(dofile, HOME .. "/.config/hypr/recorder.lua")
 pcall(dofile, HOME .. "/.config/hypr/emoji.lua")
 -- Optional: lid.lua (lid module) adds the lid-switch binds; the module is

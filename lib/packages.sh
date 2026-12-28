@@ -4,10 +4,13 @@
 # Source of truth is packages/catalog.tsv; the host and GPU columns gate
 # every row, so a laptop-only or NVIDIA-only entry never appears on the
 # wrong machine. Non-interactive runs select nothing and install nothing.
-# spicetify-cli is installed by scripts/install-spicetify.sh, not by the
+# spicetify-cli and hyprsnow are installed by their repo scripts, not by the
 # package manager.
 [[ -n ${_DOTFILES_PACKAGES:-} ]] && return 0
 _DOTFILES_PACKAGES=1
+
+# shellcheck source=lib/modules.sh
+source "$DOTFILES_DIR/lib/modules.sh"
 
 SELECTED_CATEGORIES=()
 SELECTED_APPLICATIONS=()
@@ -108,16 +111,20 @@ package_manager() {
 
 package_installed_map() {
     ((${#PACKAGE_INSTALLED[@]})) && return 0
-    command -v pacman >/dev/null 2>&1 || return 0
     local pkg
+    # Script-installed packages are keyed on their real binary, not on a
+    # stale pacman/AUR package that may sit beside it.
+    for pkg in spicetify-cli hyprsnow; do
+        if script_package_installed "$pkg"; then
+            PACKAGE_INSTALLED["$pkg"]=1
+        fi
+    done
+    command -v pacman >/dev/null 2>&1 || return 0
     while IFS= read -r pkg; do
-        [[ -n $pkg ]] && PACKAGE_INSTALLED["$pkg"]=1
+        [[ -n $pkg ]] || continue
+        is_script_package "$pkg" && continue
+        PACKAGE_INSTALLED["$pkg"]=1
     done < <(pacman -Qq 2>/dev/null || true)
-    # Spicetify is not a pacman package. Keep the function's status at 0:
-    # a missing optional command must not abort the installer under set -e.
-    if command -v spicetify >/dev/null 2>&1; then
-        PACKAGE_INSTALLED[spicetify-cli]=1
-    fi
     return 0
 }
 
@@ -266,17 +273,30 @@ install_packages() {
         return 0
     fi
 
-    # Spicetify is installed by its upstream script, not by pacman or an AUR
-    # helper. Keep it in the catalog so it sits with the other Music apps.
-    local -a script_packages=() manager_packages=()
+    # Script packages stay in the catalog for discoverability, but their
+    # installers own the download/build step instead of pacman or an AUR helper.
+    local -a script_packages=() manager_packages=() script_failures=()
     for pkg in "${missing[@]}"; do
+        if is_script_package "$pkg"; then
+            script_packages+=("$pkg")
+        else
+            manager_packages+=("$pkg")
+        fi
+    done
+    for pkg in "${script_packages[@]}"; do
         case "$pkg" in
-            spicetify-cli) script_packages+=("$pkg") ;;
-            *)             manager_packages+=("$pkg") ;;
+            spicetify-cli)
+                run bash "$DOTFILES_DIR/scripts/install-spicetify.sh" --yes ||
+                    script_failures+=("$pkg")
+                ;;
+            hyprsnow)
+                run bash "$DOTFILES_DIR/scripts/install-hyprsnow.sh" --yes ||
+                    script_failures+=("$pkg")
+                ;;
         esac
     done
-    if ((${#script_packages[@]})); then
-        run bash "$DOTFILES_DIR/scripts/install-spicetify.sh" --yes
+    if ((${#script_failures[@]})); then
+        warn "not installed: ${script_failures[*]} (installer failed); continuing"
     fi
     missing=("${manager_packages[@]}")
     ((${#missing[@]})) || return 0

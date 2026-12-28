@@ -191,7 +191,10 @@ else
             # Hardware-gated packages (brightnessctl without a backlight) are
             # not needed on this host; the installer skips them the same way.
             module_pkg_needs "$pkg" || continue
-            if ! pacman -Qq "$pkg" >/dev/null 2>&1; then
+            if is_script_package "$pkg"; then
+                script_package_installed "$pkg" ||
+                    missing_packages+=("$name:$pkg")
+            elif ! pacman -Qq "$pkg" >/dev/null 2>&1; then
                 missing_packages+=("$name:$pkg")
             fi
         done < <(

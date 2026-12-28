@@ -47,3 +47,37 @@ module_pkg_needs() {
     esac
     return 0
 }
+
+# Catalog packages installed by a repo script instead of pacman/AUR: the
+# installer routes them through scripts/install-*.sh (lib/packages.sh).
+is_script_package() {
+    case "$1" in
+        spicetify-cli|hyprsnow) return 0 ;;
+    esac
+    return 1
+}
+
+# hyprsnow 0.1.6 is the stale AUR package (single monitor, old config, random
+# respawn); upstream 1.x is the one the module expects.
+hyprsnow_version_ok() {
+    local home="${REAL_HOME:-${HOME:-}}" bin out
+    for bin in "$home/.local/bin/hyprsnow" "$(command -v hyprsnow 2>/dev/null || true)"; do
+        [[ -n $bin && -x $bin ]] || continue
+        out="$("$bin" --version 2>/dev/null || true)"
+        if [[ $out =~ ^hyprsnow[[:space:]]+([0-9]+)\. ]]; then
+            (( BASH_REMATCH[1] >= 1 )) && return 0
+        fi
+    done
+    return 1
+}
+
+script_package_installed() {
+    case "$1" in
+        spicetify-cli)
+            command -v spicetify >/dev/null 2>&1 ||
+                [[ -x ${REAL_HOME:-${HOME:-}}/.spicetify/spicetify ]]
+            ;;
+        hyprsnow) hyprsnow_version_ok ;;
+        *) return 1 ;;
+    esac
+}
