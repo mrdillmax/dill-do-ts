@@ -18,3 +18,7 @@ Facts:
 - dotfiles-control-center focus_mouse_persist writes the repo hosts file and the live copy through one helper call.
 - Consultation verdict D3 (relayed 2026-12-27): all listed writers redirect; hosts/ stays the pure fallback.
 - External review (relayed 2026-12-27): this surface carries its own migration and shadow-check criteria.
+
+---
+date: 2026-12-28
+notes: worktree: /home/dill/Projects/dill-do-ts-file-override-input; branch: task/file-override-input
